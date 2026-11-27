@@ -20,6 +20,13 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Reaper position | the legal boundary | exactly at limitation expiry date on timeline | formulas 3.1 |
 | Lantern glow radius | priority | priority_score | formulas 2.10, 3.4 |
 | Inscription text | cancelled record | cancelled_at + saved_amount | text only |
+| Headline "$X a year in ghosts" | total yearly cost of ghosts | sum of annual_cost where ghost opacity > 0, per currency, no conversion | formulas 2.4, 2.1 (sum only) |
+| Lantern light on nearby stones | priority and distance | priority_score sets the radius; light = 1 - distance / radius; floor opacity 0.6 | formulas 2.10, 3.4 |
+| Fog strength on a debt (opacity and roll-in) | days past the limitation date | -days_remaining: 0.5 on the first barred day, 1.0 after 30 days; 0 on solid ground | formulas 3.1 |
+| Reaper size (static) | none, emphasis only | same boundary as Reaper position; size is fixed and never animated | static |
+| Response Card restart warning | restart risk | JurisdictionRule.restartWarning (rule data, shown for TIME_BARRED) | rule data |
+| Currency code beside amounts | which currency the number is in | Money.currency | text only |
+| Static scenery (moon, hills, dead trees) | none: static background | none | static, never animated |
 
 ### Motion rows (every animation names its data value)
 
@@ -32,5 +39,11 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Cancel burial | the subscription was cancelled | cancelled_at | ghost sinks into the ground, then inscription fades in |
 | Reaper settle | the legal boundary | limitation expiry date | Reaper slides to the expiry mark once when a debt is selected |
 | Date scrub (Debt Fog) | the chosen "today" | AppState.today | fog and ground change at the boundary date |
+| Fog roll-in (Cross the boundary) | the debt just became time-barred | days past limitation date | fog slides over the block once and the Response Card opens; end state = fog strength row |
+| Fog sweep across the stage | the crossing moment | fog strength of the selected debt | plays once for about 1 s after Cross the boundary; opacity = fog strength |
+| Ghost motes (3 small wisps per ghost) | how long unused | days_since_last_use | opacity = ghost opacity; no ghost, no motes |
+| Camera parallax (pointer) | stone row depth (renewal-date packing) | lane index | moves layers by depth only; no data value changes with the pointer; off under reduced motion |
+| Opening: stones rise in order | renewal order | days_until_renewal | stone n rises after stone n-1; skipped under reduced motion |
+| Opening: headline count-up | total yearly cost of ghosts | headline sum | counts 0 to the real value once; skipped under reduced motion |
 
 Reduced motion freezes every row above. The final state still renders: opacity, height, cracks, fog and inscription keep their values.

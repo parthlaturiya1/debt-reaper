@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const SHOTS = 'docs/screenshots';
 
 async function noViolations(page: Page, label: string) {
   const res = await new AxeBuilder({ page }).analyze(); // includes color-contrast
@@ -16,7 +15,7 @@ test('demo: Lantern, cancel Netflix, Debt Fog, Reaper shows statute and a copyab
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/');
+  await page.goto('/?nointro');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByRole('heading', { name: 'The Debt Reaper' })).toBeVisible();
@@ -27,7 +26,6 @@ test('demo: Lantern, cancel Netflix, Debt Fog, Reaper shows statute and a copyab
   await page.getByRole('button', { name: 'What should I deal with first?' }).click();
   await expect(page.getByText('Unused 94 days, renews in 2 days, $186/yr.').first()).toBeVisible();
   await page.waitForTimeout(700);
-  await page.screenshot({ path: `${SHOTS}/desktop-graveyard.png` });
 
   // Cancel the highest-priority subscription, inscription appears
   await page.getByRole('button', { name: /^Netflix,/ }).click();
@@ -44,7 +42,6 @@ test('demo: Lantern, cancel Netflix, Debt Fog, Reaper shows statute and a copyab
   const reaper = page.getByRole('button', { name: /^Reaper at the limitation boundary for Old personal loan, 2026-06-10/ });
   await expect(reaper).toBeVisible();
   await page.waitForTimeout(900);
-  await page.screenshot({ path: `${SHOTS}/desktop-debt-fog.png` });
   await noViolations(page, 'Debt Fog');
 
   await reaper.click();
@@ -56,20 +53,65 @@ test('demo: Lantern, cancel Netflix, Debt Fog, Reaper shows statute and a copyab
   await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^This debt appears to be time-barred under India/);
   await page.waitForTimeout(700);
-  await page.screenshot({ path: `${SHOTS}/desktop-response-card.png` });
   await noViolations(page, 'Debt Fog with Response Card');
 
   // Phone size: the same three states
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `${SHOTS}/phone-response-card.png` });
   await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
   await page.getByRole('button', { name: /^Reaper at the limitation boundary/ }).click(); // close the card
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `${SHOTS}/phone-debt-fog.png` });
   await page.getByRole('button', { name: 'Graveyard', exact: true }).click();
   await page.waitForTimeout(2000);
-  await page.screenshot({ path: `${SHOTS}/phone-graveyard.png` });
 
   expect(errors).toEqual([]);
+});
+
+// Item 10: the hero moment. The card is fully on screen at 1440x900 without scrolling.
+test('Cross the boundary: fog rolls in, Reaper stands on the line, card is fully on screen', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await page.getByRole('button', { name: /^Friend loan/ }).click();
+  await expect(page.getByRole('button', { name: /^Friend loan/ })).toHaveAttribute('data-fog', '0.000');
+  await page.getByRole('button', { name: 'Cross the boundary' }).click();
+  await expect(page.getByRole('button', { name: /^Friend loan/ })).toHaveAttribute('data-verdict', 'TIME_BARRED');
+  const fog = Number(await page.getByRole('button', { name: /^Friend loan/ }).getAttribute('data-fog'));
+  expect(fog).toBeGreaterThanOrEqual(0.5);
+  const card = page.getByRole('region', { name: /Response Card/ });
+  await expect(card).toBeVisible();
+  await expect(card).toBeFocused();
+  await page.waitForTimeout(900); // slide-in finished
+  const box = (await card.boundingBox())!;
+  const vh = page.viewportSize()!.height;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(vh - 48); // above the fixed disclaimer bar
+  await expect(card.getByTestId('restart-warning')).toHaveText('A payment or a written acknowledgment may restart the clock in some places. Read before you reply.');
+  await expect(card.getByText('UNVERIFIED')).toBeVisible();
+  await expect(page.getByText('Time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeVisible();
+  await noViolations(page, 'Debt Fog after Cross the boundary');
+});
+
+// Cinematic opening: the line, skippable by key, headline counts to its real value.
+test('intro: the line shows, any key skips it, headline reaches its real value', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByText('You are being haunted by money you cannot see.')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('intro')).toHaveCount(0);
+  await expect(page.getByTestId('headline')).toContainText('$654 a year in ghosts');
+  await page.getByRole('button', { name: 'Replay intro' }).click();
+  await expect(page.getByTestId('intro')).toBeVisible();
+});
+
+test('intro is skipped under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByTestId('intro')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Replay intro' })).toHaveCount(0);
+  await expect(page.getByTestId('headline')).toContainText('$654 a year in ghosts');
 });
