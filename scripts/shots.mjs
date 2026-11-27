@@ -31,6 +31,16 @@ for (const [tag, width, height] of sizes) {
   await page.getByRole('button', { name: /^Friend loan/ }).click();
   await page.waitForTimeout(600);
   await shot('debt-fog-before'); await shot('debt-fog');
+  await page.getByRole('button', { name: /Reveal the data/ }).click();
+  await page.waitForTimeout(1500);
+  await shot('reveal-fog');
+  await page.getByRole('button', { name: 'Graveyard', exact: true }).click();
+  await page.waitForTimeout(1500);
+  await shot('reveal-graveyard');
+  await page.getByRole('button', { name: /Reveal the data/ }).click();
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await page.waitForTimeout(800);
+  await page.getByRole('button', { name: /^Friend loan/ }).click();
   await page.getByRole('button', { name: 'Cross the boundary' }).click();
   await page.waitForTimeout(500);
   await shot('debt-fog-crossing');

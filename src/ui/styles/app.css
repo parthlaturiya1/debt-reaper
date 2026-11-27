@@ -516,3 +516,55 @@ tbody tr:last-child > * { border-bottom: 0; }
   .copy-head { margin: 6px 0 0; }
   .fog-head-row .date-ctl { flex-basis: 100%; }
 }
+
+/* ================= G1: Reveal mode (overlay inside the existing views) ================= */
+.reveal-btn kbd { font: 600 12px var(--font-ui); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.reveal-btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: var(--bg-2); }
+.stage.reveal::before, .fog-stage.reveal::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background-image: linear-gradient(rgba(230, 180, 80, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(230, 180, 80, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px; animation: fade-in 500ms ease-out backwards; }
+.rv { pointer-events: none; z-index: 20; }
+.rv-tag { position: absolute; margin: 0; width: max-content; max-width: none; white-space: nowrap; padding: 2px 6px; font-size: 12px; line-height: 1.25; color: #F3DDAA;
+  background: rgba(11, 13, 18, 0.94); border: 1px solid rgba(230, 180, 80, 0.6); border-radius: 4px;
+  animation: rv-in calc(420ms / var(--speed)) var(--ease-out) backwards; animation-delay: calc((var(--n) * 90ms + 120ms) / var(--speed)); }
+.rv-tag::before { content: ""; position: absolute; top: 50%; height: 1px; width: 14px; background: var(--gold); transform-origin: left center;
+  animation: rv-line calc(380ms / var(--speed)) var(--ease-out) backwards; animation-delay: calc((var(--n) * 90ms + 120ms) / var(--speed)); }
+@keyframes rv-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rv-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.rv-stone { position: absolute; width: var(--stone-w, 140px); height: 168px; transform: translateX(-50%); }
+.rv-stone .rv-tag { left: calc(100% + 14px); }
+.rv-stone .rv-tag::before { right: 100%; }
+.rv-stone.left .rv-tag { left: auto; right: calc(100% + 14px); }
+.rv-stone.left .rv-tag::before { right: auto; left: 100%; transform-origin: right center; }
+.rv-stone .rv-top { top: 6px; }
+.rv-stone .rv-mid { top: 68px; }
+.rv-stone .rv-low { bottom: 6px; }
+.rv-stone .rv-ghost { bottom: calc(100% + 52px + var(--lift) + var(--gup)); left: calc(50% + 38px); }
+.rv-stone .rv-ghost2 { bottom: calc(100% + 22px + var(--lift) + var(--gup)); left: calc(50% + 38px); }
+.rv-stone.left .rv-ghost, .rv-stone.left .rv-ghost2 { left: auto; right: calc(50% + 38px); }
+
+.rv-inline { display: inline-flex; align-self: center; margin: 0 12px; }
+.rv-inline .rv-tag { position: relative; }
+.rv-inline .rv-tag::before { display: none; }
+
+.rv-fogcol, .rv-reaper { position: absolute; display: flex; flex-direction: column; gap: 4px; width: 124px; z-index: 8; }
+.rv-fogcol .rv-tag, .rv-reaper .rv-tag { position: relative; width: max-content; }
+.rv-fogcol .rv-tag::before, .rv-reaper .rv-tag::before { right: 100%; }
+.rv-reaper { width: 150px; }
+
+@media (max-width: 760px) {
+  /* phone: the notes stack under each stone, so they never cover its text; reveal opens extra row space */
+  .stage.reveal .stones { gap: 270px 6px; }
+  .rv-stone { left: 50% !important; bottom: 0 !important; --stone-w: 116px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; top: calc(100% + 4px); width: 116px; }
+  .rv-stone .rv-tag, .rv-stone.left .rv-tag, .rv-stone .rv-top, .rv-stone .rv-mid, .rv-stone .rv-low, .rv-stone .rv-ghost, .rv-stone .rv-ghost2 { position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; max-width: 116px; white-space: normal; text-align: center; font-size: 12px; }
+  .rv-stone .rv-tag::before { display: none; }
+  .rv-inline { margin: 8px 0; }
+}
+.app[data-motion="reduce"] .rv-tag, .app[data-motion="reduce"] .rv-tag::before { animation: none !important; }

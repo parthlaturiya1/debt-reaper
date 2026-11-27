@@ -8,6 +8,7 @@ import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
 import { ResponseCard, PAYMENT_WARNING } from './ResponseCard';
 import { Scenery } from './Scenery';
+import { debtNotes, reaperNote, RevealNotes } from './reveal';
 
 // Geometry (px). Time runs downward. Top of a block = clock start, bottom = limitation expiry.
 const COL_W = 176;
@@ -72,9 +73,11 @@ export interface FogProps {
   onMessage: (m: string) => void;
   speed: number;
   reduced: boolean;
+  /** Reveal mode: every effect shows the number it comes from. */
+  reveal?: boolean;
 }
 
-export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, reduced }: FogProps) {
+export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, reduced, reveal = false }: FogProps) {
   const [offset, setOffset] = useState(0);
   const today = formatDay(parseDay(TODAY) + offset);
   const vms = useMemo(() => debtVMs(state, today), [state, today]);
@@ -191,7 +194,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
 
       <div className="gy-layout fog-layout">
         <div className="stage-wrap">
-          <div className={`fog-stage${ranked ? ' lantern-on' : ''}${crossing ? ' crossing' : ''}`} style={stageStyle} data-today={today}>
+          <div className={`fog-stage${ranked ? ' lantern-on' : ''}${crossing ? ' crossing' : ''}${reveal ? ' reveal' : ''}`} style={stageStyle} data-today={today}>
             <Scenery />
             <div className="fog-axis" aria-hidden="true">
               {years.map((yr) => (
@@ -251,12 +254,27 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                         </span>
                       </span>
                     </button>
+                    {reveal && (
+                      <RevealNotes
+                        className="rv-fogcol"
+                        style={{ left: c.x + 28, top: HEADER_H + top + 8 } as CSSProperties}
+                        notes={debtNotes(c.vm, { fog, lit, score: ranked?.score ?? null, radius })}
+                      />
+                    )}
                   </li>
                 );
               })}
             </ul>
 
             {crossing && sv && <div className="fog-sweep" aria-hidden="true" style={{ '--fog': fogStrength(sv).toFixed(3) } as CSSProperties} />}
+
+            {reveal && reaperAt && reaperAt.end !== null && reaperNote(reaperAt.vm) && (
+              <RevealNotes
+                className="rv-reaper"
+                style={{ left: reaperAt.x + COL_W / 2 + REAPER_W / 2 - 8, top: HEADER_H + (offScale ? Math.max(reaperY, REAPER_H + 8) : reaperY) - REAPER_H + 18 } as CSSProperties}
+                notes={[reaperNote(reaperAt.vm)!]}
+              />
+            )}
 
             {reaperAt && reaperAt.end !== null && (
               <button

@@ -29,7 +29,30 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
   const [phase, setPhase] = useState<Phase>(() => (intro && !prefersReduced() ? 'line' : 'done'));
   const [introRun, setIntroRun] = useState(0);
 
+  const [reveal, setReveal] = useState(false);
+  const toggleReveal = useCallback(() => setReveal((v) => !v), []);
+
   useEffect(() => saveState(state), [state]);
+
+  // Key R toggles Reveal mode (not while typing, not with a modifier key).
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if ((e.key !== 'r' && e.key !== 'R') || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (phase !== 'done') return;
+      setReveal((v) => !v);
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, [phase]);
+
+  // Announce once per switch or view change: how many effects carry a note.
+  useEffect(() => {
+    if (!reveal || phase !== 'done') return;
+    const n = document.querySelectorAll('[data-note]').length;
+    if (n > 0) setMessage(`Reveal mode on: ${n} effects, each tied to a number.`);
+  }, [reveal, view, phase]);
 
   // Every view starts at the top, so the title is never cut off.
   useEffect(() => { try { window.scrollTo(0, 0); } catch { /* no layout (tests) */ } }, [view]);
@@ -113,6 +136,7 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
           Import CSV
           <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={onFile} />
         </label>
+        <button type="button" className="btn small reveal-btn" aria-pressed={reveal} aria-keyshortcuts="R" onClick={toggleReveal}>Reveal the data <kbd>R</kbd></button>
         <button type="button" className="btn small" onClick={reset}>Load demo data</button>
         {!reduced && <button type="button" className="btn small" onClick={replay}>Replay intro</button>}
         <button type="button" className="btn small" aria-label={`Speed ${state.speed}x. Switch speed`} onClick={() => setState((s) => ({ ...s, speed: s.speed === 2 ? 1 : 2 }))}>
@@ -126,11 +150,11 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
 
       <main id="main" tabIndex={-1}>
         {phase === 'line' ? null : view === 'graveyard' && (
-          <GraveyardView key={introRun} counting={phase === 'rise'} reduced={reduced} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
+          <GraveyardView key={introRun} reveal={reveal} counting={phase === 'rise'} reduced={reduced} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
         )}
         {phase !== 'line' && view === 'table' && <TableView state={state} onCancel={cancel} onKeep={keep} />}
         {phase !== 'line' && view === 'fog' && (
-          <FogView state={state} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onMessage={setMessage} speed={state.speed} reduced={reduced} />
+          <FogView state={state} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onMessage={setMessage} speed={state.speed} reduced={reduced} reveal={reveal} />
         )}
       </main>
 

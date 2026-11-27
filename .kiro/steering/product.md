@@ -26,6 +26,7 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Reaper size (static) | none, emphasis only | same boundary as Reaper position; size is fixed and never animated | static |
 | Response Card restart warning | restart risk | JurisdictionRule.restartWarning (rule data, shown for TIME_BARRED) | rule data |
 | Currency code beside amounts | which currency the number is in | Money.currency | text only |
+| Reveal annotation (overlay) | the source value and number of one effect, as text | the same value as the effect it labels (days_until_renewal, annual_cost, days_since_last_use, priority_score, days past the limitation date, limitation expiry date) | text only; shown only while "Reveal the data" is on (button or key R); never a new view |
 | Static scenery (moon, hills, dead trees) | none: static background | none | static, never animated |
 
 ### Motion rows (every animation names its data value)
@@ -48,6 +49,7 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Headline count-down (cancel) | money that escaped | cancelled item's annual cost | headline falls from the old sum to the new sum in about 0.8 s; instant under reduced motion; the lantern re-points to the next ranked item |
 | Crossing before/after wipe (Cross the boundary) | the same debt on day 0 and now | days past the limitation date (before: days left on the start date; after: days past) | the day-0 ground state is swept away by a gold line to show the fog for about 1 s; captions state both numbers; skipped under reduced motion |
 | Ghost rises past a stone above it | no new meaning | none (layout only) | only moves a ghost up so it does not cover another stone's name |
+| Reveal annotations draw in (Reveal mode) | the same source value as the effect they label | each note's own row (see Reveal annotation) | thin gold leader line and tag draw in one after another (about 90 ms apart); instant under reduced motion; the notes stay |
 | Copy this line (headline button) | the headline sum as text | headline sum | copies "$654 USD a year in ghosts"; no network |
 
 Reduced motion freezes every row above. The final state still renders: opacity, height, cracks, fog and inscription keep their values.

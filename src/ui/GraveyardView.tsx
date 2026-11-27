@@ -8,6 +8,7 @@ import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
 import { Scenery } from './Scenery';
 import { copyText } from './ResponseCard';
+import { headlineNote, RevealNotes, stoneNotes } from './reveal';
 
 export interface GraveyardProps {
   state: AppState;
@@ -23,6 +24,8 @@ export interface GraveyardProps {
   counting?: boolean;
   /** Reduced motion: the headline changes at once instead of counting. */
   reduced?: boolean;
+  /** Reveal mode: every effect shows the number it comes from. */
+  reveal?: boolean;
 }
 
 const TICKS = [0, 7, 30, 90];
@@ -54,7 +57,7 @@ function useCountTo(target: number, fromZero: boolean, reduced: boolean, format:
   }, [target, fromZero, reduced, ms, format]);
   return ref;
 }
-export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false, reduced = false }: GraveyardProps) {
+export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false, reduced = false, reveal = false }: GraveyardProps) {
   const vms = useMemo(() => subVMs(state), [state]);
   const { placed, maxDays } = useMemo(() => placeStones(vms), [vms]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -158,11 +161,12 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
             </>
           )}
         </p>
+        {reveal && totals.length > 0 && <RevealNotes notes={[headlineNote(ghostCount)]} className="rv-inline" />}
         <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
       </div>
       <div className="gy-layout">
         <div className="stage-wrap">
-          <div ref={stageRef} className={`stage${lit ? ' lantern-on' : ''}`} style={stageStyle} onPointerMove={onPointer}>
+          <div ref={stageRef} className={`stage${lit ? ' lantern-on' : ''}${reveal ? ' reveal' : ''}`} style={stageStyle} onPointerMove={onPointer}>
             <Scenery />
             <ul className="stones" aria-label="Subscriptions on a time axis, soonest renewal on the left">
               {placed.map((p, i) => (
@@ -178,6 +182,13 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
                     justBuried={justBuried === p.vm.sub.id}
                     onOpen={() => setOpenId(p.vm.sub.id)}
                   />
+                  {reveal && (
+                    <RevealNotes
+                      className={`rv-stone${i % 2 ? ' left' : ''}`}
+                      style={{ left: `${p.x}%`, bottom: `calc(56px + ${p.lane} * var(--lane-step))`, '--lift': `${(8 + 62 * p.vm.height).toFixed(1)}px`, '--gup': `${ghostUp(p)}px` } as CSSProperties}
+                      notes={stoneNotes(p.vm, { light: lightOf(p), lit: lit?.id === p.vm.sub.id, score: pick?.score ?? null, radius })}
+                    />
+                  )}
                 </li>
               ))}
             </ul>

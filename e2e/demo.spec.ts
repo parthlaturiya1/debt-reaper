@@ -157,3 +157,28 @@ test('crossing before/after plays, lands at limit +10 days; cancel counts the he
   await expect(page.getByTestId('headline')).toContainText('$468', { timeout: 3000 });
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+// G1: Reveal mode is an overlay in both views, axe clean on desktop and phone, no sideways scroll at 390.
+for (const [tag, w, h] of [['desktop', 1440, 900], ['phone 390x844', 390, 844]] as const) {
+  test(`Reveal mode (${tag}): notes in Graveyard and Debt Fog, axe clean, fits the width`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?nointro');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.waitForTimeout(2200);
+    await page.getByRole('button', { name: /Reveal the data/ }).click();
+    await expect(page.getByTestId('live')).toHaveText(/^Reveal mode on: \d+ effects, each tied to a number\.$/);
+    await expect(page.getByText('cracks = renews in 2 d')).toBeVisible();
+    await page.waitForTimeout(1500);
+    await noViolations(page, `Graveyard reveal ${tag}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+    await expect(page.getByText(/strength 1\.00 = \d+ d past limit/).first()).toBeVisible();
+    await expect(page.getByText(/Reaper stands on \d{4}-\d\d-\d\d = limit date/)).toBeVisible();
+    await page.waitForTimeout(1500);
+    await noViolations(page, `Fog reveal ${tag}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.keyboard.press('r');
+    await expect(page.locator('[data-note]')).toHaveCount(0);
+  });
+}
