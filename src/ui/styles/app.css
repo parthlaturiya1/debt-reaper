@@ -253,9 +253,9 @@ tbody tr:last-child > * { border-bottom: 0; }
 .is-barred .ground-layer { opacity: 0; }
 .is-barred .fog-layer { opacity: 1; }
 .fog-layer i { position: absolute; top: -10%; bottom: -10%; width: 200%; left: -50%; will-change: transform; }
-.f1 { background: radial-gradient(ellipse 36% 55% at 20% 40%, rgba(124, 138, 165, 0.78), transparent 70%), radial-gradient(ellipse 30% 45% at 70% 70%, rgba(124, 138, 165, 0.60), transparent 70%); animation: fog-flow-a calc(22000ms / var(--speed)) ease-in-out infinite alternate; }
-.f2 { background: radial-gradient(ellipse 32% 50% at 40% 60%, rgba(159, 216, 232, 0.34), transparent 70%), radial-gradient(ellipse 28% 40% at 85% 25%, rgba(124, 138, 165, 0.55), transparent 70%); animation: fog-flow-b calc(31000ms / var(--speed)) ease-in-out infinite alternate; }
-.f3 { background: radial-gradient(ellipse 40% 60% at 55% 45%, rgba(165, 168, 179, 0.40), transparent 72%); animation: fog-flow-a calc(40000ms / var(--speed)) ease-in-out infinite alternate-reverse; }
+.f1 { background: radial-gradient(ellipse 36% 55% at 20% 40%, rgba(150, 165, 192, 0.95), transparent 70%), radial-gradient(ellipse 30% 45% at 70% 70%, rgba(150, 165, 192, 0.80), transparent 70%); animation: fog-flow-a calc(22000ms / var(--speed)) ease-in-out infinite alternate; }
+.f2 { background: radial-gradient(ellipse 32% 50% at 40% 60%, rgba(159, 216, 232, 0.50), transparent 70%), radial-gradient(ellipse 28% 40% at 85% 25%, rgba(124, 138, 165, 0.55), transparent 70%); animation: fog-flow-b calc(31000ms / var(--speed)) ease-in-out infinite alternate; }
+.f3 { background: radial-gradient(ellipse 40% 60% at 55% 45%, rgba(190, 195, 208, 0.55), transparent 72%); animation: fog-flow-a calc(40000ms / var(--speed)) ease-in-out infinite alternate-reverse; }
 .unk-mark { position: absolute; inset: 0; display: grid; place-items: center; font: 600 32px var(--font-display); color: var(--text-dim); border: 2px dashed var(--text-dim); border-radius: 8px; }
 .clip-mark { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font-size: 11px; color: var(--text-dim); text-shadow: 0 0 4px #000; }
 .block.clipped { border-top-left-radius: 0; border-top-right-radius: 0; }

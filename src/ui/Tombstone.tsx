@@ -35,7 +35,10 @@ export function accessibleName(vm: SubVM): string {
   if (vm.cancelled) return `${s.name}, ${inscription(vm.cancelled, s.amount.currency)}`;
   const renew = vm.daysUntil < 0 ? 'renewal overdue' : vm.daysUntil === 0 ? 'renews today' : `renews in ${vm.daysUntil} ${vm.daysUntil === 1 ? 'day' : 'days'}`;
   const ghost = vm.opacity > 0 ? `, ghost: unused ${vm.daysUnused} days` : '';
-  return `${s.name}, ${vm.amountText} per ${CYCLE_WORD[s.cycle]}, ${renew}, ${vm.annualText} per year${ghost}${vm.reminder ? ', reminder set' : ''}`;
+  // Starts with the visible text (name, annual cost, days) so the name contains the label (WCAG 2.5.3).
+  const short = vm.daysUntil < 0 ? 'overdue' : vm.daysUntil === 0 ? 'today' : `in ${vm.daysUntil}d`;
+  const seen = `${s.name}, ${vm.annualText}/yr ${short}${vm.reminder ? ' Reminder' : ''}${vm.opacity > 0 ? ` unused ${vm.daysUnused}d` : ''}`;
+  return `${seen}. ${vm.amountText} per ${CYCLE_WORD[s.cycle]}, ${renew}, ${vm.annualText} per year${ghost}${vm.reminder ? ', reminder set' : ''}`;
 }
 
 export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function Tombstone(
@@ -71,16 +74,6 @@ export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function 
       onClick={onOpen}
     >
       {lit && <span className="lamp-glow" aria-hidden="true" />}
-      {vm.opacity > 0 && (!dead || justBuried) && (
-        <span className="ghost" aria-hidden="true" data-ghost>
-          <svg className="ghost-body" viewBox="0 0 56 64" width="56" height="64">
-            <path d="M6 62 V26 Q6 4 28 4 Q50 4 50 26 V62 L42 54 L35 62 L28 54 L21 62 L14 54 Z" />
-            <ellipse cx="20" cy="26" rx="3.4" ry="4.6" className="eye" />
-            <ellipse cx="36" cy="26" rx="3.4" ry="4.6" className="eye" />
-          </svg>
-          <span className="ghost-tag">unused {vm.daysUnused}d</span>
-        </span>
-      )}
       <svg className="stone" viewBox="0 0 104 128" width="104" height="128" aria-hidden="true">
         <defs>
           <linearGradient id={`g-${index}`} x1="0" y1="0" x2="0" y2="1">
@@ -101,18 +94,29 @@ export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function 
           <rect x="3" y="126" width={Math.min(98, mossW)} height="2" fill="var(--moss-dim)" />
         </g>
       </svg>
-      <span className="face">
+      <span className="face" aria-hidden="true">
         {dead ? (
           <span className="inscr">{inscription(vm.cancelled!, vm.sub.amount.currency)}</span>
         ) : (
           <>
-            <span className="t-name">{vm.sub.name}</span>
-            <span className="t-meta">{vm.annualText}/yr</span>
+            <span className="t-name">{vm.sub.name}</span>{' '}
+            <span className="t-meta">{vm.annualText}/yr</span>{' '}
             <span className="t-meta">{vm.daysUntil < 0 ? 'overdue' : vm.daysUntil === 0 ? 'today' : `in ${vm.daysUntil}d`}</span>
           </>
         )}
         {vm.reminder && !dead && <span className="t-flag">Reminder</span>}
       </span>
+      {' '}
+      {vm.opacity > 0 && (!dead || justBuried) && (
+        <span className="ghost" aria-hidden="true" data-ghost>
+          <svg className="ghost-body" viewBox="0 0 56 64" width="56" height="64">
+            <path d="M6 62 V26 Q6 4 28 4 Q50 4 50 26 V62 L42 54 L35 62 L28 54 L21 62 L14 54 Z" />
+            <ellipse cx="20" cy="26" rx="3.4" ry="4.6" className="eye" />
+            <ellipse cx="36" cy="26" rx="3.4" ry="4.6" className="eye" />
+          </svg>
+          <span className="ghost-tag">unused {vm.daysUnused}d</span>
+        </span>
+      )}
     </button>
   );
 });

@@ -26,11 +26,18 @@ const statusText = (vm: DebtVM): string => {
   return n === 0 ? 'Solid ground, ends today' : `Solid ground, ${n} ${n === 1 ? 'day' : 'days'} left`;
 };
 
-const colName = (vm: DebtVM): string => {
+const groundText = (vm: DebtVM): string => {
+  const d = vm.result.daysRemaining;
+  return vm.result.verdict === 'ENFORCEABLE' && d !== null ? (d === 0 ? 'ends today' : `${d} d left`) : '';
+};
+const ruleText = (vm: DebtVM): string => (vm.result.rule ? vm.result.rule.label : 'This app cannot advise you');
+
+// The name starts with all the visible text, in order (WCAG 2.5.3 label in name), then adds the date.
+const colName = (vm: DebtVM, clipped: boolean): string => {
   const r = vm.result;
-  const base = `${vm.debt.label}, ${vm.amountText}, ${statusText(vm).toLowerCase()}`;
-  if (r.rule && r.expiryDate) return `${base}. ${r.rule.label}. Limitation date ${r.expiryDate}`;
-  return `${base}. This app cannot advise you`;
+  const seen = [vm.debt.label, vm.amountText, statusText(vm), ruleText(vm), groundText(vm), r.verdict === 'UNKNOWN' ? '?' : '', clipped ? 'earlier than the scale' : '']
+    .filter(Boolean).join(' ');
+  return r.expiryDate ? `${seen}. Limitation date ${r.expiryDate}` : seen;
 };
 
 export interface FogProps {
@@ -158,17 +165,17 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
                 return (
                   <li key={c.vm.debt.id}>
                     <button
-                      type="button" className={cls} aria-pressed={selected} aria-label={colName(c.vm)}
+                      type="button" className={cls} aria-pressed={selected} aria-label={colName(c.vm, clipped || off)}
                       data-id={c.vm.debt.id} data-verdict={r.verdict}
                       style={{ left: c.x, '--i': c.i, '--glow-r': `${lanternRadius(ranked?.score ?? 0)}px` } as CSSProperties}
                       onClick={() => pickDebt(c.vm.debt.id)}
                     >
                       {lit && <span className="lamp-glow" aria-hidden="true" />}
                       <span className="fog-head" aria-hidden="true">
-                        <span className="t-name">{c.vm.debt.label}</span>
-                        <span className="t-meta">{c.vm.amountText}</span>
-                        <span className={`fog-status s-${r.verdict}`}>{statusText(c.vm)}</span>
-                        <span className="fog-rule">{r.rule ? r.rule.label : 'This app cannot advise you'}</span>
+                        <span className="t-name">{c.vm.debt.label}</span>{' '}
+                        <span className="t-meta">{c.vm.amountText}</span>{' '}
+                        <span className={`fog-status s-${r.verdict}`}>{statusText(c.vm)}</span>{' '}
+                        <span className="fog-rule">{ruleText(c.vm)}</span>{' '}
                       </span>
                       <span className="fog-time" aria-hidden="true">
                         <span className="fog-spine" />
@@ -177,12 +184,12 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
                           style={{ top, height: h } as CSSProperties}
                         >
                           <span className="ground-layer">
-                            <span className="ground-label">{!unknown && !barred && days !== null ? (days === 0 ? 'ends today' : `${days} d left`) : ''}</span>
+                            <span className="ground-label">{groundText(c.vm)}</span>{' '}
                           </span>
                           <span className="fog-layer">
                             <i className="f1" /><i className="f2" /><i className="f3" />
                           </span>
-                          {unknown && <span className="unk-mark">?</span>}
+                          {unknown && <span className="unk-mark">?</span>}{' '}
                           {(clipped || off) && <span className="clip-mark">earlier than the scale</span>}
                         </span>
                       </span>

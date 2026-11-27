@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const SHOTS = 'docs/screenshots';
+
+async function noViolations(page: Page, label: string) {
+  const res = await new AxeBuilder({ page }).analyze(); // includes color-contrast
+  const msg = res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+  expect(msg, `axe on ${label}`).toEqual([]);
+}
+
+// The one end-to-end flow from the master prompt, section 6.4.
+test('demo: Lantern, cancel Netflix, Debt Fog, Reaper shows statute and a copyable script', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'The Debt Reaper' })).toBeVisible();
+  await page.waitForTimeout(2200); // entrance choreography at 2x
+  await noViolations(page, 'Graveyard');
+
+  // Lantern points at Netflix
+  await page.getByRole('button', { name: 'What should I deal with first?' }).click();
+  await expect(page.getByText('Unused 94 days, renews in 2 days, $186/yr.').first()).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${SHOTS}/desktop-graveyard.png` });
+
+  // Cancel the highest-priority subscription, inscription appears
+  await page.getByRole('button', { name: /^Netflix,/ }).click();
+  await page.getByRole('button', { name: 'Cancel Netflix' }).click();
+  await expect(page.getByRole('button', { name: /^Netflix, Cancelled 2026-12-01 -- \$186\/yr escaped/ })).toBeVisible();
+  await expect(page.getByTestId('live')).toHaveText('Netflix cancelled. $186 per year saved.');
+
+  await page.getByRole('button', { name: 'Put the lantern down' }).click();
+
+  // Debt Fog: pick a time-barred debt, the Reaper stands on its boundary
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await page.waitForTimeout(1800);
+  await page.getByRole('button', { name: /^Old personal loan/ }).click();
+  const reaper = page.getByRole('button', { name: /^Reaper at the limitation boundary for Old personal loan, 2026-06-10/ });
+  await expect(reaper).toBeVisible();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${SHOTS}/desktop-debt-fog.png` });
+  await noViolations(page, 'Debt Fog');
+
+  await reaper.click();
+  const card = page.getByRole('region', { name: /Response Card/ });
+  await expect(card).toBeFocused();
+  await expect(card).toContainText('India: Limitation Act 1963, Art. 19');
+  await expect(card.locator('.rc-script')).toHaveText('This debt appears to be time-barred under India: Limitation Act 1963, Art. 19 (money lent).');
+  await card.getByRole('button', { name: 'Copy script' }).click();
+  await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^This debt appears to be time-barred under India/);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${SHOTS}/desktop-response-card.png` });
+  await noViolations(page, 'Debt Fog with Response Card');
+
+  // Phone size: the same three states
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/phone-response-card.png` });
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await page.getByRole('button', { name: /^Reaper at the limitation boundary/ }).click(); // close the card
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/phone-debt-fog.png` });
+  await page.getByRole('button', { name: 'Graveyard', exact: true }).click();
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: `${SHOTS}/phone-graveyard.png` });
+
+  expect(errors).toEqual([]);
+});

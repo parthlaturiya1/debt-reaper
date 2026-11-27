@@ -85,7 +85,7 @@ export function App() {
         </nav>
       </header>
 
-      <div className="toolbar">
+      <section className="toolbar" aria-label="Demo tools">
         <span className="today">{view === 'fog' ? 'Move the demo date below to watch the fog form.' : `Demo date: ${TODAY}`}</span>
         <label className="btn small file">
           Import CSV
@@ -95,7 +95,7 @@ export function App() {
         <button type="button" className="btn small" aria-label={`Speed ${state.speed}x. Switch speed`} onClick={() => setState((s) => ({ ...s, speed: s.speed === 2 ? 1 : 2 }))}>
           Speed {state.speed}x
         </button>
-      </div>
+      </section>
 
       <main id="main" tabIndex={-1}>
         {view === 'graveyard' && (
