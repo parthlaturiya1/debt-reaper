@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { CYCLE_WORD, fullRanking, inscription, placeStones, subVMs, TODAY } from '../app/model';
+import { CYCLE_WORD, dayWord, fullRanking, ghostTotals, inscription, lightAt, moneyText, placeStones, subVMs, TODAY } from '../app/model';
 import type { AppState, SubVM } from '../app/model';
 import { formatDay, parseDay } from '../engine/dates';
 import { Tombstone } from './Tombstone';
 import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
+import { Scenery } from './Scenery';
 
 export interface GraveyardProps {
   state: AppState;
@@ -17,23 +18,61 @@ export interface GraveyardProps {
   lantern: boolean;
   onLantern: () => void;
   onGoto: (domain: Domain) => void;
+  /** True while the opening plays: the headline counts up from zero. */
+  counting?: boolean;
 }
 
 const TICKS = [0, 7, 30, 90];
 const pct = (x: number) => `${x}%`;
+export const LANE_STEP = 130; // px between stone rows
+const STONE_W = 120;
 
-export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto }: GraveyardProps) {
+/** Counts from 0 to target over ms, easing out. Text only: no layout, no animation of the page. */
+function useCountUp(target: number, run: boolean, ms = 1500): number {
+  const [v, setV] = useState(run ? 0 : target);
+  useEffect(() => {
+    if (!run) { setV(target); return; }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      setV(Math.round(target * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, run, ms]);
+  return v;
+}
+
+export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false }: GraveyardProps) {
   const vms = useMemo(() => subVMs(state), [state]);
   const { placed, maxDays } = useMemo(() => placeStones(vms), [vms]);
   const [openId, setOpenId] = useState<string | null>(null);
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const panelRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageW, setStageW] = useState(1400);
 
   const ranking = useMemo(() => fullRanking(state), [state]);
   const pick = ranking[0] ?? null;
   const lit = lantern && pick ? pick : null;
-  const lanes = Math.max(1, ...placed.map((p) => p.lane + 1));
   const open = vms.find((v) => v.sub.id === openId) ?? null;
+  const totals = useMemo(() => ghostTotals(vms), [vms]);
+  const lead = useCountUp(totals[0]?.minor ?? 0, counting);
+  const ghostCount = vms.filter((v) => !v.cancelled && v.opacity > 0).length;
+  const soon = vms.filter((v) => !v.cancelled && v.daysUntil >= 0 && v.daysUntil <= 30).length;
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const read = () => setStageW(el.clientWidth || 1400);
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Cancel closes the panel and sends focus to the inscribed tombstone.
   useEffect(() => {
@@ -53,16 +92,50 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
 
   const litPlaced = lit?.kind === 'subscription' ? placed.find((p) => p.vm.sub.id === lit.id) : undefined;
   const radius = lit ? lanternRadius(lit.score) : 80;
-  const stageStyle = { '--lanes': lanes } as CSSProperties;
+  // Lantern light: a stone is as bright as it is close to the lit stone, within the radius set by priority_score.
+  const lightOf = (p: { x: number; lane: number }): number | null => {
+    if (!lit || !litPlaced) return lit ? 0 : null;
+    const dx = ((p.x - litPlaced.x) / 100) * stageW;
+    const dy = (p.lane - litPlaced.lane) * LANE_STEP;
+    return lightAt(Math.hypot(dx, dy), radius);
+  };
 
   const tickX = (d: number) => 7 + 86 * Math.sqrt(d / maxDays);
+  const lanes = Math.max(1, ...placed.map((p) => p.lane + 1));
+  const stageStyle = { '--lanes': lanes, '--lane-step': `${LANE_STEP}px`, '--stone-w': `${STONE_W}px` } as CSSProperties;
+
+  // Pointer camera: writes one CSS variable. Layers and stones shift by depth. No data changes with the pointer.
+  const onPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+  };
 
   return (
     <section className="graveyard" aria-labelledby="gy-h">
-      <h2 id="gy-h" className="sr-only">Graveyard of subscriptions</h2>
+      <h2 id="gy-h" className="sr-only">Graveyard of subscriptions. {soon} renew within 30 days. {ghostCount} {ghostCount === 1 ? 'has a ghost' : 'have ghosts'}.</h2>
+      <div className="view-head">
+        <p className="headline" data-testid="headline">
+          {totals.length === 0 ? (
+            <span>No ghosts. Every active subscription was used in the last 60 days.</span>
+          ) : (
+            <>
+              <span className="sr-only">{moneyText(totals[0]!.minor, totals[0]!.currency)} a year in ghosts ({totals[0]!.currency}){totals.slice(1).map((t) => `, plus ${moneyText(t.minor, t.currency)} ${t.currency}`).join('')}</span>
+              <span aria-hidden="true">
+                <strong className="big">{moneyText(lead, totals[0]!.currency)}</strong>{' '}
+                <span className="cur">{totals[0]!.currency}</span> a year in ghosts
+                {totals.slice(1).map((t) => <span key={t.currency} className="more"> + {moneyText(t.minor, t.currency)} <span className="cur">{t.currency}</span></span>)}
+              </span>
+            </>
+          )}
+        </p>
+        <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
+      </div>
       <div className="gy-layout">
         <div className="stage-wrap">
-          <div className={`stage${lit ? ' lantern-on' : ''}`} style={stageStyle}>
+          <div ref={stageRef} className={`stage${lit ? ' lantern-on' : ''}`} style={stageStyle} onPointerMove={onPointer}>
+            <Scenery />
             <ul className="stones" aria-label="Subscriptions on a time axis, soonest renewal on the left">
               {placed.map((p, i) => (
                 <li key={p.vm.sub.id}>
@@ -70,7 +143,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
                     ref={(el) => { if (el) refs.current.set(p.vm.sub.id, el); else refs.current.delete(p.vm.sub.id); }}
                     vm={p.vm} x={p.x} lane={p.lane} index={i}
                     selected={openId === p.vm.sub.id}
-                    dimmed={lit !== null && lit.id !== p.vm.sub.id}
+                    light={lightOf(p)}
                     lit={lit?.id === p.vm.sub.id}
                     lanternRadius={radius}
                     justBuried={justBuried === p.vm.sub.id}
@@ -86,12 +159,6 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
                 </span>
               ))}
             </div>
-            {lit && litPlaced && (
-              <svg className="lantern-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <line x1="94" y1="92" x2={litPlaced.x} y2={100 - ((56 + litPlaced.lane * 44 + 64) / (320 + lanes * 44)) * 100} />
-              </svg>
-            )}
-            <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
           </div>
         </div>
 
@@ -100,9 +167,9 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
             <h3>{open.sub.name}</h3>
             {open.cancelled ? <p className="inscr-big">{inscription(open.cancelled, open.sub.amount.currency)}</p> : null}
             <dl>
-              <dt>Cost</dt><dd>{open.amountText} per {CYCLE_WORD[open.sub.cycle]}</dd>
-              <dt>Annual cost</dt><dd>{open.annualText}</dd>
-              <dt>Next renewal</dt><dd>{open.sub.nextRenewal} ({open.daysUntil < 0 ? 'overdue' : `in ${open.daysUntil} days`})</dd>
+              <dt>Cost</dt><dd>{open.amountText} <span className="cur">{open.sub.amount.currency}</span> per {CYCLE_WORD[open.sub.cycle]}</dd>
+              <dt>Annual cost</dt><dd>{open.annualText} <span className="cur">{open.sub.amount.currency}</span></dd>
+              <dt>Next renewal</dt><dd>{open.sub.nextRenewal} ({open.daysUntil < 0 ? 'overdue' : `in ${dayWord(open.daysUntil)}`})</dd>
               <dt>Days since last use</dt><dd>{open.daysUnused}{open.sub.lastUsed === null ? ' (never used)' : ''}</dd>
               <dt>Ghost</dt><dd>{open.opacity > 0 ? `visible, ${Math.round(open.opacity * 100)}% strength` : 'none (used in the last 60 days)'}</dd>
             </dl>
@@ -119,6 +186,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
           </aside>
         )}
       </div>
+      <p className="legend">Left to right: soonest renewal first (the gaps grow with the square root of days). A ghost means no use for 60 days or more: fainter is newer, taller is more paid this cycle. Cracks show a close renewal. Moss shows a big yearly cost.</p>
     </section>
   );
 }

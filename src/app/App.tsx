@@ -14,7 +14,10 @@ function prefersReduced(): boolean {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function App() {
+type Phase = 'line' | 'rise' | 'done';
+const INTRO_LINE_MS = 2500;
+
+export function App({ intro = false }: { intro?: boolean } = {}) {
   const [state, setState] = useState<AppState>(() => loadState());
   const [view, setView] = useState<View>('graveyard');
   const [message, setMessage] = useState('');
@@ -23,8 +26,23 @@ export function App() {
   const [returnFocusId, setReturnFocusId] = useState<string | null>(null);
   const [reduced, setReduced] = useState(prefersReduced);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [phase, setPhase] = useState<Phase>(() => (intro && !prefersReduced() ? 'line' : 'done'));
+  const [introRun, setIntroRun] = useState(0);
 
   useEffect(() => saveState(state), [state]);
+
+  // Cinematic opening: the line, then the graveyard rises and the headline counts up. Any key or click skips it.
+  useEffect(() => {
+    if (phase === 'done') return;
+    const ms = phase === 'line' ? INTRO_LINE_MS : 3200 / state.speed;
+    const t = window.setTimeout(() => setPhase(phase === 'line' ? 'rise' : 'done'), ms);
+    const skip = () => setPhase('done');
+    window.addEventListener('keydown', skip);
+    window.addEventListener('pointerdown', skip);
+    return () => { window.clearTimeout(t); window.removeEventListener('keydown', skip); window.removeEventListener('pointerdown', skip); };
+  }, [phase, state.speed]);
+  useEffect(() => { if (reduced && phase !== 'done') setPhase('done'); }, [reduced, phase]);
+  const replay = () => { setView('graveyard'); setIntroRun((n) => n + 1); setPhase('line'); };
 
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -71,20 +89,20 @@ export function App() {
   const goto = useCallback((d: Domain) => setView(d === 'debt' ? 'fog' : 'graveyard'), []);
 
   return (
-    <div className="app" data-motion={reduced ? 'reduce' : 'full'} style={{ '--speed': state.speed } as React.CSSProperties}>
+    <div className="app" data-motion={reduced ? 'reduce' : 'full'} data-intro={phase} style={{ '--speed': state.speed } as React.CSSProperties}>
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <div className="brand">
           <h1>The Debt Reaper</h1>
           <p className="tagline">Every ghost is a real financial fact.</p>
+          <p className="subtitle">See what you pay for and owe, as a graveyard.</p>
         </div>
+        <div className="header-right">
         <nav aria-label="Views" className="tabs">
           <button type="button" aria-pressed={view === 'graveyard'} onClick={() => setView('graveyard')}>Graveyard</button>
           <button type="button" aria-pressed={view === 'fog'} onClick={() => setView('fog')}>Debt Fog</button>
           <button type="button" className="table-toggle" aria-pressed={view === 'table'} onClick={() => setView('table')}>Table view</button>
         </nav>
-      </header>
-
       <section className="toolbar" aria-label="Demo tools">
         <span className="today">{view === 'fog' ? 'Move the demo date below to watch the fog form.' : `Demo date: ${TODAY}`}</span>
         <label className="btn small file">
@@ -92,20 +110,32 @@ export function App() {
           <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={onFile} />
         </label>
         <button type="button" className="btn small" onClick={reset}>Load demo data</button>
+        {!reduced && <button type="button" className="btn small" onClick={replay}>Replay intro</button>}
         <button type="button" className="btn small" aria-label={`Speed ${state.speed}x. Switch speed`} onClick={() => setState((s) => ({ ...s, speed: s.speed === 2 ? 1 : 2 }))}>
           Speed {state.speed}x
         </button>
       </section>
+        </div>
+      </header>
+
+
 
       <main id="main" tabIndex={-1}>
-        {view === 'graveyard' && (
-          <GraveyardView state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
+        {phase === 'line' ? null : view === 'graveyard' && (
+          <GraveyardView key={introRun} counting={phase === 'rise'} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
         )}
-        {view === 'table' && <TableView state={state} onCancel={cancel} onKeep={keep} />}
-        {view === 'fog' && (
-          <FogView state={state} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onMessage={setMessage} />
+        {phase !== 'line' && view === 'table' && <TableView state={state} onCancel={cancel} onKeep={keep} />}
+        {phase !== 'line' && view === 'fog' && (
+          <FogView state={state} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onMessage={setMessage} speed={state.speed} reduced={reduced} />
         )}
       </main>
+
+      {phase !== 'done' && (
+        <div className={`intro${phase === 'rise' ? ' out' : ''}`} data-testid="intro" onClick={() => setPhase('done')}>
+          <p className="intro-line">You are being haunted by money you cannot see.</p>
+          <p className="intro-hint">Press any key to skip</p>
+        </div>
+      )}
 
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="live">{message}</div>
       <p className="visible-msg" aria-hidden="true">{message}</p>

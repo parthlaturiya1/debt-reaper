@@ -1,20 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { debtVMs, fullRanking, TODAY } from '../app/model';
+import { dayWord, debtVMs, fullRanking, lightAt, remainingText, TODAY } from '../app/model';
 import type { AppState, DebtVM } from '../app/model';
 import { addYears, diffDays, formatDay, parseDay } from '../engine/dates';
 import { verdictLabel } from '../engine/limitation';
 import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
 import { ResponseCard, PAYMENT_WARNING } from './ResponseCard';
+import { Scenery } from './Scenery';
 
 // Geometry (px). Time runs downward. Top of a block = clock start, bottom = limitation expiry.
 const COL_W = 176;
 const AXIS_W = 64;
-const HEADER_H = 132;
-const AREA_H = 520;
+const HEADER_H = 124;
+const AREA_H = 360;
 const MAX_OFFSET = 120; // the demo date control reaches 120 days past DEMO_TODAY
 const VIEW_DAYS = 5 * 365; // shortcut: fixed 5-year window; older blocks are clipped and marked, widen when real data needs it
+const FOG_RAMP_DAYS = 30; // fog strength grows with days past expiry and is full at this many days
+const FOG_FLOOR = 0.5; // a time-barred block is never fainter than this, so the verdict stays readable
+const REAPER_W = 108;
+const REAPER_H = 132;
+
+/** Fog strength 0..1 from days past the limitation date (0 while the debt is enforceable). */
+export const fogStrength = (vm: DebtVM): number => {
+  const r = vm.result;
+  if (r.verdict !== 'TIME_BARRED' || r.daysRemaining === null) return 0;
+  return FOG_FLOOR + (1 - FOG_FLOOR) * Math.min(1, Math.max(0, -r.daysRemaining) / FOG_RAMP_DAYS);
+};
 
 interface Col { vm: DebtVM; i: number; x: number; start: number | null; end: number | null }
 
@@ -23,7 +35,7 @@ const statusText = (vm: DebtVM): string => {
   if (r.verdict === 'TIME_BARRED') return 'Fog';
   if (r.verdict === 'UNKNOWN') return 'No rule loaded';
   const n = r.daysRemaining as number;
-  return n === 0 ? 'Solid ground, ends today' : `Solid ground, ${n} ${n === 1 ? 'day' : 'days'} left`;
+  return n === 0 ? 'Solid ground, ends today' : `Solid ground, ${dayWord(n)} left`;
 };
 
 const groundText = (vm: DebtVM): string => {
@@ -35,7 +47,7 @@ const ruleText = (vm: DebtVM): string => (vm.result.rule ? vm.result.rule.label 
 // The name starts with all the visible text, in order (WCAG 2.5.3 label in name), then adds the date.
 const colName = (vm: DebtVM, clipped: boolean): string => {
   const r = vm.result;
-  const seen = [vm.debt.label, vm.amountText, statusText(vm), ruleText(vm), groundText(vm), r.verdict === 'UNKNOWN' ? '?' : '', clipped ? 'earlier than the scale' : '']
+  const seen = [vm.debt.label, vm.amountText, vm.debt.amount.currency, statusText(vm), ruleText(vm), groundText(vm), r.verdict === 'UNKNOWN' ? '?' : '', clipped ? 'earlier than the scale' : '']
     .filter(Boolean).join(' ');
   return r.expiryDate ? `${seen}. Limitation date ${r.expiryDate}` : seen;
 };
@@ -46,9 +58,11 @@ export interface FogProps {
   onLantern: () => void;
   onGoto: (domain: Domain) => void;
   onMessage: (m: string) => void;
+  speed: number;
+  reduced: boolean;
 }
 
-export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogProps) {
+export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, reduced }: FogProps) {
   const [offset, setOffset] = useState(0);
   const today = formatDay(parseDay(TODAY) + offset);
   const vms = useMemo(() => debtVMs(state, today), [state, today]);
@@ -62,8 +76,11 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
     return (soon ?? base[0])?.debt.id ?? null;
   });
   const [cardOpen, setCardOpen] = useState(false);
+  const [crossing, setCrossing] = useState(false);
   const reaperRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLElement>(null);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
   // Scale. The window is fixed by the data and the control range, never by the current date, so the fog does not jump.
   const { lo, hi } = useMemo(() => {
@@ -89,13 +106,20 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
   const sel = cols.find((c) => c.vm.debt.id === selectedId) ?? null;
   const ranked = lantern ? ranking[0] ?? null : null;
   const litDebtId = ranked?.kind === 'debt' ? ranked.id : null;
+  const litCol = cols.find((c) => c.vm.debt.id === litDebtId) ?? null;
+  const radius = lanternRadius(ranked?.score ?? 0);
 
-  useEffect(() => { if (cardOpen) cardRef.current?.focus(); }, [cardOpen]);
+  useEffect(() => {
+    if (!cardOpen) return;
+    cardRef.current?.focus();
+    cardRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [cardOpen]);
 
   const closeCard = () => { setCardOpen(false); queueMicrotask(() => reaperRef.current?.focus()); };
   const pickDebt = (id: string) => {
     setSelectedId(id);
     setCardOpen(false);
+    setCrossing(false);
   };
 
   const sv = sel?.vm ?? null;
@@ -111,32 +135,51 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
     ? diffDays(sv.result.expiryDate, TODAY) + 1 : null;
   const canCross = crossTarget !== null && crossTarget <= MAX_OFFSET;
 
+  // The hero moment: move the date over the boundary, let the fog roll in, then open the Response Card.
+  const cross = () => {
+    if (crossTarget === null) return;
+    setOffset(crossTarget);
+    setCardOpen(false);
+    setCrossing(true);
+    const wait = reduced ? 0 : 1100 / speed;
+    timers.current.push(window.setTimeout(() => setCardOpen(true), wait));
+    timers.current.push(window.setTimeout(() => setCrossing(false), reduced ? 0 : 2200 / speed));
+  };
+
   const stageW = AXIS_W + cols.length * COL_W + 16;
   const stageStyle = { minWidth: stageW, height: HEADER_H + AREA_H + 24, '--header': `${HEADER_H}px`, '--area': `${AREA_H}px` } as CSSProperties;
+  const barredCount = vms.filter((v) => v.result.verdict === 'TIME_BARRED').length;
+  const gloss = sv?.result.verdict === 'TIME_BARRED'
+    ? 'In plain words: courts likely will not hear this case.'
+    : sv?.result.verdict === 'ENFORCEABLE' ? 'In plain words: a court case to collect this is still possible until the limitation date.' : null;
 
   return (
     <section className="fog-view" aria-labelledby="fog-h">
-      <h2 id="fog-h" className="sr-only">Debt Fog</h2>
+      <h2 id="fog-h" className="sr-only">Debt Fog. {barredCount} of {vms.length} debts are in fog on {today}.</h2>
 
-      <div className="date-ctl" role="group" aria-label="Demo date control">
-        <label htmlFor="demo-date" className="dc-label">Demo date</label>
-        <input
-          id="demo-date" type="range" min={0} max={MAX_OFFSET} step={1} value={offset}
-          aria-valuetext={today}
-          onChange={(e) => setOffset(Number(e.target.value))}
-        />
-        <output htmlFor="demo-date" className="dc-out">{today}</output>
-        <button type="button" className="btn small" disabled={offset <= 0} onClick={() => setOffset((o) => Math.max(0, o - 1))}>Back 1 day</button>
-        <button type="button" className="btn small" disabled={offset >= MAX_OFFSET} onClick={() => setOffset((o) => Math.min(MAX_OFFSET, o + 1))}>Forward 1 day</button>
-        <button type="button" className="btn small" disabled={!canCross} onClick={() => crossTarget !== null && setOffset(crossTarget)}>
-          Cross the boundary
-        </button>
-        <button type="button" className="btn small quiet" disabled={offset === 0} onClick={() => setOffset(0)}>Reset date</button>
+      <div className="view-head fog-head-row">
+        <div className="date-ctl" role="group" aria-label="Demo date control">
+          <label htmlFor="demo-date" className="dc-label">Demo date</label>
+          <input
+            id="demo-date" type="range" min={0} max={MAX_OFFSET} step={1} value={offset}
+            aria-valuetext={today}
+            onChange={(e) => { setOffset(Number(e.target.value)); setCrossing(false); }}
+          />
+          <output htmlFor="demo-date" className="dc-out">{today}</output>
+          <button type="button" className="btn small" disabled={offset <= 0} onClick={() => setOffset((o) => Math.max(0, o - 1))}>Back 1 day</button>
+          <button type="button" className="btn small" disabled={offset >= MAX_OFFSET} onClick={() => setOffset((o) => Math.min(MAX_OFFSET, o + 1))}>Forward 1 day</button>
+          <button type="button" className="btn small hero" disabled={!canCross} onClick={cross}>
+            Cross the boundary
+          </button>
+          <button type="button" className="btn small quiet" disabled={offset === 0} onClick={() => { setOffset(0); setCrossing(false); }}>Reset date</button>
+        </div>
+        <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="debt" onGoto={onGoto} />
       </div>
 
       <div className="gy-layout fog-layout">
         <div className="stage-wrap">
-          <div className={`fog-stage${ranked ? ' lantern-on' : ''}`} style={stageStyle} data-today={today}>
+          <div className={`fog-stage${ranked ? ' lantern-on' : ''}${crossing ? ' crossing' : ''}`} style={stageStyle} data-today={today}>
+            <Scenery />
             <div className="fog-axis" aria-hidden="true">
               {years.map((yr) => (
                 <span key={yr} className="y-tick" style={{ transform: `translateY(${y(Date.UTC(yr, 0, 1) / 86400000)}px)` }}>{yr}</span>
@@ -158,22 +201,22 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
                 const h = Math.max(24, bottom - top);
                 const selected = selectedId === c.vm.debt.id;
                 const lit = litDebtId === c.vm.debt.id;
-                const dimmed = ranked !== null && !lit;
-                const days = r.daysRemaining;
-                const cls = ['fog-col', selected && 'selected', lit && 'lit', dimmed && 'dimmed', barred && 'is-barred', unknown && 'is-unknown']
+                const light = ranked === null ? null : litCol ? lightAt(Math.abs(c.x - litCol.x), radius) : 0;
+                const fog = fogStrength(c.vm);
+                const cls = ['fog-col', selected && 'selected', lit && 'lit', light !== null && 'lanterned', barred && 'is-barred', unknown && 'is-unknown']
                   .filter(Boolean).join(' ');
                 return (
                   <li key={c.vm.debt.id}>
                     <button
                       type="button" className={cls} aria-pressed={selected} aria-label={colName(c.vm, clipped || off)}
-                      data-id={c.vm.debt.id} data-verdict={r.verdict}
-                      style={{ left: c.x, '--i': c.i, '--glow-r': `${lanternRadius(ranked?.score ?? 0)}px` } as CSSProperties}
+                      data-id={c.vm.debt.id} data-verdict={r.verdict} data-fog={fog.toFixed(3)}
+                      style={{ left: c.x, '--i': c.i, '--fog': fog.toFixed(3), '--light': (light ?? 1).toFixed(3), '--glow-r': `${radius}px` } as CSSProperties}
                       onClick={() => pickDebt(c.vm.debt.id)}
                     >
                       {lit && <span className="lamp-glow" aria-hidden="true" />}
                       <span className="fog-head" aria-hidden="true">
                         <span className="t-name">{c.vm.debt.label}</span>{' '}
-                        <span className="t-meta">{c.vm.amountText}</span>{' '}
+                        <span className="t-meta">{c.vm.amountText} <span className="cur">{c.vm.debt.amount.currency}</span></span>{' '}
                         <span className={`fog-status s-${r.verdict}`}>{statusText(c.vm)}</span>{' '}
                         <span className="fog-rule">{ruleText(c.vm)}</span>{' '}
                       </span>
@@ -199,16 +242,18 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
               })}
             </ul>
 
+            {crossing && sv && <div className="fog-sweep" aria-hidden="true" style={{ '--fog': fogStrength(sv).toFixed(3) } as CSSProperties} />}
+
             {reaperAt && reaperAt.end !== null && (
               <button
                 ref={reaperRef} type="button" className="reaper-btn"
                 aria-expanded={cardOpen} aria-controls="response-card"
                 aria-label={`Reaper at the limitation boundary for ${reaperAt.vm.debt.label}, ${reaperAt.vm.result.expiryDate}. ${cardOpen ? 'Close' : 'Open'} the Response Card`}
-                style={{ transform: `translate(${reaperAt.x + COL_W / 2 - 36}px, ${HEADER_H + reaperY - 88}px)` }}
+                style={{ width: REAPER_W, height: REAPER_H, transform: `translate(${reaperAt.x + COL_W / 2 - REAPER_W / 2}px, ${HEADER_H + (offScale ? Math.max(reaperY, REAPER_H + 8) : reaperY) - REAPER_H}px)` }}
                 onClick={() => (cardOpen ? closeCard() : setCardOpen(true))}
               >
                 <span className="reaper-fig" key={reaperAt.vm.debt.id} aria-hidden="true">
-                  <svg viewBox="0 0 72 88" width="72" height="88">
+                  <svg viewBox="0 0 72 88" width={REAPER_W} height={REAPER_H}>
                     <path className="scythe" d="M58 6 V84" />
                     <path className="blade" d="M58 8 Q36 0 22 18 Q38 10 58 16 Z" />
                     <path className="cloak" d="M20 84 L24 40 Q24 22 36 22 Q48 22 50 40 L54 84 L46 78 L40 84 L34 78 L28 84 Z" />
@@ -221,38 +266,45 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogPro
                 <span className="reaper-line" aria-hidden="true" />
               </button>
             )}
-
-            <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="debt" onGoto={onGoto} />
           </div>
         </div>
 
         {sv && (
-          <aside className="panel fog-panel" aria-label={`Details: ${sv.debt.label}`}>
-            <h3>{sv.debt.label}</h3>
+          <aside className={`panel fog-panel${cardOpen ? ' card-mode' : ''}`} aria-label={`Details: ${sv.debt.label}`}>
+            <h3>{sv.debt.label} <span className="amt">{sv.amountText} <span className="cur">{sv.debt.amount.currency}</span></span></h3>
             <p className={`verdict v-${sv.result.verdict}`}>{verdictLabel(sv.result)}</p>
-            {sv.result.rule ? (
-              <section id="rule-entry" tabIndex={-1} aria-label="Rule entry" className="rule-entry">
-                <dl>
-                  <dt>Rule</dt><dd>{sv.result.rule.label}</dd>
-                  <dt>Source</dt><dd className="rule-src">{sv.result.rule.sourceNote}{sv.result.rule.illustrative ? ' Illustrative demo rule.' : ''}</dd>
-                  <dt>Limitation date</dt><dd>{sv.result.expiryDate}</dd>
-                  <dt>Days remaining</dt><dd>{sv.result.daysRemaining}{(sv.result.daysRemaining ?? 0) < 0 ? ' (ended)' : ''}</dd>
-                  <dt>Amount</dt><dd>{sv.amountText}</dd>
-                </dl>
-              </section>
-            ) : (
-              <p className="note">No Reaper stands here, because there is no limitation date to mark.</p>
+            {gloss && <p className="gloss">{gloss}</p>}
+            {!cardOpen && (
+              <>
+                {sv.result.paymentWarning && <p className="warn" role="note">{PAYMENT_WARNING}</p>}
+                {reaperAt && <p className="note">Press the Reaper on the boundary to open the Response Card.</p>}
+              </>
             )}
-            {sv.result.paymentWarning && !cardOpen && <p className="warn" role="note">{PAYMENT_WARNING}</p>}
-            {reaperAt && !cardOpen && <p className="note">Press the Reaper on the boundary to open the Response Card.</p>}
             {cardOpen && (
               <div id="response-card">
                 <ResponseCard ref={cardRef} vm={sv} onClose={closeCard} onMessage={onMessage} />
               </div>
             )}
+            {sv.result.rule ? (
+              <details className="rule-details" open={cardOpen ? undefined : true}>
+                <summary>Rule and source</summary>
+                <section id="rule-entry" tabIndex={-1} aria-label="Rule entry" className="rule-entry">
+                  <dl>
+                    <dt>Rule</dt><dd>{sv.result.rule.label}</dd>
+                    <dt>Source</dt><dd className="rule-src">{sv.result.rule.sourceNote}{sv.result.rule.illustrative ? ' Illustrative demo rule.' : ''}</dd>
+                    <dt>Limitation date</dt><dd>{sv.result.expiryDate}</dd>
+                    <dt>Days remaining</dt><dd>{remainingText(sv.result.daysRemaining)}</dd>
+                  </dl>
+                </section>
+              </details>
+            ) : (
+              !cardOpen && <p className="note">No Reaper stands here, because there is no limitation date to mark.</p>
+            )}
+
           </aside>
         )}
       </div>
+      <p className="legend">Each block runs from when the clock started (top) to the limitation date (bottom). Gold line: the demo date. Solid ground: a court case is still possible. Fog: likely barred, and thicker the more days have passed since the date.</p>
     </section>
   );
 }

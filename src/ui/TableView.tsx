@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CYCLE_WORD, debtVMs, fullRanking, inscription, subVMs } from '../app/model';
+import { CYCLE_WORD, dayWord, debtVMs, fullRanking, inscription, remainingText, subVMs } from '../app/model';
 import type { AppState, SubVM } from '../app/model';
 
 export interface TableProps {
@@ -32,9 +32,9 @@ export function TableView({ state, onCancel, onKeep }: TableProps) {
             {subs.map((v) => (
               <tr key={v.sub.id} data-id={v.sub.id}>
                 <th scope="row">{v.sub.name}</th>
-                <td>{v.amountText} per {CYCLE_WORD[v.sub.cycle]}</td>
-                <td>{v.annualText}</td>
-                <td>{v.sub.nextRenewal} ({v.daysUntil < 0 ? 'overdue' : `in ${v.daysUntil} days`})</td>
+                <td>{v.amountText} <span className="cur">{v.sub.amount.currency}</span> per {CYCLE_WORD[v.sub.cycle]}</td>
+                <td>{v.annualText} <span className="cur">{v.sub.amount.currency}</span></td>
+                <td>{v.sub.nextRenewal} ({v.daysUntil < 0 ? 'overdue' : `in ${dayWord(v.daysUntil)}`})</td>
                 <td>{v.daysUnused}{v.sub.lastUsed === null ? ' (never)' : ''}</td>
                 <td>{v.opacity > 0 ? `${Math.round(v.opacity * 100)}%` : 'none'}</td>
                 <td>{v.cracks}</td>
@@ -69,7 +69,7 @@ export function TableView({ state, onCancel, onKeep }: TableProps) {
               return (
                 <tr key={d.debt.id} data-id={d.debt.id}>
                   <th scope="row">{d.debt.label}</th>
-                  <td>{d.amountText}</td>
+                  <td>{d.amountText} <span className="cur">{d.debt.amount.currency}</span></td>
                   <td>
                     <strong className={`verdict v-${r.verdict}`}>{r.verdict === 'TIME_BARRED' ? 'Time-barred' : r.verdict === 'ENFORCEABLE' ? 'Enforceable' : 'Unknown'}</strong>
                     <br />{d.reason}
@@ -80,7 +80,7 @@ export function TableView({ state, onCancel, onKeep }: TableProps) {
                     )}
                   </td>
                   <td>{r.expiryDate ?? 'n/a'}</td>
-                  <td>{r.daysRemaining === null ? 'n/a' : r.daysRemaining}</td>
+                  <td>{remainingText(r.daysRemaining)}</td>
                   <td>
                     {r.rule ? (
                       <>

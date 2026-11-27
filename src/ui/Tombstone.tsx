@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { CSSProperties } from 'react';
-import { CYCLE_WORD, inscription } from '../app/model';
+import { CYCLE_WORD, inscription, inscriptionShort } from '../app/model';
 import type { SubVM } from '../app/model';
 
 // Five crack paths, drawn in order. The engine's crackCount says how many show.
@@ -23,7 +23,8 @@ export interface TombstoneProps {
   lane: number;
   index: number;
   selected: boolean;
-  dimmed: boolean;
+  /** Lantern light on this stone, 0..1. null = lantern off. */
+  light: number | null;
   lit: boolean;
   lanternRadius: number;
   justBuried: boolean;
@@ -37,27 +38,29 @@ export function accessibleName(vm: SubVM): string {
   const ghost = vm.opacity > 0 ? `, ghost: unused ${vm.daysUnused} days` : '';
   // Starts with the visible text (name, annual cost, days) so the name contains the label (WCAG 2.5.3).
   const short = vm.daysUntil < 0 ? 'overdue' : vm.daysUntil === 0 ? 'today' : `in ${vm.daysUntil}d`;
-  const seen = `${s.name}, ${vm.annualText}/yr ${short}${vm.reminder ? ' Reminder' : ''}${vm.opacity > 0 ? ` unused ${vm.daysUnused}d` : ''}`;
+  const seen = `${s.name}, ${vm.annualText}/yr ${s.amount.currency} ${short}${vm.reminder ? ' Reminder' : ''}${vm.opacity > 0 ? ` unused ${vm.daysUnused}d` : ''}`;
   return `${seen}. ${vm.amountText} per ${CYCLE_WORD[s.cycle]}, ${renew}, ${vm.annualText} per year${ghost}${vm.reminder ? ', reminder set' : ''}`;
 }
 
 export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function Tombstone(
-  { vm, x, lane, index, selected, dimmed, lit, lanternRadius, justBuried, onOpen }, ref,
+  { vm, x, lane, index, selected, light, lit, lanternRadius, justBuried, onOpen }, ref,
 ) {
   const dead = vm.cancelled !== null;
   const mossW = 18 + 70 * vm.moss; // px of skirt width, from mossLevel
   const tufts = vm.moss < 0.1 ? 0 : vm.moss < 0.4 ? 1 : vm.moss < 0.75 ? 2 : 3;
   const style = {
     left: `${x}%`,
-    bottom: `${56 + lane * 44}px`,
+    bottom: `calc(56px + ${lane} * var(--lane-step))`,
+    '--depth': lane === 0 ? 1 : 0.6,
     zIndex: 10 - lane,
     '--i': index,
     '--op': vm.opacity.toFixed(3),
     '--lift': `${(8 + 62 * vm.height).toFixed(1)}px`,
     '--amp': `${(2 + 6 * vm.opacity).toFixed(2)}px`,
+    '--light': (light ?? 1).toFixed(3),
     '--glow-r': `${lanternRadius}px`,
   } as CSSProperties;
-  const cls = ['tomb', dimmed && 'dimmed', lit && 'lit', selected && 'selected', dead && 'dead', justBuried && 'just-buried']
+  const cls = ['tomb', light !== null && 'lanterned', light !== null && !lit && 'dimmed', lit && 'lit', selected && 'selected', dead && 'dead', justBuried && 'just-buried']
     .filter(Boolean).join(' ');
 
   return (
@@ -74,7 +77,7 @@ export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function 
       onClick={onOpen}
     >
       {lit && <span className="lamp-glow" aria-hidden="true" />}
-      <svg className="stone" viewBox="0 0 104 128" width="104" height="128" aria-hidden="true">
+      <svg className="stone" viewBox="0 0 104 128" aria-hidden="true">
         <defs>
           <linearGradient id={`g-${index}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="var(--stone-hi)" />
@@ -96,11 +99,14 @@ export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function 
       </svg>
       <span className="face" aria-hidden="true">
         {dead ? (
-          <span className="inscr">{inscription(vm.cancelled!, vm.sub.amount.currency)}</span>
+          <span className="inscr">
+            <span className="inscr-long">{inscription(vm.cancelled!, vm.sub.amount.currency)}</span>
+            <span className="inscr-short">{inscriptionShort(vm.cancelled!, vm.sub.amount.currency)}</span>
+          </span>
         ) : (
           <>
             <span className="t-name">{vm.sub.name}</span>{' '}
-            <span className="t-meta">{vm.annualText}/yr</span>{' '}
+            <span className="t-meta">{vm.annualText}/yr <span className="cur">{vm.sub.amount.currency}</span></span>{' '}
             <span className="t-meta">{vm.daysUntil < 0 ? 'overdue' : vm.daysUntil === 0 ? 'today' : `in ${vm.daysUntil}d`}</span>
           </>
         )}
@@ -114,6 +120,7 @@ export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function 
             <ellipse cx="20" cy="26" rx="3.4" ry="4.6" className="eye" />
             <ellipse cx="36" cy="26" rx="3.4" ry="4.6" className="eye" />
           </svg>
+          <i className="mote m1" /><i className="mote m2" /><i className="mote m3" />
           <span className="ghost-tag">unused {vm.daysUnused}d</span>
         </span>
       )}

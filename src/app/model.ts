@@ -149,3 +149,32 @@ export function placeStones(vms: SubVM[]): { placed: Placed[]; maxDays: number }
   });
   return { placed, maxDays };
 }
+
+/** "1 day", "2 days". */
+export const dayWord = (n: number): string => `${n} ${n === 1 ? 'day' : 'days'}`;
+
+/** Days remaining as plain text. Negative means the limitation ended that many days ago. */
+export function remainingText(n: number | null): string {
+  if (n === null) return 'n/a';
+  if (n < 0) return `ended ${dayWord(-n)} ago`;
+  return n === 0 ? 'ends today' : dayWord(n);
+}
+
+/** Total yearly cost of every active ghost (ghost strength above 0), per currency. No conversion between currencies. */
+export function ghostTotals(vms: SubVM[]): { currency: string; minor: number }[] {
+  const by = new Map<string, number>();
+  for (const v of vms) {
+    if (v.cancelled || v.opacity <= 0) continue;
+    by.set(v.sub.amount.currency, (by.get(v.sub.amount.currency) ?? 0) + v.annual);
+  }
+  return [...by].map(([currency, minor]) => ({ currency, minor })).sort((a, b) => (a.currency === 'USD' ? -1 : b.currency === 'USD' ? 1 : a.currency < b.currency ? -1 : 1)); // USD first, then by code: sizes in different currencies are not comparable
+}
+
+/** Money text from minor units, same style as the engine's formatMoney. Used for the counting headline. */
+export const moneyText = (minor: number, currency: string): string => formatMoney({ minor, currency });
+
+/** Short stone text for a cancelled subscription (the long form stays in the accessible name). */
+export const inscriptionShort = (c: Cancelled, currency: string): string => `Cancelled, ${formatMoney({ minor: c.saved, currency })}/yr escaped`;
+
+/** Lantern light on a point: 1 at the lamp, 0 at the radius. Distances and radius in px. */
+export const lightAt = (dist: number, radius: number): number => Math.max(0, 1 - dist / Math.max(1, radius));

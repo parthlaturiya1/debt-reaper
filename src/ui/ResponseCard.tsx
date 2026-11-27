@@ -53,6 +53,9 @@ export const ResponseCard = forwardRef<HTMLElement, ResponseCardProps>(function 
   };
 
   const n = result.daysRemaining;
+  // Wording comes from the rule data, never from this file (legal-safety.md).
+  const restart = result.verdict === 'TIME_BARRED' ? result.rule?.restartWarning : undefined;
+  const unverified = !!result.rule && /UNVERIFIED/.test(result.rule.sourceNote);
   return (
     <section className="response-card" ref={ref} tabIndex={-1} aria-labelledby="rc-h">
       <h4 id="rc-h">Response Card: {debt.label}</h4>
@@ -62,7 +65,9 @@ export const ResponseCard = forwardRef<HTMLElement, ResponseCardProps>(function 
             A time limit stops a court case, not the debt. {result.rule?.label} gave {result.rule?.years} years, and that ended on {result.expiryDate}.
           </p>
           <p className="rc-label" id="rc-script-l">Script you can send</p>
+          {unverified && <p className="rc-unverified" role="note"><strong>UNVERIFIED</strong> rule: not checked against the statute text. Confirm it before you send the script.</p>}
           <blockquote className="rc-script" id="rc-script" aria-labelledby="rc-script-l">{script}</blockquote>
+          {restart && <p className="warn restart" role="note" data-testid="restart-warning">{restart}</p>}
           <div className="actions">
             <button type="button" className="btn" onClick={doCopy} data-copy-state={copy}>
               {copy === 'copied' ? 'Copied' : copy === 'failed' ? 'Copy failed' : 'Copy script'}
@@ -82,7 +87,7 @@ export const ResponseCard = forwardRef<HTMLElement, ResponseCardProps>(function 
       )}
       {result.paymentWarning && <p className="warn" role="note">{PAYMENT_WARNING}</p>}
       {result.rule && (
-        <p className="rc-link"><a href="#rule-entry" onClick={(e) => { e.preventDefault(); const el = document.getElementById('rule-entry'); el?.scrollIntoView?.({ block: 'nearest' }); el?.focus(); }}>See the rule and its source</a></p>
+        <p className="rc-link"><a href="#rule-entry" onClick={(e) => { e.preventDefault(); const el = document.getElementById('rule-entry'); el?.closest('details')?.setAttribute('open', ''); el?.scrollIntoView?.({ block: 'nearest' }); el?.focus(); }}>See the rule and its source</a></p>
       )}
     </section>
   );

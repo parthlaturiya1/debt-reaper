@@ -13,7 +13,7 @@ export function setReducedMotion(on: boolean): void {
 
 export function renderApp() {
   localStorage.clear();
-  return render(<App />);
+  return render(<App intro={false} />);
 }
 
 /** axe in jsdom. color-contrast needs real layout, so the palette script checks contrast instead. */

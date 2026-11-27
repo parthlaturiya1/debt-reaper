@@ -7,6 +7,6 @@ import { App } from './App';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <App />
+    <App intro={!new URLSearchParams(window.location.search).has('nointro')} />
   </StrictMode>,
 );
