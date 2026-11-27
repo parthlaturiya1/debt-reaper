@@ -1,4 +1,4 @@
-# Formulas and constants (the numeric contract)
+﻿# Formulas and constants (the numeric contract)
 
 Tests in `src/engine/*.test.ts` use the worked examples below as fixtures. A change here needs conductor approval. R2 must not edit tests to fit code.
 
@@ -155,7 +155,7 @@ Unknown jurisdiction id -> `verdict 'UNKNOWN'`, `rule null`, `expiryDate null`, 
 Sort by priority descending. Tie: `id` ascending (plain string compare, by UTF-16 code unit). The result is a strict total order. Appending an item never changes the relative order of others. A subscription and a debt with the same id are ordered subscription first (kind tie-break).
 
 ### 4.2 Reason text builder (`lanternReason`)
-Money format: `formatMoney`. USD `$`, INR `₹`, else the code and a space (`EUR 12`). Whole amounts have no decimals (`$186`); others have 2 (`$15.50`). Minor 18600 -> `$186`. Minor 1550 -> `$15.50`.
+Money format: `formatMoney`. USD `$`, INR `â‚¹`, else the code and a space (`EUR 12`). Whole amounts have no decimals (`$186`); others have 2 (`$15.50`). Minor 18600 -> `$186`. Minor 1550 -> `$15.50`.
 
 Subscription: `Unused {d} days, renews in {n} days, {annual}/yr.`
 - `n = 1` -> `renews in 1 day`. `n = 0` -> `renews today`. `n < 0` -> `renewal overdue`.
@@ -167,7 +167,7 @@ Debt:
 - UNKNOWN: `No rule loaded for this jurisdiction. This app cannot advise you.`
 
 ### 4.3 Verdict label (`verdictLabel`)
-TIME_BARRED: `Time-barred: a court case to collect this is likely barred. The debt may still exist.` Never "not legally required to pay".
+TIME_BARRED: `Time-barred: a court case to collect this is likely barred. The debt may still exist.` Never "not legally required to pay". UNKNOWN: `No rule loaded for this jurisdiction -- this app cannot advise you.` ENFORCEABLE: any text that does not start with `Time-barred` (UI wording is free, but it must show days remaining).
 
 ### 4.4 Reaper script (`reaperScript`)
 Returns `null` unless verdict is TIME_BARRED.
@@ -186,3 +186,4 @@ The script must not contain: `I owe`, `I will pay`, `acknowledge`, `admit`, `agr
 | Reaper position | expiry date | 3.1 |
 | Lantern radius | priority_score | 2.10, 3.4 (radius scaling is a UI constant, written in design.md) |
 | Inscription | cancelled_at + saved_amount | text only |
+
