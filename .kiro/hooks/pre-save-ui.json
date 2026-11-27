@@ -1,4 +1,4 @@
-﻿{
+{
     "version":  "v1",
     "hooks":  [
                   {
@@ -9,7 +9,7 @@
                                      "command":  "npm run test \u0026\u0026 npm run check:imports \u0026\u0026 npm run test:a11y --if-present",
                                      "type":  "command"
                                  },
-                      "matcher":  "^src/ui/.*",
+                      "matcher":  "src/ui/.*",
                       "timeout":  180
                   }
               ]

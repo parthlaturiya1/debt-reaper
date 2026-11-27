@@ -1,8 +1,8 @@
-﻿{
+{
     "version":  "v1",
     "hooks":  [
                   {
-                      "matcher":  "^src/ui/.*\\.(tsx|ts|css)$",
+                      "matcher":  "src/ui/.*\\.(tsx|ts|css)$",
                       "description":  "Checklist: every visual effect or animation needs a row in the mapping table in .kiro/steering/product.md.",
                       "name":  "decoration-audit",
                       "action":  {
