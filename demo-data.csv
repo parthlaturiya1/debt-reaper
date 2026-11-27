@@ -1,0 +1,15 @@
+kind,id,name,amount_minor,currency,cycle,next_renewal,last_used,accrual_date,last_payment,last_written_ack,jurisdiction
+subscription,sub-netflix,Netflix,1550,USD,monthly,2026-12-03,2026-08-29,,,,
+subscription,sub-spotify,Spotify,1099,USD,monthly,2026-12-14,2026-11-30,,,,
+subscription,sub-gym,"Iron Peak Gym, Downtown",4500,USD,monthly,2026-12-05,2026-09-15,,,,
+subscription,sub-icloud,iCloud 200 GB,299,USD,monthly,2026-12-20,2026-11-29,,,,
+subscription,sub-adobe,Adobe Creative Cloud,5499,USD,monthly,2026-12-10,2026-10-01,,,,
+subscription,sub-prime,Amazon Prime,13900,USD,yearly,2027-03-15,2026-11-20,,,,
+subscription,sub-mealkit,Meal kit box,6000,USD,weekly,2026-12-04,2026-06-01,,,,
+subscription,sub-hotstar,Hotstar,49900,INR,quarterly,2027-01-10,2026-02-10,,,,
+subscription,sub-dropbox,Dropbox,1199,USD,monthly,2026-12-28,,,,,
+debt,debt-card,"Card ""Gold""",500000,USD,,,,2023-03-01,,,US-CA-CCP337
+debt,debt-store,Old store card,120000,USD,,,,2015-01-01,,,US-CA-CCP337
+debt,debt-loan,Friend loan (restart by payment),4500000,INR,,,,2023-12-15,,,IN-1963-ART19
+debt,debt-medical,Clinic bill,80000,USD,,,,2024-05-10,,,US-NY-UNLOADED
+debt,debt-old-loan,Old personal loan,2500000,INR,,,,2022-01-15,2023-06-10,,IN-1963-ART19
