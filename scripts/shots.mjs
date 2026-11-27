@@ -14,9 +14,9 @@ for (const [tag, width, height] of sizes) {
   await page.goto(`${BASE}/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.waitForTimeout(2800); // intro line, then the graveyard rises
-  await shot('intro-line').catch(() => {});
-  await page.waitForTimeout(4200);
+  await page.waitForTimeout(1500); // the intro line is fully visible
+  await shot('intro-line');
+  await page.waitForTimeout(7000);
   await shot('graveyard');
   await page.getByRole('button', { name: 'What should I deal with first?' }).click();
   await page.waitForTimeout(900);
@@ -44,4 +44,5 @@ for (const [tag, width, height] of sizes) {
 }
 await browser.close();
 console.log('done');
+
 

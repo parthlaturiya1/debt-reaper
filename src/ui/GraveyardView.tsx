@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { CYCLE_WORD, dayWord, fullRanking, ghostTotals, inscription, lightAt, moneyText, placeStones, subVMs, TODAY } from '../app/model';
 import type { AppState, SubVM } from '../app/model';
@@ -27,24 +27,25 @@ const pct = (x: number) => `${x}%`;
 export const LANE_STEP = 130; // px between stone rows
 const STONE_W = 120;
 
-/** Counts from 0 to target over ms, easing out. Text only: no layout, no animation of the page. */
-function useCountUp(target: number, run: boolean, ms = 1500): number {
-  const [v, setV] = useState(run ? 0 : target);
+/** Counts from 0 to target over ms, easing out. Writes the text node directly: no React re-render per frame. */
+function useCountUp(target: number, run: boolean, format: (n: number) => string, ms = 1500) {
+  const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!run) { setV(target); return; }
+    const el = ref.current;
+    if (!el) return;
+    if (!run) { el.textContent = format(target); return; }
     let raf = 0;
     const t0 = performance.now();
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / ms);
-      setV(Math.round(target * (1 - (1 - k) ** 3)));
+      el.textContent = format(Math.round(target * (1 - (1 - k) ** 3)));
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, run, ms]);
-  return v;
+  }, [target, run, ms, format]);
+  return ref;
 }
-
 export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false }: GraveyardProps) {
   const vms = useMemo(() => subVMs(state), [state]);
   const { placed, maxDays } = useMemo(() => placeStones(vms), [vms]);
@@ -59,7 +60,9 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
   const lit = lantern && pick ? pick : null;
   const open = vms.find((v) => v.sub.id === openId) ?? null;
   const totals = useMemo(() => ghostTotals(vms), [vms]);
-  const lead = useCountUp(totals[0]?.minor ?? 0, counting);
+  const leadCur = totals[0]?.currency ?? 'USD';
+  const fmt = useCallback((n: number) => moneyText(n, leadCur), [leadCur]);
+  const leadRef = useCountUp(totals[0]?.minor ?? 0, counting, fmt);
   const ghostCount = vms.filter((v) => !v.cancelled && v.opacity > 0).length;
   const soon = vms.filter((v) => !v.cancelled && v.daysUntil >= 0 && v.daysUntil <= 30).length;
 
@@ -123,7 +126,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
             <>
               <span className="sr-only">{moneyText(totals[0]!.minor, totals[0]!.currency)} a year in ghosts ({totals[0]!.currency}){totals.slice(1).map((t) => `, plus ${moneyText(t.minor, t.currency)} ${t.currency}`).join('')}</span>
               <span aria-hidden="true">
-                <strong className="big">{moneyText(lead, totals[0]!.currency)}</strong>{' '}
+                <strong className="big" ref={leadRef}>{moneyText(totals[0]!.minor, totals[0]!.currency)}</strong>{' '}
                 <span className="cur">{totals[0]!.currency}</span> a year in ghosts
                 {totals.slice(1).map((t) => <span key={t.currency} className="more"> + {moneyText(t.minor, t.currency)} <span className="cur">{t.currency}</span></span>)}
               </span>

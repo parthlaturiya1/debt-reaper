@@ -1,0 +1,92 @@
+[
+  {
+    "view": "desktop 1440x900",
+    "label": "intro (line, rise, count-up)",
+    "frames": 329,
+    "seconds": 5.5,
+    "fps": 59.6,
+    "p95FrameMs": 16.7,
+    "worstFrameMs": 33.4
+  },
+  {
+    "view": "desktop 1440x900",
+    "label": "ghost drift (graveyard idle)",
+    "frames": 241,
+    "seconds": 4,
+    "fps": 60,
+    "p95FrameMs": 16.7,
+    "worstFrameMs": 16.8
+  },
+  {
+    "view": "desktop 1440x900",
+    "label": "lantern on (glow pulse, light)",
+    "frames": 181,
+    "seconds": 3,
+    "fps": 60,
+    "p95FrameMs": 16.7,
+    "worstFrameMs": 16.8
+  },
+  {
+    "view": "desktop 1440x900",
+    "label": "cross the boundary (fog roll, sweep, card)",
+    "frames": 209,
+    "seconds": 3.47,
+    "fps": 60,
+    "p95FrameMs": 16.8,
+    "worstFrameMs": 16.8
+  },
+  {
+    "view": "desktop 1440x900",
+    "label": "debt fog idle (fog flow)",
+    "frames": 241,
+    "seconds": 4,
+    "fps": 60,
+    "p95FrameMs": 16.7,
+    "worstFrameMs": 16.8
+  },
+  {
+    "view": "phone 390x844",
+    "label": "intro (line, rise, count-up)",
+    "frames": 330,
+    "seconds": 5.5,
+    "fps": 59.8,
+    "p95FrameMs": 16.8,
+    "worstFrameMs": 33.3
+  },
+  {
+    "view": "phone 390x844",
+    "label": "ghost drift (graveyard idle)",
+    "frames": 241,
+    "seconds": 4,
+    "fps": 60,
+    "p95FrameMs": 16.7,
+    "worstFrameMs": 16.8
+  },
+  {
+    "view": "phone 390x844",
+    "label": "lantern on (glow pulse, light)",
+    "frames": 181,
+    "seconds": 3,
+    "fps": 60,
+    "p95FrameMs": 16.8,
+    "worstFrameMs": 16.8
+  },
+  {
+    "view": "phone 390x844",
+    "label": "cross the boundary (fog roll, sweep, card)",
+    "frames": 211,
+    "seconds": 3.5,
+    "fps": 60,
+    "p95FrameMs": 16.8,
+    "worstFrameMs": 16.8
+  },
+  {
+    "view": "phone 390x844",
+    "label": "debt fog idle (fog flow)",
+    "frames": 241,
+    "seconds": 4,
+    "fps": 60,
+    "p95FrameMs": 16.7,
+    "worstFrameMs": 16.8
+  }
+]
