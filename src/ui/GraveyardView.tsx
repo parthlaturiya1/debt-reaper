@@ -7,6 +7,7 @@ import { Tombstone } from './Tombstone';
 import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
 import { Scenery } from './Scenery';
+import { copyText } from './ResponseCard';
 
 export interface GraveyardProps {
   state: AppState;
@@ -20,33 +21,40 @@ export interface GraveyardProps {
   onGoto: (domain: Domain) => void;
   /** True while the opening plays: the headline counts up from zero. */
   counting?: boolean;
+  /** Reduced motion: the headline changes at once instead of counting. */
+  reduced?: boolean;
 }
 
 const TICKS = [0, 7, 30, 90];
 const pct = (x: number) => `${x}%`;
-export const LANE_STEP = 130; // px between stone rows
-const STONE_W = 120;
+export const LANE_STEP = 190; // px between stone rows
+const STONE_W = 140;
 
 /** Counts from 0 to target over ms, easing out. Writes the text node directly: no React re-render per frame. */
-function useCountUp(target: number, run: boolean, format: (n: number) => string, ms = 1500) {
+function useCountTo(target: number, fromZero: boolean, reduced: boolean, format: (n: number) => string, ms = 1500) {
   const ref = useRef<HTMLElement>(null);
+  const shown = useRef<number | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (!run) { el.textContent = format(target); return; }
+    const first = shown.current === null;
+    const from = first ? (fromZero ? 0 : target) : (shown.current as number);
+    if (reduced || from === target) { shown.current = target; el.textContent = format(target); return; }
     let raf = 0;
     const t0 = performance.now();
+    const dur = first ? ms : 800; // the opening counts up; each cancel counts the headline down by that item's yearly cost
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / ms);
-      el.textContent = format(Math.round(target * (1 - (1 - k) ** 3)));
+      const k = Math.min(1, (t - t0) / dur);
+      shown.current = Math.round(from + (target - from) * (1 - (1 - k) ** 3));
+      el.textContent = format(shown.current);
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, run, ms, format]);
+  }, [target, fromZero, reduced, ms, format]);
   return ref;
 }
-export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false }: GraveyardProps) {
+export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false, reduced = false }: GraveyardProps) {
   const vms = useMemo(() => subVMs(state), [state]);
   const { placed, maxDays } = useMemo(() => placeStones(vms), [vms]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -62,7 +70,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
   const totals = useMemo(() => ghostTotals(vms), [vms]);
   const leadCur = totals[0]?.currency ?? 'USD';
   const fmt = useCallback((n: number) => moneyText(n, leadCur), [leadCur]);
-  const leadRef = useCountUp(totals[0]?.minor ?? 0, counting, fmt);
+  const leadRef = useCountTo(totals[0]?.minor ?? 0, counting, reduced, fmt);
   const ghostCount = vms.filter((v) => !v.cancelled && v.opacity > 0).length;
   const soon = vms.filter((v) => !v.cancelled && v.daysUntil >= 0 && v.daysUntil <= 30).length;
 
@@ -103,6 +111,22 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
     return lightAt(Math.hypot(dx, dy), radius);
   };
 
+  // A ghost rises above its stone. If a stone in a higher row stands close above, the ghost steps aside so it never covers that stone's name.
+  const ghostUp = (p: { x: number; lane: number; vm: { height: number } }): number => {
+    const near = placed.filter((q) => q.lane > p.lane && Math.abs(((q.x - p.x) / 100) * stageW) < 100);
+    if (near.length === 0) return 0;
+    const top = (Math.max(...near.map((q) => q.lane)) - p.lane) * LANE_STEP;
+    return Math.max(0, Math.round(top - 10 - (8 + 62 * p.vm.height)));
+  };
+
+  const [copied, setCopied] = useState(false);
+  const copyHeadline = async () => {
+    const t = totals[0];
+    if (!t) return;
+    setCopied(await copyText(`${moneyText(t.minor, t.currency)} ${t.currency} a year in ghosts`));
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
   const tickX = (d: number) => 7 + 86 * Math.sqrt(d / maxDays);
   const lanes = Math.max(1, ...placed.map((p) => p.lane + 1));
   const stageStyle = { '--lanes': lanes, '--lane-step': `${LANE_STEP}px`, '--stone-w': `${STONE_W}px` } as CSSProperties;
@@ -130,6 +154,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
                 <span className="cur">{totals[0]!.currency}</span> a year in ghosts
                 {totals.slice(1).map((t) => <span key={t.currency} className="more"> + {moneyText(t.minor, t.currency)} <span className="cur">{t.currency}</span></span>)}
               </span>
+              <button type="button" className="btn small quiet copy-head" onClick={copyHeadline}>{copied ? 'Copied' : 'Copy this line'}</button>
             </>
           )}
         </p>
@@ -149,6 +174,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
                     light={lightOf(p)}
                     lit={lit?.id === p.vm.sub.id}
                     lanternRadius={radius}
+                    ghostUp={ghostUp(p)}
                     justBuried={justBuried === p.vm.sub.id}
                     onOpen={() => setOpenId(p.vm.sub.id)}
                   />

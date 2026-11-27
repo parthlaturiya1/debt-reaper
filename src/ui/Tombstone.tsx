@@ -4,12 +4,13 @@ import { CYCLE_WORD, inscription, inscriptionShort } from '../app/model';
 import type { SubVM } from '../app/model';
 
 // Five crack paths, drawn in order. The engine's crackCount says how many show.
-const CRACKS = [
-  'M52 8 L47 30 L56 46 L48 66',
-  'M30 40 L40 52 L35 68 L44 84',
-  'M76 36 L68 50 L74 64 L66 80',
-  'M20 78 L32 84 L28 98 L38 108',
-  'M84 84 L74 92 L80 104 L70 114',
+// They hug the stone's edges (x <= 11 or x >= 93, or y <= 29 or y >= 108) so they never cross the text (see Tombstone.test.tsx).
+export const CRACKS = [
+  'M52 4 L47 13 L55 21 L50 29',
+  'M5 54 L10 66 L5 80 L10 96',
+  'M99 50 L94 64 L99 78 L94 94',
+  'M5 104 L11 112 L6 120 L10 126',
+  'M99 108 L93 114 L98 121 L92 127',
 ];
 const TUFTS = [
   'M6 124 Q10 106 16 122 Q20 108 26 124 Z',
@@ -27,6 +28,8 @@ export interface TombstoneProps {
   light: number | null;
   lit: boolean;
   lanternRadius: number;
+  /** Extra rise in px so the ghost clears a stone in a row above instead of covering its name. */
+  ghostUp?: number;
   justBuried: boolean;
   onOpen: () => void;
 }
@@ -43,7 +46,7 @@ export function accessibleName(vm: SubVM): string {
 }
 
 export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function Tombstone(
-  { vm, x, lane, index, selected, light, lit, lanternRadius, justBuried, onOpen }, ref,
+  { vm, x, lane, index, selected, light, lit, lanternRadius, ghostUp = 0, justBuried, onOpen }, ref,
 ) {
   const dead = vm.cancelled !== null;
   const mossW = 18 + 70 * vm.moss; // px of skirt width, from mossLevel
@@ -59,6 +62,7 @@ export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function 
     '--amp': `${(2 + 6 * vm.opacity).toFixed(2)}px`,
     '--light': (light ?? 1).toFixed(3),
     '--glow-r': `${lanternRadius}px`,
+    '--gup': `${ghostUp}px`,
   } as CSSProperties;
   const cls = ['tomb', light !== null && 'lanterned', light !== null && !lit && 'dimmed', lit && 'lit', selected && 'selected', dead && 'dead', justBuried && 'just-buried']
     .filter(Boolean).join(' ');

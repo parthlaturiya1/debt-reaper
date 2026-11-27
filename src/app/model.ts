@@ -70,6 +70,9 @@ export function inscription(c: Cancelled, currency: string): string {
   return `Cancelled ${c.at} -- ${formatMoney({ minor: c.saved, currency })}/yr escaped`;
 }
 
+/** Status text for the table: one colon, no double dash. */
+export const cancelledStatus = (c: Cancelled, currency: string): string => `Cancelled ${c.at}: ${formatMoney({ minor: c.saved, currency })}/yr escaped`;
+
 export function announceCancel(vm: SubVM): string {
   return `${vm.sub.name} cancelled. ${vm.annualText} per year saved.`;
 }

@@ -53,7 +53,10 @@ describe('Debt Fog', () => {
     await userEvent.click(col(/^Friend loan/));
     await userEvent.click(screen.getByRole('button', { name: 'Cross the boundary' }));
     expect(col(/^Friend loan/).className).toContain('is-barred');
-    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toBe('2026-12-16');
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toBe('2026-12-25'); // limit date 2026-12-15 + 10 days
+    expect(Number(col(/^Friend loan/).getAttribute('data-fog'))).toBeCloseTo(0.5 + 0.5 * (10 / 30), 3); // existing formula, 10 days past
+    await userEvent.click(screen.getByRole('button', { name: 'Back 1 day' }));
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toBe('2026-12-24'); // exact edge stays reachable
     fireEvent.change(screen.getByRole('slider'), { target: { value: '14' } });
     expect(col(/^Friend loan/).className).not.toContain('is-barred'); // 2026-12-15 is the last enforceable day
   });

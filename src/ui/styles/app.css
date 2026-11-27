@@ -105,7 +105,7 @@ main { max-width: 1480px; margin: 0 auto; outline: none; }
 .cracks path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: crack calc(700ms / var(--speed)) var(--ease-crack) backwards; animation-delay: calc((var(--i, 0) * 40ms + 400ms + var(--c) * 120ms) / var(--speed)); }
 
 .ghost { position: absolute; left: 50%; margin-left: -28px; bottom: calc(100% + 18px); width: 56px; display: flex; flex-direction: column; align-items: center; pointer-events: none;
-  transform: translateY(calc(var(--lift) * -1));
+  transform: translateY(calc(var(--lift) * -1 - var(--gup, 0px)));
   animation: ghost-rise calc(1200ms / var(--speed)) var(--ease-out) backwards; animation-delay: calc((var(--i) * 40ms + 900ms) / var(--speed)); }
 .ghost-body { display: block; fill: var(--ghost-soft); stroke: var(--ghost); stroke-width: 1.2; opacity: var(--op);
   animation: ghost-drift calc(6000ms / var(--speed)) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -700ms); }
@@ -168,7 +168,7 @@ tbody tr:last-child > * { border-bottom: 0; }
   from { transform: translate(calc(var(--amp) * -0.5), calc(var(--amp) * -0.5)); }
   to { transform: translate(calc(var(--amp) * 0.5), calc(var(--amp) * 0.5)); }
 }
-@keyframes ghost-sink { to { opacity: 0; transform: translateY(calc(var(--lift) * -1 + 120px)); } }
+@keyframes ghost-sink { to { opacity: 0; transform: translateY(calc(var(--lift) * -1 - var(--gup, 0px) + 120px)); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes lamp-pulse { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.04); } }
 @keyframes panel-in { from { opacity: 0; transform: translateX(12px); } }
@@ -459,4 +459,60 @@ tbody tr:last-child > * { border-bottom: 0; }
   .scenery svg, .scenery .moon { display: none; }
   .fog-head-row .date-ctl { flex-basis: 100%; }
   .fog-layout:has(.panel) { grid-template-columns: minmax(0, 1fr); }
+}
+/* ================= F1: review-1 fixes ================= */
+/* crossing before/after: day-0 ground state wiped away by the gold date line, fog underneath */
+.xwipe { position: absolute; left: 28px; right: 28px; overflow: hidden; border-radius: 8px; z-index: 3; animation: xwipe-fade calc(2400ms / var(--speed)) linear forwards; }
+.xwipe-in { position: absolute; inset: 0; animation: xwipe-move calc(2000ms / var(--speed)) var(--ease-out) forwards; will-change: transform; }
+.xwipe-ground { position: absolute; inset: 0; border: 1px solid #3a4258; border-radius: 8px; box-shadow: inset 0 -3px 0 var(--gold);
+  background-image: repeating-linear-gradient(0deg, rgba(232, 230, 225, 0.05) 0 1px, transparent 1px 14px), linear-gradient(180deg, #2a3040 0%, #1d2230 100%); }
+.xwipe-edge { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); box-shadow: 0 0 10px 2px var(--gold-soft); }
+.xcap { position: absolute; left: 4px; right: 4px; text-align: center; font-size: 12px; line-height: 16px; color: var(--text); background: rgba(11, 13, 18, 0.9); border-radius: 4px; }
+.xcap.xa { top: 6px; }
+.xcap.xb { top: 26px; }
+@keyframes xwipe-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes xwipe-fade {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.fog-stage .moon { display: none; }
+.fog-axis { z-index: 5; }
+.clip-mark { top: 6px; font-size: 12px; color: var(--text); }
+.today-line span { left: auto; right: 8px; }
+.fog-panel .gloss.restart-gloss { margin: -4px 0 10px; font-size: 14px; }
+
+/* graveyard: wider stones, rows spread over the full stage height */
+.stage { --stone-w: 140px; height: max(calc(var(--lane-step) * (var(--lanes) - 1) + 390px), calc(100vh - 318px)); }
+.tomb { width: var(--stone-w, 140px); height: 168px; }
+.face { top: 46px; left: 16px; right: 16px; }
+.dead .face { top: 44px; }
+.t-name { -webkit-line-clamp: 3; }
+.t-meta { font-size: 14px; }
+.ghost-tag { font-size: 13px; }
+.tick { font-size: 13px; }
+.legend { font-size: 14px; }
+.cur { font-size: 0.8em; }
+.headline .cur { font-size: 15px; }
+.copy-head { margin-left: 12px; vertical-align: middle; }
+.app { padding-bottom: 104px; }
+
+@media (max-width: 760px) {
+  .stage { height: auto; }
+  .stage-wrap { overflow-x: visible; }
+  .fog-layout .stage-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .fog-stage { max-width: none; }
+  .stones { gap: 160px 6px; padding-top: 160px; }
+  .stones li { height: 152px; }
+  .tomb { --stone-w: 116px; width: 116px; height: 140px; }
+  .face { top: 36px; left: 14px; right: 14px; }
+  .t-name { font-size: 14px; -webkit-line-clamp: 2; }
+  .t-meta { font-size: 14px; }
+  .inscr { font-size: 14px; }
+  .ghost-tag { font-size: 13px; }
+  .copy-head { margin: 6px 0 0; }
+  .fog-head-row .date-ctl { flex-basis: 100%; }
 }

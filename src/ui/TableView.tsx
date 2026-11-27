@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CYCLE_WORD, dayWord, debtVMs, fullRanking, inscription, remainingText, subVMs } from '../app/model';
+import { CYCLE_WORD, dayWord, cancelledStatus, debtVMs, fullRanking, remainingText, subVMs } from '../app/model';
 import type { AppState, SubVM } from '../app/model';
 
 export interface TableProps {
@@ -38,7 +38,7 @@ export function TableView({ state, onCancel, onKeep }: TableProps) {
                 <td>{v.daysUnused}{v.sub.lastUsed === null ? ' (never)' : ''}</td>
                 <td>{v.opacity > 0 ? `${Math.round(v.opacity * 100)}%` : 'none'}</td>
                 <td>{v.cracks}</td>
-                <td>{v.cancelled ? inscription(v.cancelled, v.sub.amount.currency) : v.reminder ? 'Active, reminder set' : 'Active'}</td>
+                <td>{v.cancelled ? cancelledStatus(v.cancelled, v.sub.amount.currency) : v.reminder ? 'Active, reminder set' : 'Active'}</td>
                 <td>
                   {v.cancelled ? <span className="dim">Done</span> : (
                     <span className="row-actions">

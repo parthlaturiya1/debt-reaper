@@ -31,6 +31,9 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
 
   useEffect(() => saveState(state), [state]);
 
+  // Every view starts at the top, so the title is never cut off.
+  useEffect(() => { try { window.scrollTo(0, 0); } catch { /* no layout (tests) */ } }, [view]);
+
   // Cinematic opening: the line, then the graveyard rises and the headline counts up. Any key or click skips it.
   useEffect(() => {
     if (phase === 'done') return;
@@ -55,6 +58,7 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
   const cancel = useCallback((vm: SubVM) => {
     setState((s) => (s.cancelled[vm.sub.id] ? s : { ...s, cancelled: { ...s.cancelled, [vm.sub.id]: { at: TODAY, saved: vm.annual } } }));
     setMessage(announceCancel(vm));
+    try { window.scrollTo(0, 0); } catch { /* no layout (tests) */ }
     setJustBuried(vm.sub.id);
     if (view === 'graveyard') setReturnFocusId(vm.sub.id);
   }, [view]);
@@ -122,7 +126,7 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
 
       <main id="main" tabIndex={-1}>
         {phase === 'line' ? null : view === 'graveyard' && (
-          <GraveyardView key={introRun} counting={phase === 'rise'} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
+          <GraveyardView key={introRun} counting={phase === 'rise'} reduced={reduced} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
         )}
         {phase !== 'line' && view === 'table' && <TableView state={state} onCancel={cancel} onKeep={keep} />}
         {phase !== 'line' && view === 'fog' && (

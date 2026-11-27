@@ -115,3 +115,45 @@ test('intro is skipped under reduced motion', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Replay intro' })).toHaveCount(0);
   await expect(page.getByTestId('headline')).toContainText('$654 a year in ghosts');
 });
+
+// F1: no sideways scroll on any view at 390 px, axe clean on phone.
+test('phone 390x844: every view fits the width and passes axe', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  await page.waitForTimeout(1800);
+  expect(await fits(), 'graveyard').toBe(true);
+  await noViolations(page, 'phone Graveyard');
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await page.getByRole('button', { name: /^Friend loan/ }).click();
+  expect(await fits(), 'fog').toBe(true);
+  await page.getByRole('button', { name: 'Cross the boundary' }).click();
+  await page.waitForTimeout(3000);
+  expect(await fits(), 'fog after cross').toBe(true);
+  await noViolations(page, 'phone Debt Fog');
+  await page.getByRole('button', { name: 'Table view' }).click();
+  expect(await fits(), 'table').toBe(true);
+});
+
+// F1: crossing shows the day-0 state next to the fog, lands 10 days past the limit, cancel counts the headline down.
+test('crossing before/after plays, lands at limit +10 days; cancel counts the headline down', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await page.getByRole('button', { name: /^Friend loan/ }).click();
+  await page.getByRole('button', { name: 'Cross the boundary' }).click();
+  await expect(page.locator('.xwipe')).toBeVisible();
+  await expect(page.locator('.xwipe')).toContainText('Before: 14 days left');
+  await expect(page.locator('.xwipe')).toContainText('After: 10 days past');
+  await expect(page.locator('.xwipe')).toHaveCount(0, { timeout: 4000 });
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', '2026-12-25');
+  await page.getByRole('button', { name: 'Graveyard', exact: true }).click();
+  await expect(page.getByTestId('headline')).toContainText('$654');
+  await page.getByRole('button', { name: /^Netflix,/ }).click();
+  await page.getByRole('button', { name: 'Cancel Netflix' }).click();
+  await expect(page.getByTestId('headline')).toContainText('$468', { timeout: 3000 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

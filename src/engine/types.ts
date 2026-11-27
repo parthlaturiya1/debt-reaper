@@ -1,4 +1,4 @@
-﻿export type Cycle = 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+export type Cycle = 'weekly' | 'monthly' | 'quarterly' | 'yearly';
 export type Day = string; // 'YYYY-MM-DD'
 export type Tri = boolean | 'varies';
 
@@ -27,6 +27,8 @@ export interface JurisdictionRule {
   sourceNote: string;
   /** Text shown on a time-barred Response Card. Data only; the UI never writes legal wording itself. */
   restartWarning?: string;
+  /** One short plain-words line shown under the restart warning. Display text only. */
+  restartGloss?: string;
 }
 
 export interface Debt {

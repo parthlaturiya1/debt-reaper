@@ -12,10 +12,11 @@ import { Scenery } from './Scenery';
 // Geometry (px). Time runs downward. Top of a block = clock start, bottom = limitation expiry.
 const COL_W = 176;
 const AXIS_W = 64;
-const HEADER_H = 124;
-const AREA_H = 360;
+const HEADER_H = 156;
+const AREA_H = 400;
 const MAX_OFFSET = 120; // the demo date control reaches 120 days past DEMO_TODAY
 const VIEW_DAYS = 5 * 365; // shortcut: fixed 5-year window; older blocks are clipped and marked, widen when real data needs it
+const CROSS_PAST_DAYS = 10; // Cross the boundary lands this many days past the limitation date (fog strength then follows fogStrength)
 const FOG_RAMP_DAYS = 30; // fog strength grows with days past expiry and is full at this many days
 const FOG_FLOOR = 0.5; // a time-barred block is never fainter than this, so the verdict stays readable
 const REAPER_W = 108;
@@ -27,6 +28,17 @@ export const fogStrength = (vm: DebtVM): number => {
   if (r.verdict !== 'TIME_BARRED' || r.daysRemaining === null) return 0;
   return FOG_FLOOR + (1 - FOG_FLOOR) * Math.min(1, Math.max(0, -r.daysRemaining) / FOG_RAMP_DAYS);
 };
+
+/** One-time before/after on the crossing: the day-0 ground state is swept away by the gold date line, revealing the fog. */
+function CrossWipe({ top, height, before, after }: { top: number; height: number; before: string; after: string }) {
+  return (
+    <span className="xwipe" aria-hidden="true" style={{ top, height }}>
+      <span className="xwipe-in"><span className="xwipe-ground" /><span className="xwipe-edge" /></span>
+      <span className="xcap xa">{before}</span>
+      <span className="xcap xb">{after}</span>
+    </span>
+  );
+}
 
 interface Col { vm: DebtVM; i: number; x: number; start: number | null; end: number | null }
 
@@ -77,6 +89,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
   });
   const [cardOpen, setCardOpen] = useState(false);
   const [crossing, setCrossing] = useState(false);
+  const [baseOffset, setBaseOffset] = useState(0); // the offset the crossing started from, for the day-0 side of the before/after
   const reaperRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLElement>(null);
   const timers = useRef<number[]>([]);
@@ -111,8 +124,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
 
   useEffect(() => {
     if (!cardOpen) return;
-    cardRef.current?.focus();
-    cardRef.current?.scrollIntoView?.({ block: 'nearest' });
+    cardRef.current?.focus({ preventScroll: true });
   }, [cardOpen]);
 
   const closeCard = () => { setCardOpen(false); queueMicrotask(() => reaperRef.current?.focus()); };
@@ -132,18 +144,19 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
   for (let yr = new Date((lo) * 86400000).getUTCFullYear() + 1; Date.UTC(yr, 0, 1) / 86400000 < hi; yr++) years.push(yr);
 
   const crossTarget = sv?.result.expiryDate && sv.result.verdict === 'ENFORCEABLE'
-    ? diffDays(sv.result.expiryDate, TODAY) + 1 : null;
-  const canCross = crossTarget !== null && crossTarget <= MAX_OFFSET;
+    ? Math.min(MAX_OFFSET, diffDays(sv.result.expiryDate, TODAY) + CROSS_PAST_DAYS) : null;
+  const canCross = crossTarget !== null && sv !== null && sv.result.expiryDate !== null && diffDays(sv.result.expiryDate, TODAY) + 1 <= MAX_OFFSET;
 
   // The hero moment: move the date over the boundary, let the fog roll in, then open the Response Card.
   const cross = () => {
     if (crossTarget === null) return;
+    setBaseOffset(offset);
     setOffset(crossTarget);
     setCardOpen(false);
-    setCrossing(true);
-    const wait = reduced ? 0 : 1100 / speed;
+    setCrossing(!reduced);
+    const wait = reduced ? 0 : 1500 / speed;
     timers.current.push(window.setTimeout(() => setCardOpen(true), wait));
-    timers.current.push(window.setTimeout(() => setCrossing(false), reduced ? 0 : 2200 / speed));
+    timers.current.push(window.setTimeout(() => setCrossing(false), reduced ? 0 : 2600 / speed));
   };
 
   const stageW = AXIS_W + cols.length * COL_W + 16;
@@ -222,6 +235,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                       </span>
                       <span className="fog-time" aria-hidden="true">
                         <span className="fog-spine" />
+                        {crossing && selected && r.expiryDate && <CrossWipe top={top} height={h} before={`Before: ${dayWord(Math.max(0, diffDays(r.expiryDate, formatDay(parseDay(TODAY) + baseOffset))))} left`} after={`After: ${dayWord(diffDays(today, r.expiryDate))} past`} />}
                         <span
                           className={`block${clipped || off ? ' clipped' : ''}`}
                           style={{ top, height: h } as CSSProperties}

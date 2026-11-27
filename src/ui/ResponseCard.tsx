@@ -5,7 +5,7 @@ import type { DebtVM } from '../app/model';
 export const PAYMENT_WARNING =
   'Do not make a partial payment without reading this first -- in some jurisdictions a payment can restart the limitation clock.';
 
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -68,6 +68,7 @@ export const ResponseCard = forwardRef<HTMLElement, ResponseCardProps>(function 
           {unverified && <p className="rc-unverified" role="note"><strong>UNVERIFIED</strong> rule: not checked against the statute text. Confirm it before you send the script.</p>}
           <blockquote className="rc-script" id="rc-script" aria-labelledby="rc-script-l">{script}</blockquote>
           {restart && <p className="warn restart" role="note" data-testid="restart-warning">{restart}</p>}
+          {restart && result.rule?.restartGloss && <p className="gloss restart-gloss" data-testid="restart-gloss">{result.rule.restartGloss}</p>}
           <div className="actions">
             <button type="button" className="btn" onClick={doCopy} data-copy-state={copy}>
               {copy === 'copied' ? 'Copied' : copy === 'failed' ? 'Copy failed' : 'Copy script'}
