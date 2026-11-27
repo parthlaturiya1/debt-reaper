@@ -45,5 +45,9 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Camera parallax (pointer) | stone row depth (renewal-date packing) | lane index | moves layers by depth only; no data value changes with the pointer; off under reduced motion |
 | Opening: stones rise in order | renewal order | days_until_renewal | stone n rises after stone n-1; skipped under reduced motion |
 | Opening: headline count-up | total yearly cost of ghosts | headline sum | counts 0 to the real value once; skipped under reduced motion |
+| Headline count-down (cancel) | money that escaped | cancelled item's annual cost | headline falls from the old sum to the new sum in about 0.8 s; instant under reduced motion; the lantern re-points to the next ranked item |
+| Crossing before/after wipe (Cross the boundary) | the same debt on day 0 and now | days past the limitation date (before: days left on the start date; after: days past) | the day-0 ground state is swept away by a gold line to show the fog for about 1 s; captions state both numbers; skipped under reduced motion |
+| Ghost rises past a stone above it | no new meaning | none (layout only) | only moves a ghost up so it does not cover another stone's name |
+| Copy this line (headline button) | the headline sum as text | headline sum | copies "$654 USD a year in ghosts"; no network |
 
 Reduced motion freezes every row above. The final state still renders: opacity, height, cracks, fog and inscription keep their values.
