@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { CYCLE_WORD, inscription, lanternPick, placeStones, subVMs, TODAY } from '../app/model';
+import { CYCLE_WORD, fullRanking, inscription, placeStones, subVMs, TODAY } from '../app/model';
 import type { AppState, SubVM } from '../app/model';
 import { formatDay, parseDay } from '../engine/dates';
 import { Tombstone } from './Tombstone';
+import { Lantern, lanternRadius } from './Lantern';
+import type { Domain } from './Lantern';
 
 export interface GraveyardProps {
   state: AppState;
@@ -12,20 +14,23 @@ export interface GraveyardProps {
   onCancel: (vm: SubVM) => void;
   onKeep: (vm: SubVM) => void;
   onFocusReturned: () => void;
+  lantern: boolean;
+  onLantern: () => void;
+  onGoto: (domain: Domain) => void;
 }
 
 const TICKS = [0, 7, 30, 90];
 const pct = (x: number) => `${x}%`;
 
-export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned }: GraveyardProps) {
+export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto }: GraveyardProps) {
   const vms = useMemo(() => subVMs(state), [state]);
   const { placed, maxDays } = useMemo(() => placeStones(vms), [vms]);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [lantern, setLantern] = useState(false);
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const panelRef = useRef<HTMLElement>(null);
 
-  const pick = useMemo(() => lanternPick(state), [state]);
+  const ranking = useMemo(() => fullRanking(state), [state]);
+  const pick = ranking[0] ?? null;
   const lit = lantern && pick ? pick : null;
   const lanes = Math.max(1, ...placed.map((p) => p.lane + 1));
   const open = vms.find((v) => v.sub.id === openId) ?? null;
@@ -46,8 +51,8 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
     if (id) queueMicrotask(() => refs.current.get(id)?.focus());
   };
 
-  const litPlaced = lit ? placed.find((p) => p.vm.sub.id === lit.id) : undefined;
-  const radius = lit ? Math.round(80 + 140 * Math.min(lit.score, 1)) : 80;
+  const litPlaced = lit?.kind === 'subscription' ? placed.find((p) => p.vm.sub.id === lit.id) : undefined;
+  const radius = lit ? lanternRadius(lit.score) : 80;
   const stageStyle = { '--lanes': lanes } as CSSProperties;
 
   const tickX = (d: number) => 7 + 86 * Math.sqrt(d / maxDays);
@@ -86,13 +91,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
                 <line x1="94" y1="92" x2={litPlaced.x} y2={100 - ((56 + litPlaced.lane * 44 + 64) / (320 + lanes * 44)) * 100} />
               </svg>
             )}
-            <div className="lantern-box">
-              {lit && <p className="lantern-reason" role="status">{lit.reason}</p>}
-              <button type="button" className="lantern-btn" aria-pressed={lantern} disabled={!pick} onClick={() => setLantern((v) => !v)}>
-                <span className="lamp" aria-hidden="true" />
-                {lantern && pick ? 'Put the lantern down' : 'What should I deal with first?'}
-              </button>
-            </div>
+            <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
           </div>
         </div>
 

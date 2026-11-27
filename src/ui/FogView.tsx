@@ -1,0 +1,251 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { debtVMs, fullRanking, TODAY } from '../app/model';
+import type { AppState, DebtVM } from '../app/model';
+import { addYears, diffDays, formatDay, parseDay } from '../engine/dates';
+import { verdictLabel } from '../engine/limitation';
+import { Lantern, lanternRadius } from './Lantern';
+import type { Domain } from './Lantern';
+import { ResponseCard, PAYMENT_WARNING } from './ResponseCard';
+
+// Geometry (px). Time runs downward. Top of a block = clock start, bottom = limitation expiry.
+const COL_W = 176;
+const AXIS_W = 64;
+const HEADER_H = 132;
+const AREA_H = 520;
+const MAX_OFFSET = 120; // the demo date control reaches 120 days past DEMO_TODAY
+const VIEW_DAYS = 5 * 365; // shortcut: fixed 5-year window; older blocks are clipped and marked, widen when real data needs it
+
+interface Col { vm: DebtVM; i: number; x: number; start: number | null; end: number | null }
+
+const statusText = (vm: DebtVM): string => {
+  const r = vm.result;
+  if (r.verdict === 'TIME_BARRED') return 'Fog';
+  if (r.verdict === 'UNKNOWN') return 'No rule loaded';
+  const n = r.daysRemaining as number;
+  return n === 0 ? 'Solid ground, ends today' : `Solid ground, ${n} ${n === 1 ? 'day' : 'days'} left`;
+};
+
+const colName = (vm: DebtVM): string => {
+  const r = vm.result;
+  const base = `${vm.debt.label}, ${vm.amountText}, ${statusText(vm).toLowerCase()}`;
+  if (r.rule && r.expiryDate) return `${base}. ${r.rule.label}. Limitation date ${r.expiryDate}`;
+  return `${base}. This app cannot advise you`;
+};
+
+export interface FogProps {
+  state: AppState;
+  lantern: boolean;
+  onLantern: () => void;
+  onGoto: (domain: Domain) => void;
+  onMessage: (m: string) => void;
+}
+
+export function FogView({ state, lantern, onLantern, onGoto, onMessage }: FogProps) {
+  const [offset, setOffset] = useState(0);
+  const today = formatDay(parseDay(TODAY) + offset);
+  const vms = useMemo(() => debtVMs(state, today), [state, today]);
+  const base = useMemo(() => debtVMs(state, TODAY), [state]);
+  const ranking = useMemo(() => fullRanking(state, today), [state, today]);
+
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    const soon = base
+      .filter((v) => v.result.daysRemaining !== null && v.result.daysRemaining >= 0)
+      .sort((a, b) => (a.result.daysRemaining as number) - (b.result.daysRemaining as number))[0];
+    return (soon ?? base[0])?.debt.id ?? null;
+  });
+  const [cardOpen, setCardOpen] = useState(false);
+  const reaperRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+
+  // Scale. The window is fixed by the data and the control range, never by the current date, so the fog does not jump.
+  const { lo, hi } = useMemo(() => {
+    const exp = base.map((v) => (v.result.expiryDate ? parseDay(v.result.expiryDate) : 0));
+    const top = Math.max(parseDay(TODAY) + MAX_OFFSET, ...exp) + 60;
+    return { lo: top - VIEW_DAYS, hi: top };
+  }, [base]);
+  const y = (day: number) => Math.min(AREA_H, Math.max(0, ((day - lo) / (hi - lo)) * AREA_H));
+
+  const cols: Col[] = useMemo(() => {
+    const order = [...vms].sort((a, b) => {
+      const ea = a.result.expiryDate ?? '9999', eb = b.result.expiryDate ?? '9999';
+      return ea < eb ? -1 : ea > eb ? 1 : a.debt.id < b.debt.id ? -1 : 1;
+    });
+    return order.map((vm, i) => {
+      const r = vm.result;
+      const end = r.expiryDate ? parseDay(r.expiryDate) : null;
+      const start = r.expiryDate && r.rule ? parseDay(addYears(r.expiryDate, -r.rule.years)) : null;
+      return { vm, i, x: AXIS_W + i * COL_W, start, end };
+    });
+  }, [vms]);
+
+  const sel = cols.find((c) => c.vm.debt.id === selectedId) ?? null;
+  const ranked = lantern ? ranking[0] ?? null : null;
+  const litDebtId = ranked?.kind === 'debt' ? ranked.id : null;
+
+  useEffect(() => { if (cardOpen) cardRef.current?.focus(); }, [cardOpen]);
+
+  const closeCard = () => { setCardOpen(false); queueMicrotask(() => reaperRef.current?.focus()); };
+  const pickDebt = (id: string) => {
+    setSelectedId(id);
+    setCardOpen(false);
+  };
+
+  const sv = sel?.vm ?? null;
+  const reaperAt = sel && sel.end !== null ? sel : null;
+  const offScale = reaperAt && reaperAt.end !== null && reaperAt.end < lo;
+  const reaperY = reaperAt && reaperAt.end !== null ? (offScale ? 28 : y(reaperAt.end)) : 0;
+  const todayY = y(parseDay(today));
+
+  const years: number[] = [];
+  for (let yr = new Date((lo) * 86400000).getUTCFullYear() + 1; Date.UTC(yr, 0, 1) / 86400000 < hi; yr++) years.push(yr);
+
+  const crossTarget = sv?.result.expiryDate && sv.result.verdict === 'ENFORCEABLE'
+    ? diffDays(sv.result.expiryDate, TODAY) + 1 : null;
+  const canCross = crossTarget !== null && crossTarget <= MAX_OFFSET;
+
+  const stageW = AXIS_W + cols.length * COL_W + 16;
+  const stageStyle = { minWidth: stageW, height: HEADER_H + AREA_H + 24, '--header': `${HEADER_H}px`, '--area': `${AREA_H}px` } as CSSProperties;
+
+  return (
+    <section className="fog-view" aria-labelledby="fog-h">
+      <h2 id="fog-h" className="sr-only">Debt Fog</h2>
+
+      <div className="date-ctl" role="group" aria-label="Demo date control">
+        <label htmlFor="demo-date" className="dc-label">Demo date</label>
+        <input
+          id="demo-date" type="range" min={0} max={MAX_OFFSET} step={1} value={offset}
+          aria-valuetext={today}
+          onChange={(e) => setOffset(Number(e.target.value))}
+        />
+        <output htmlFor="demo-date" className="dc-out">{today}</output>
+        <button type="button" className="btn small" disabled={offset <= 0} onClick={() => setOffset((o) => Math.max(0, o - 1))}>Back 1 day</button>
+        <button type="button" className="btn small" disabled={offset >= MAX_OFFSET} onClick={() => setOffset((o) => Math.min(MAX_OFFSET, o + 1))}>Forward 1 day</button>
+        <button type="button" className="btn small" disabled={!canCross} onClick={() => crossTarget !== null && setOffset(crossTarget)}>
+          Cross the boundary
+        </button>
+        <button type="button" className="btn small quiet" disabled={offset === 0} onClick={() => setOffset(0)}>Reset date</button>
+      </div>
+
+      <div className="gy-layout fog-layout">
+        <div className="stage-wrap">
+          <div className={`fog-stage${ranked ? ' lantern-on' : ''}`} style={stageStyle} data-today={today}>
+            <div className="fog-axis" aria-hidden="true">
+              {years.map((yr) => (
+                <span key={yr} className="y-tick" style={{ transform: `translateY(${y(Date.UTC(yr, 0, 1) / 86400000)}px)` }}>{yr}</span>
+              ))}
+            </div>
+            <div className="today-line" aria-hidden="true" style={{ transform: `translateY(${todayY}px)` }}>
+              <span>Demo date {today}</span>
+            </div>
+
+            <ul className="fog-cols" aria-label="Debts on a timeline. Each block runs from when the clock started to its limitation date">
+              {cols.map((c) => {
+                const r = c.vm.result;
+                const barred = r.verdict === 'TIME_BARRED';
+                const unknown = r.verdict === 'UNKNOWN';
+                const clipped = c.start !== null && c.start < lo;
+                const off = c.end !== null && c.end < lo;
+                const top = off ? 0 : c.start !== null ? y(c.start) : y(parseDay(c.vm.debt.accrualDate));
+                const bottom = off ? 28 : c.end !== null ? y(c.end) : todayY;
+                const h = Math.max(24, bottom - top);
+                const selected = selectedId === c.vm.debt.id;
+                const lit = litDebtId === c.vm.debt.id;
+                const dimmed = ranked !== null && !lit;
+                const days = r.daysRemaining;
+                const cls = ['fog-col', selected && 'selected', lit && 'lit', dimmed && 'dimmed', barred && 'is-barred', unknown && 'is-unknown']
+                  .filter(Boolean).join(' ');
+                return (
+                  <li key={c.vm.debt.id}>
+                    <button
+                      type="button" className={cls} aria-pressed={selected} aria-label={colName(c.vm)}
+                      data-id={c.vm.debt.id} data-verdict={r.verdict}
+                      style={{ left: c.x, '--i': c.i, '--glow-r': `${lanternRadius(ranked?.score ?? 0)}px` } as CSSProperties}
+                      onClick={() => pickDebt(c.vm.debt.id)}
+                    >
+                      {lit && <span className="lamp-glow" aria-hidden="true" />}
+                      <span className="fog-head" aria-hidden="true">
+                        <span className="t-name">{c.vm.debt.label}</span>
+                        <span className="t-meta">{c.vm.amountText}</span>
+                        <span className={`fog-status s-${r.verdict}`}>{statusText(c.vm)}</span>
+                        <span className="fog-rule">{r.rule ? r.rule.label : 'This app cannot advise you'}</span>
+                      </span>
+                      <span className="fog-time" aria-hidden="true">
+                        <span className="fog-spine" />
+                        <span
+                          className={`block${clipped || off ? ' clipped' : ''}`}
+                          style={{ top, height: h } as CSSProperties}
+                        >
+                          <span className="ground-layer">
+                            <span className="ground-label">{!unknown && !barred && days !== null ? (days === 0 ? 'ends today' : `${days} d left`) : ''}</span>
+                          </span>
+                          <span className="fog-layer">
+                            <i className="f1" /><i className="f2" /><i className="f3" />
+                          </span>
+                          {unknown && <span className="unk-mark">?</span>}
+                          {(clipped || off) && <span className="clip-mark">earlier than the scale</span>}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {reaperAt && reaperAt.end !== null && (
+              <button
+                ref={reaperRef} type="button" className="reaper-btn"
+                aria-expanded={cardOpen} aria-controls="response-card"
+                aria-label={`Reaper at the limitation boundary for ${reaperAt.vm.debt.label}, ${reaperAt.vm.result.expiryDate}. ${cardOpen ? 'Close' : 'Open'} the Response Card`}
+                style={{ transform: `translate(${reaperAt.x + COL_W / 2 - 36}px, ${HEADER_H + reaperY - 88}px)` }}
+                onClick={() => (cardOpen ? closeCard() : setCardOpen(true))}
+              >
+                <span className="reaper-fig" key={reaperAt.vm.debt.id} aria-hidden="true">
+                  <svg viewBox="0 0 72 88" width="72" height="88">
+                    <path className="scythe" d="M58 6 V84" />
+                    <path className="blade" d="M58 8 Q36 0 22 18 Q38 10 58 16 Z" />
+                    <path className="cloak" d="M20 84 L24 40 Q24 22 36 22 Q48 22 50 40 L54 84 L46 78 L40 84 L34 78 L28 84 Z" />
+                    <path className="hood" d="M26 40 Q24 18 38 18 Q50 20 48 40 Q38 34 26 40 Z" />
+                    <ellipse className="face-void" cx="38" cy="32" rx="6" ry="7" />
+                    <circle className="eye" cx="35.5" cy="31" r="1.3" />
+                    <circle className="eye" cx="40.5" cy="31" r="1.3" />
+                  </svg>
+                </span>
+                <span className="reaper-line" aria-hidden="true" />
+              </button>
+            )}
+
+            <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="debt" onGoto={onGoto} />
+          </div>
+        </div>
+
+        {sv && (
+          <aside className="panel fog-panel" aria-label={`Details: ${sv.debt.label}`}>
+            <h3>{sv.debt.label}</h3>
+            <p className={`verdict v-${sv.result.verdict}`}>{verdictLabel(sv.result)}</p>
+            {sv.result.rule ? (
+              <section id="rule-entry" tabIndex={-1} aria-label="Rule entry" className="rule-entry">
+                <dl>
+                  <dt>Rule</dt><dd>{sv.result.rule.label}</dd>
+                  <dt>Source</dt><dd className="rule-src">{sv.result.rule.sourceNote}{sv.result.rule.illustrative ? ' Illustrative demo rule.' : ''}</dd>
+                  <dt>Limitation date</dt><dd>{sv.result.expiryDate}</dd>
+                  <dt>Days remaining</dt><dd>{sv.result.daysRemaining}{(sv.result.daysRemaining ?? 0) < 0 ? ' (ended)' : ''}</dd>
+                  <dt>Amount</dt><dd>{sv.amountText}</dd>
+                </dl>
+              </section>
+            ) : (
+              <p className="note">No Reaper stands here, because there is no limitation date to mark.</p>
+            )}
+            {sv.result.paymentWarning && !cardOpen && <p className="warn" role="note">{PAYMENT_WARNING}</p>}
+            {reaperAt && !cardOpen && <p className="note">Press the Reaper on the boundary to open the Response Card.</p>}
+            {cardOpen && (
+              <div id="response-card">
+                <ResponseCard ref={cardRef} vm={sv} onClose={closeCard} onMessage={onMessage} />
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+    </section>
+  );
+}

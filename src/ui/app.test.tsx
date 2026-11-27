@@ -28,7 +28,7 @@ describe('accessibility (axe, 0 violations)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Table view' }));
     expect(await violations(container)).toEqual([]);
   });
-  it('Debt Fog placeholder', async () => {
+  it('Debt Fog', async () => {
     const { container } = renderApp();
     await userEvent.click(screen.getByRole('button', { name: 'Debt Fog' }));
     expect(await violations(container)).toEqual([]);
@@ -119,17 +119,16 @@ describe('graveyard', () => {
     const user = userEvent.setup();
     renderApp();
     await user.click(screen.getByRole('button', { name: /what should i deal with first/i }));
-    // With demo-data.csv the engine ranks Meal kit first (183 days unused, renews in 3 days), not Netflix.
-    expect(screen.getAllByText('Unused 183 days, renews in 3 days, $3120/yr.').length).toBeGreaterThan(0);
-    expect(tomb(/^Meal kit box,/).className).toContain('lit');
+    expect(screen.getAllByText('Unused 94 days, renews in 2 days, $186/yr.').length).toBeGreaterThan(0);
+    expect(tomb(/^Netflix,/).className).toContain('lit');
     expect(tomb(/^Spotify,/).className).toContain('dimmed');
-    expect(tomb(/^Meal kit box,/).className).not.toContain('dimmed');
-    // cancel the top item, lantern moves on
-    await user.click(tomb(/^Meal kit box,/));
-    await user.click(screen.getByRole('button', { name: 'Cancel Meal kit box' }));
+    expect(tomb(/^Netflix,/).className).not.toContain('dimmed');
+    // cancel the top item, lantern moves on to the next sensible pick
+    await user.click(tomb(/^Netflix,/));
+    await user.click(screen.getByRole('button', { name: 'Cancel Netflix' }));
     const lit = document.querySelector('.tomb.lit') as HTMLElement;
     expect(lit).toBeTruthy();
-    expect(lit.getAttribute('data-id')).not.toBe('sub-mealkit');
+    expect(lit.getAttribute('data-id')).toBe('sub-mealkit');
   });
 
   it('Keep, but remind me marks the stone and announces', async () => {

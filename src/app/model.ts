@@ -102,41 +102,31 @@ export function subVMs(state: AppState): SubVM[] {
 
 export interface DebtVM { debt: Debt; result: LimitationResult; amountText: string; reason: string }
 
-export function debtVMs(state: AppState): DebtVM[] {
+export function debtVMs(state: AppState, today: string = TODAY): DebtVM[] {
   return state.debts.map((debt) => ({
     debt,
-    result: evaluateDebt(debt, TODAY, RULES),
+    result: evaluateDebt(debt, today, RULES),
     amountText: formatMoney(debt.amount),
-    reason: lanternReason({ kind: 'debt', id: debt.id, debt }, TODAY, RULES),
+    reason: lanternReason({ kind: 'debt', id: debt.id, debt }, today, RULES),
   }));
 }
 
-export interface LanternPick { id: string; reason: string; score: number }
+export interface RankRow { id: string; kind: 'subscription' | 'debt'; name: string; score: number; reason: string }
 
-/** Graveyard lantern: top active subscription (the Graveyard shows subscriptions only). */
-export function lanternPick(state: AppState): LanternPick | null {
-  const items = state.subs
-    .filter((s) => !state.cancelled[s.id])
-    .map((subscription) => ({ kind: 'subscription' as const, id: subscription.id, subscription }));
-  const top = rankItems(items, TODAY, RULES)[0];
-  return top ? { id: top.item.id, score: top.score, reason: lanternReason(top.item, TODAY, RULES) } : null;
-}
-
-/** Whole ranked list, subscriptions and debts, for the Table view. */
-export function fullRanking(state: AppState) {
+/** Whole ranked list, subscriptions and debts, for the Lantern and the Table view. */
+export function fullRanking(state: AppState, today: string = TODAY): RankRow[] {
   const items = [
     ...state.subs.filter((s) => !state.cancelled[s.id]).map((subscription) => ({ kind: 'subscription' as const, id: subscription.id, subscription })),
     ...state.debts.map((debt) => ({ kind: 'debt' as const, id: debt.id, debt })),
   ];
-  return rankItems(items, TODAY, RULES).map((r) => ({
+  return rankItems(items, today, RULES).map((r) => ({
     id: r.item.id,
     kind: r.item.kind,
     name: r.item.kind === 'subscription' ? r.item.subscription.name : r.item.debt.label,
     score: r.score,
-    reason: lanternReason(r.item, TODAY, RULES),
+    reason: lanternReason(r.item, today, RULES),
   }));
 }
-
 /** Axis x in 0..1 on a square-root scale (near dates spread out). Overdue clamps to 0. */
 export function axisX(days: number, maxDays: number): number {
   return Math.sqrt(Math.max(0, days) / Math.max(1, maxDays));

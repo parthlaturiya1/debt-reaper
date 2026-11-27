@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { importCsv } from '../data/csv';
 import { GraveyardView } from '../ui/GraveyardView';
 import { TableView } from '../ui/TableView';
+import { FogView } from '../ui/FogView';
+import type { Domain } from '../ui/Lantern';
 import { announceCancel, demoState, loadState, saveState, TODAY } from './model';
 import type { AppState, SubVM } from './model';
 
@@ -16,6 +18,7 @@ export function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [view, setView] = useState<View>('graveyard');
   const [message, setMessage] = useState('');
+  const [lantern, setLantern] = useState(false);
   const [justBuried, setJustBuried] = useState<string | null>(null);
   const [returnFocusId, setReturnFocusId] = useState<string | null>(null);
   const [reduced, setReduced] = useState(prefersReduced);
@@ -64,6 +67,8 @@ export function App() {
   };
 
   const clearFocus = useCallback(() => setReturnFocusId(null), []);
+  const toggleLantern = useCallback(() => setLantern((v) => !v), []);
+  const goto = useCallback((d: Domain) => setView(d === 'debt' ? 'fog' : 'graveyard'), []);
 
   return (
     <div className="app" data-motion={reduced ? 'reduce' : 'full'} style={{ '--speed': state.speed } as React.CSSProperties}>
@@ -81,7 +86,7 @@ export function App() {
       </header>
 
       <div className="toolbar">
-        <span className="today">Demo date: {TODAY}</span>
+        <span className="today">{view === 'fog' ? 'Move the demo date below to watch the fog form.' : `Demo date: ${TODAY}`}</span>
         <label className="btn small file">
           Import CSV
           <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={onFile} />
@@ -94,15 +99,11 @@ export function App() {
 
       <main id="main" tabIndex={-1}>
         {view === 'graveyard' && (
-          <GraveyardView state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} />
+          <GraveyardView state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
         )}
         {view === 'table' && <TableView state={state} onCancel={cancel} onKeep={keep} />}
         {view === 'fog' && (
-          <section className="fog-placeholder" aria-labelledby="fog-h">
-            <h2 id="fog-h">Debt Fog</h2>
-            <p>This view is not built yet. The Table view already lists every debt with its verdict and rule.</p>
-            <button type="button" className="btn" onClick={() => setView('table')}>Open Table view</button>
-          </section>
+          <FogView state={state} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onMessage={setMessage} />
         )}
       </main>
 
