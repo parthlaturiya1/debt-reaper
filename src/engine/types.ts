@@ -25,6 +25,8 @@ export interface JurisdictionRule {
   ceaseContactApplies: boolean;
   illustrative: boolean;
   sourceNote: string;
+  /** Text shown on a time-barred Response Card. Data only; the UI never writes legal wording itself. */
+  restartWarning?: string;
 }
 
 export interface Debt {
