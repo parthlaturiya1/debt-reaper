@@ -39,14 +39,17 @@ for (const [tag, w, h] of [['desktop 1440x900', 1440, 900], ['phone 390x844', 39
     await page.getByRole('button', { name: /^Netflix,/ }).click();
     await page.getByRole('button', { name: 'Cancel Netflix' }).click();
   })) });
+  out.push({ view: tag, ...(await window_(page, 'reveal on (graveyard)', 3000, () => page.getByRole('button', { name: /Reveal the data/ }).click())) });
+  await page.getByRole('button', { name: /Reveal the data/ }).click();
   await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
   await page.getByRole('button', { name: /^Friend loan/ }).click();
   await page.waitForTimeout(1200);
   out.push({ view: tag, ...(await window_(page, 'cross (before/after wipe, fog roll, card)', 3500, () => page.getByRole('button', { name: 'Cross the boundary' }).click())) });
+  out.push({ view: tag, ...(await window_(page, 'reveal on (fog)', 3000, () => page.getByRole('button', { name: /Reveal the data/ }).click())) });
   await ctx.close();
 }
 await browser.close();
 const load = os.loadavg();
 const res = { cpus: os.cpus().length, cpu: os.cpus()[0]?.model, freeMemGB: +(os.freemem() / 2 ** 30).toFixed(1), results: out };
-writeFileSync('docs/verification/f1-fps.json', JSON.stringify(res, null, 2));
+writeFileSync('docs/verification/g1-fps.json', JSON.stringify(res, null, 2));
 console.log(JSON.stringify(res, null, 2), load);
