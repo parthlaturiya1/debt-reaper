@@ -1,0 +1,29 @@
+/* Palette and type tokens. Steering palette plus derived shades. See docs/design-direction.md. */
+:root {
+  --bg-0: #0B0D12;
+  --bg-1: #12151D;
+  --bg-2: #1B1F2A;
+  --line: #2A3040;
+  --text: #E8E6E1;
+  --text-dim: #A5A8B3;
+  --gold: #E6B450;
+  --ghost: #9FD8E8;
+  --fog: #7C8AA5;
+  --moss: #5E8C61;
+  --blood: #C4474C;
+  --blood-text: #E58A8E; /* blood tint for text: 4.5:1 or better */
+
+  --stone-hi: #262C3A;
+  --stone-lo: #151922;
+  --ground: #0F1219;
+  --moss-dim: #3E5E41;
+  --gold-soft: rgba(230, 180, 80, 0.18);
+  --ghost-soft: rgba(159, 216, 232, 0.22);
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-crack: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bury: cubic-bezier(0.4, 0, 0.6, 1);
+}
