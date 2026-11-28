@@ -6,6 +6,8 @@ import { addYears, diffDays, formatDay, parseDay } from '../engine/dates';
 import { verdictLabel } from '../engine/limitation';
 import { LEGAL_HELP_LINE } from '../engine/rules';
 import { hedgeVerdict } from './wording';
+import { fogWall } from './fogCurve';
+export { fogWall };
 import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
 import { ResponseCard, PAYMENT_WARNING } from './ResponseCard';
@@ -31,9 +33,6 @@ export const fogStrength = (vm: DebtVM): number => {
   if (r.verdict !== 'TIME_BARRED' || r.daysRemaining === null) return 0;
   return FOG_FLOOR + (1 - FOG_FLOOR) * Math.min(1, Math.max(0, -r.daysRemaining) / FOG_RAMP_DAYS);
 };
-
-/** Fog wall curve: fog opacity from strength. 1 - (1 - strength)^2, so +10 d (0.67) reads 0.89 and 2891 d (1.00) is solid. Same strength value, stronger picture. */
-export const fogWall = (strength: number): number => (strength <= 0 ? 0 : 1 - (1 - strength) ** 2);
 
 /** One-time before/after on the crossing: the day-0 ground state is swept away by the gold date line, revealing the fog. */
 function CrossWipe({ top, height }: { top: number; height: number }) {
@@ -260,7 +259,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                     {reveal && (
                       <RevealNotes
                         className="rv-fogcol"
-                        style={{ left: c.x + 28, top: HEADER_H + top + 8 } as CSSProperties}
+                        style={{ left: c.x + 28, top: HEADER_H + top + 8 + (clipped || off ? 52 : 0) } as CSSProperties}
                         notes={debtNotes(c.vm, { fog, lit, score: ranked?.score ?? null, radius })}
                       />
                     )}

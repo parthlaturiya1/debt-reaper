@@ -59,7 +59,7 @@ describe('F2 #1 graveyard layout', () => {
   }
   it('rows use the stage height (no big empty band) and Reveal makes room for its notes', () => {
     const items = placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 }));
-    const a = layoutStage(items, 1440, 554, false);
+    const a = layoutStage(items, 1440, 582, false);
     expect(a.stageH).toBeLessThanOrEqual(660); // the whole scene fits one 1440x900 screen under the header
     expect(a.step).toBeGreaterThanOrEqual(176);
     const r = layoutStage(items, 1440, 582, true);

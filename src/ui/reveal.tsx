@@ -2,6 +2,7 @@
 // Each note carries the name of its row in the mapping table (.kiro/steering/product.md). A unit test checks both ways.
 import type { CSSProperties } from 'react';
 import type { DebtVM, SubVM } from '../app/model';
+import { fogWall } from './fogCurve';
 
 /** The row that covers the notes themselves. */
 export const REVEAL_ROW = 'Reveal annotation (overlay)';
@@ -43,7 +44,7 @@ export function debtNotes(vm: DebtVM, o: { fog: number; lit: boolean; score: num
   const out: Note[] = [];
   if (r.verdict === 'TIME_BARRED' && r.daysRemaining !== null) {
     out.push({ key: `${id}:fog`, row: 'Fog on a debt', slot: 'fog', text: 'fog = time-barred' });
-    out.push({ key: `${id}:fog-strength`, row: 'Fog strength on a debt (opacity and roll-in)', slot: 'fog2', text: `strength ${o.fog.toFixed(2)} = ${d(-r.daysRemaining)} past limit` });
+    out.push({ key: `${id}:fog-strength`, row: 'Fog strength on a debt (opacity and roll-in)', slot: 'fog2', text: `strength ${o.fog.toFixed(2)} = ${d(-r.daysRemaining)} past limit, fog opacity ${fogWall(o.fog).toFixed(2)}` });
   } else if (r.verdict === 'ENFORCEABLE' && r.daysRemaining !== null) {
     out.push({ key: `${id}:ground`, row: 'Solid ground', slot: 'fog', text: `solid ground = ${d(r.daysRemaining)} before limit` });
   }

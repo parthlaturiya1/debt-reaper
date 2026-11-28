@@ -118,7 +118,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
 
   // Rows spread over the full stage height; a ghost steps up only to clear a stone or another ghost (layout only, see layout.ts).
   const phone = stageW < 800;
-  const lay = useMemo(() => layoutStage(placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 && !p.vm.cancelled })), stageW, viewH - 346, reveal), [placed, stageW, viewH, reveal]);
+  const lay = useMemo(() => layoutStage(placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 && !p.vm.cancelled })), stageW, viewH - 318, reveal), [placed, stageW, viewH, reveal]);
   const ghostUp = (p: { vm: { sub: { id: string } } }): number => (phone ? 0 : lay.gup[p.vm.sub.id] ?? 0);
 
   const [copied, setCopied] = useState(false);
