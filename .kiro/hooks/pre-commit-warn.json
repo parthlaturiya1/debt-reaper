@@ -1,0 +1,15 @@
+{
+    "version":  "v1",
+    "hooks":  [
+                  {
+                      "matcher":  "shell",
+                      "description":  "Warn before a git commit. The real block is the git pre-commit script scripts/pre-commit.mjs. Hooks cannot block a commit by themselves.",
+                      "name":  "pre-commit-warn",
+                      "action":  {
+                                     "prompt":  "Before running git commit: run `node scripts/pre-commit.mjs`. If it fails (engine test fails, axe violation, or a file under src/ui imports from src/engine/internal), do not commit. Report the failure.",
+                                     "type":  "agent"
+                                 },
+                      "trigger":  "PreToolUse"
+                  }
+              ]
+}

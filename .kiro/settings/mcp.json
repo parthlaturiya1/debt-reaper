@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "reaper": {
+      "command": "npx.cmd",
+      "args": ["--no-install", "tsx", "scripts/mcp/reaper-mcp.ts"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": ["evaluate_debt", "subscription_costs", "rank_priorities", "list_rules"]
+    }
+  }
+}

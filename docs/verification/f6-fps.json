@@ -1,0 +1,44 @@
+{
+  "cpus": 12,
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1334U",
+  "freeMemGB": 4.8,
+  "machineCpuBusyDuringRunPct": 21,
+  "results": [
+    {
+      "view": "desktop 1440x900",
+      "label": "quick-add (stone rises, headline counts)",
+      "frames": 179,
+      "seconds": 2.98,
+      "fps": 59.7,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 33.3
+    },
+    {
+      "view": "desktop 1440x900",
+      "label": "whole tour (to the end card)",
+      "frames": 1427,
+      "seconds": 23.82,
+      "fps": 59.9,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 33.4
+    },
+    {
+      "view": "phone 390x844",
+      "label": "quick-add (stone rises, headline counts)",
+      "frames": 167,
+      "seconds": 2.78,
+      "fps": 59.6,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 33.3
+    },
+    {
+      "view": "phone 390x844",
+      "label": "whole tour (to the end card)",
+      "frames": 1431,
+      "seconds": 23.83,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 16.8
+    }
+  ]
+}

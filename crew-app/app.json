@@ -1,0 +1,50 @@
+{
+  "name": "debt-reaper-crew",
+  "version": "0.1.0",
+  "displayName": "Debt Reaper Crew",
+  "description": "A haunted money watcher that runs on your own computer. It reads one local CSV, ranks which debt or subscription to deal with first, and warns you 30 days before a debt's limitation date and 3 days before a renewal. No network, no bank data. Not legal advice.",
+  "author": "Parth Radheshyam Laturiya",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.12.0",
+  "tags": ["finance", "debt", "subscriptions", "local-first", "kiroween"],
+  "highlights": [
+    "Ranks debts and subscriptions with the same engines as the Debt Reaper web app",
+    "Warns 30 days before a limitation date and 3 days before a renewal",
+    "Your CSV never leaves your computer: no network tool, no bank login",
+    "Every answer carries the not-legal-advice line"
+  ],
+  "defaultEnabled": false,
+  "platform": { "os": ["macos", "linux", "windows"] },
+  "permissions": { "storage": false, "network": false, "cron": true },
+  "agents": ["agents/reaper.json"],
+  "skills": ["skills/debt-reaper"],
+  "mcpServers": {
+    "reaper-mcp": {
+      "command": "python3",
+      "args": ["mcp/launch.py", "reaper-mcp"],
+      "autoApprove": ["evaluate_debt", "subscription_costs", "rank_priorities", "list_rules"]
+    },
+    "reaper-watch": {
+      "command": "python3",
+      "args": ["mcp/launch.py", "watch-mcp"],
+      "autoApprove": ["weekly_report"]
+    }
+  },
+  "dependencies": { "commands": ["node"] },
+  "crons": [
+    {
+      "name": "weekly-watch",
+      "cron_expr": "0 9 * * 1",
+      "message": "Follow the debt-reaper skill, section 'Weekly watch'. Call weekly_report once. If alerts is empty, produce NO output and stop. Otherwise send ONE short message listing each alert text and the disclaimer. Never read or write any file except through the tools.",
+      "persistent_session": false,
+      "silent": true,
+      "enabled": false
+    }
+  ],
+  "useCases": [
+    "Find out which of your debts or subscriptions to deal with first, from a CSV that stays on your computer."
+  ],
+  "configuration": [
+    "Needs Node 18+ on PATH. After install, copy data/my-data.example.csv to data/my-data.csv inside the installed app folder and fill in your own rows. The weekly cron stays off until you enable it."
+  ]
+}

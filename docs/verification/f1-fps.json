@@ -1,0 +1,61 @@
+{
+  "cpus": 12,
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1334U",
+  "freeMemGB": 4,
+  "results": [
+    {
+      "view": "desktop 1440x900",
+      "label": "intro (line, rise, count-up)",
+      "frames": 295,
+      "seconds": 5.5,
+      "fps": 53.5,
+      "p95FrameMs": 33.3,
+      "worstFrameMs": 83.3
+    },
+    {
+      "view": "desktop 1440x900",
+      "label": "cancel (headline count-down, burial)",
+      "frames": 174,
+      "seconds": 3.17,
+      "fps": 54.6,
+      "p95FrameMs": 33.3,
+      "worstFrameMs": 66.6
+    },
+    {
+      "view": "desktop 1440x900",
+      "label": "cross (before/after wipe, fog roll, card)",
+      "frames": 190,
+      "seconds": 3.6,
+      "fps": 52.5,
+      "p95FrameMs": 33.3,
+      "worstFrameMs": 50
+    },
+    {
+      "view": "phone 390x844",
+      "label": "intro (line, rise, count-up)",
+      "frames": 329,
+      "seconds": 5.5,
+      "fps": 59.6,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 50
+    },
+    {
+      "view": "phone 390x844",
+      "label": "cancel (headline count-down, burial)",
+      "frames": 181,
+      "seconds": 3.03,
+      "fps": 59.3,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 33.4
+    },
+    {
+      "view": "phone 390x844",
+      "label": "cross (before/after wipe, fog roll, card)",
+      "frames": 213,
+      "seconds": 3.6,
+      "fps": 58.9,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 33.4
+    }
+  ]
+}

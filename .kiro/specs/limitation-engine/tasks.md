@@ -1,0 +1,46 @@
+# Tasks: limitation engine
+
+`[x]` means the code and a test exist in the repo today. Tests: `src/engine/limitation.test.ts` unless noted.
+
+- [x] 1. Types and rule data
+  - `JurisdictionRule`, `Debt`, `LimitationResult` in `types.ts`. India, California, Texas in `rules.ts`.
+  - Tests: "rule set (data)" block.
+  - _Requirements: R-LIM-15_
+- [x] 2. Expiry and verdict
+  - `evaluateDebt`: accrual plus years, day 0 enforceable, day after time-barred, days remaining sign.
+  - Tests: "expiry and boundary" block, including the sign sweep.
+  - _Requirements: R-LIM-1, R-LIM-2, R-LIM-3_
+- [x] 3. Leap-day step
+  - Feb 29 plus 3 years gives Feb 28. Test "leap accrual" and `dates.test.ts`.
+  - _Requirements: R-LIM-10_
+- [x] 4. Unknown jurisdiction
+  - Verdict `UNKNOWN`, null rule, null expiry, never `ENFORCEABLE`.
+  - Tests: "UNKNOWN" block.
+  - _Requirements: R-LIM-4_
+- [x] 5. Restart events
+  - Payment and written-ack flags, `'varies'` counts, restart only before expiry, ignore events before accrual or after today, chain of events.
+  - Tests: "restart events" block.
+  - _Requirements: R-LIM-5, R-LIM-6, R-LIM-7, R-LIM-8_
+- [x] 6. Payment warning
+  - 30-day window, only when payment can restart the clock.
+  - Tests: "paymentWarning" block (7 cases).
+  - _Requirements: R-LIM-9_
+- [x] 7. Monotonic property
+  - A later restart event never makes a debt more time-barred. `properties.test.ts`.
+  - _Requirements: R-LIM-11_
+- [x] 8. Verdict label
+  - `verdictLabel` with the approved sentence. Tests: "TIME_BARRED label", "UNKNOWN label", no "not legally required".
+  - _Requirements: R-LIM-12_
+- [x] 9. Reaper script
+  - `reaperScript`: names the rule, cease line only where allowed, no admission, null for other verdicts.
+  - Tests: "wording and script" block.
+  - _Requirements: R-LIM-13, R-LIM-14_
+- [x] 10. JSON round trip
+  - `evaluateDebt` output equal after a JSON round trip. `properties.test.ts`.
+  - _Requirements: R-PRI-10 (shared)_
+- [x] 11. UI shows rule label and source note with a time-barred verdict
+  - Tests: `src/ui/fog.test.tsx` "selected time-barred debt shows exact wording, rule label and source note".
+  - _Requirements: R-LIM-12, R-LIM-15_
+- [ ] 12. Verify the three rules against statute text
+  - Not done. Rules stay `illustrative` with `UNVERIFIED` marks until a person checks the statutes.
+  - _Requirements: R-LIM-15_

@@ -1,0 +1,90 @@
+<section class="reaper">
+  <header>
+    <div class="moon" aria-hidden="true"></div>
+    <div>
+      <h1>Debt Reaper</h1>
+      <p class="sub" id="sub" hidden></p>
+    </div>
+  </header>
+  <p id="empty" class="empty">The Reaper has not looked yet. Ask the agent: "run the weekly watch".</p>
+  <div id="body" hidden>
+    <h2>Warnings</h2>
+    <ul id="alerts" class="alerts"></ul>
+    <p id="calm" class="calm" hidden>Nothing is stirring this week.</p>
+    <h2>Deal with first</h2>
+    <ol id="ranked" class="ranked"></ol>
+    <h2>Subscriptions per year</h2>
+    <p id="annual" class="annual"></p>
+    <p id="errors" class="err" hidden></p>
+    <p id="disc" class="disc"></p>
+  </div>
+  <noscript><p class="err">This page needs scripts to draw itself.</p></noscript>
+</section>
+<style>
+  .reaper { --ink: #e8e3f4; --dim: #a79fbd; --card-bg: #1b1626; --edge: #3a2f55; --glow: #9b7bff; --hot: #ff6b6b; --warm: #ffc857;
+    max-width: 640px; margin: 0 auto; padding: 16px; background: radial-gradient(120% 80% at 80% 0%, #2a1f45 0%, #14101d 60%); color: var(--ink);
+    border-radius: 12px; font-family: var(--font-sans, system-ui, sans-serif); }
+  header { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: .02em; color: var(--ink); }
+  h2 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); }
+  .sub, .disc, .empty, .calm { font-size: 12px; color: var(--dim); margin: 2px 0; }
+  .moon { width: 34px; height: 34px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 35%, #fff7d6, #d9c98a 60%, #8a7d4a); box-shadow: 0 0 18px 4px rgba(255, 240, 170, .35); }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  li { background: var(--card-bg); border: 1px solid var(--edge); border-left-width: 4px; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+  .alerts li { border-left-color: var(--warm); }
+  .alerts li.hot { border-left-color: var(--hot); }
+  .ranked li { border-left-color: var(--glow); }
+  .row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .name { font-weight: 600; color: var(--ink); }
+  .num { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .why { color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .bar { height: 4px; border-radius: 2px; background: #2c2440; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--glow), var(--hot)); }
+  .annual { font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .err { color: #ffb3b3; font-size: 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .moon { animation: bob 6s ease-in-out infinite; }
+    .alerts li.hot { animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-3px); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 10px rgba(255, 107, 107, .45); } }
+  }
+</style>
+<script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function money(m) { return (m / 100).toFixed(2); }
+    function draw(r, name, meta) {
+      var ok = r && typeof r === 'object' && Array.isArray(r.ranked) && Array.isArray(r.alerts);
+      $('empty').hidden = ok; $('body').hidden = !ok; $('sub').hidden = !ok;
+      if (!ok) return;
+      var when = window.kirocrew && window.kirocrew.written_at && window.kirocrew.written_at.reaper_report;
+      $('sub').textContent = 'Looked on ' + r.today + ' at ' + r.counts.subscriptions + ' subscriptions and ' + r.counts.debts + ' debts.' +
+        (when ? ' Written ' + when + '.' : '') + (meta && meta.missing ? ' Not current.' : '');
+      var al = $('alerts'); al.textContent = '';
+      r.alerts.forEach(function (a) {
+        var li = el('li', a.days <= 7 ? 'hot' : '');
+        var row = el('div', 'row'); row.appendChild(el('span', 'name', a.name));
+        row.appendChild(el('span', 'num', (a.kind === 'limitation_ending' ? 'limitation ' : 'renews ') + a.date + ' (' + a.days + ' d)'));
+        li.appendChild(row); li.appendChild(el('div', 'why', a.text)); al.appendChild(li);
+      });
+      $('calm').hidden = r.alerts.length > 0;
+      var rk = $('ranked'); rk.textContent = '';
+      var top = r.ranked.slice(0, 5), max = top.reduce(function (m, x) { return Math.max(m, x.score); }, 0) || 1;
+      top.forEach(function (x) {
+        var li = el('li'); var row = el('div', 'row');
+        row.appendChild(el('span', 'name', x.rank + '. ' + x.name));
+        row.appendChild(el('span', 'num', money(x.amount.minor) + ' ' + x.amount.currency));
+        li.appendChild(row); li.appendChild(el('div', 'why', x.reason));
+        var bar = el('div', 'bar'); var i = el('i'); i.style.width = Math.round(100 * x.score / max) + '%'; bar.appendChild(i);
+        bar.title = 'Score ' + x.score.toFixed(2) + ', relative to the top item'; li.appendChild(bar); rk.appendChild(li);
+      });
+      var parts = Object.keys(r.annualSubscriptionMinor || {}).map(function (c) { return money(r.annualSubscriptionMinor[c]) + ' ' + c; });
+      $('annual').textContent = parts.length ? parts.join('  +  ') : 'No subscriptions.';
+      var er = $('errors'); er.hidden = !(r.errors && r.errors.length);
+      er.textContent = er.hidden ? '' : 'Fix in your CSV: ' + r.errors.join('; ');
+      $('disc').textContent = r.disclaimer;
+    }
+    window.kirocrew.subscribe('reaper_report', draw);
+  })();
+</script>

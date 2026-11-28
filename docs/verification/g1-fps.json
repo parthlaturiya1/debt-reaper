@@ -1,0 +1,97 @@
+{
+  "cpus": 12,
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1334U",
+  "freeMemGB": 3.8,
+  "results": [
+    {
+      "view": "desktop 1440x900",
+      "label": "intro (line, rise, count-up)",
+      "frames": 327,
+      "seconds": 5.5,
+      "fps": 59.3,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 33.4
+    },
+    {
+      "view": "desktop 1440x900",
+      "label": "cancel (headline count-down, burial)",
+      "frames": 176,
+      "seconds": 2.93,
+      "fps": 59.7,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 33.3
+    },
+    {
+      "view": "desktop 1440x900",
+      "label": "reveal on (graveyard)",
+      "frames": 185,
+      "seconds": 3.1,
+      "fps": 59.4,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 33.4
+    },
+    {
+      "view": "desktop 1440x900",
+      "label": "cross (before/after wipe, fog roll, card)",
+      "frames": 214,
+      "seconds": 3.55,
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 16.8
+    },
+    {
+      "view": "desktop 1440x900",
+      "label": "reveal on (fog)",
+      "frames": 185,
+      "seconds": 3.07,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 16.8
+    },
+    {
+      "view": "phone 390x844",
+      "label": "intro (line, rise, count-up)",
+      "frames": 330,
+      "seconds": 5.5,
+      "fps": 59.8,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 33.3
+    },
+    {
+      "view": "phone 390x844",
+      "label": "cancel (headline count-down, burial)",
+      "frames": 175,
+      "seconds": 2.9,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 16.8
+    },
+    {
+      "view": "phone 390x844",
+      "label": "reveal on (graveyard)",
+      "frames": 185,
+      "seconds": 3.07,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "worstFrameMs": 16.8
+    },
+    {
+      "view": "phone 390x844",
+      "label": "cross (before/after wipe, fog roll, card)",
+      "frames": 215,
+      "seconds": 3.57,
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 16.8
+    },
+    {
+      "view": "phone 390x844",
+      "label": "reveal on (fog)",
+      "frames": 184,
+      "seconds": 3.05,
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "worstFrameMs": 16.8
+    }
+  ]
+}

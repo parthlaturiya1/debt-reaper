@@ -1,0 +1,16 @@
+{
+    "version":  "v1",
+    "hooks":  [
+                  {
+                      "trigger":  "PostFileSave",
+                      "name":  "pre-save-engine",
+                      "description":  "On save in src/engine, run the engine tests.",
+                      "action":  {
+                                     "command":  "npm.cmd run test:engine",
+                                     "type":  "command"
+                                 },
+                      "matcher":  "src[\\\\/]engine[\\\\/].*\\.ts$",
+                      "timeout":  120
+                  }
+              ]
+}

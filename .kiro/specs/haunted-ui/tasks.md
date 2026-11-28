@@ -1,0 +1,71 @@
+# Tasks: haunted UI
+
+`[x]` means the code and a test exist in the repo today (checked after F3 landed in commit 4116aaf). `[ ]` means open.
+
+- [x] 1. App shell, views and Table view
+  - `src/app/App.tsx`, `src/ui/TableView.tsx`. Tests: `app.test.tsx` "shell".
+  - _Requirements: R-UI-17, R-UI-18, R-UI-36_
+- [x] 2. View models over the engines
+  - `src/app/model.ts`. Tests: `app.test.tsx` "Table view lists 9 subscriptions and 5 debts from the engines".
+  - _Requirements: R-UI-2, R-UI-4_
+- [x] 3. Graveyard
+  - `GraveyardView.tsx`, `Tombstone.tsx`, `Scenery.tsx`.
+  - [x] 3.1 Stones as buttons with names and engine crack counts. `app.test.tsx` "graveyard".
+  - [x] 3.2 Cracks stay off the text. `f1.test.tsx`.
+  - [x] 3.3 Layout: no ghost touches a stone or ghost at 1280, 1440, 1920. `src/ui/layout.ts`, `f2.test.tsx`.
+  - _Requirements: R-UI-1, R-UI-2, R-UI-3, R-UI-4, R-UI-8_
+- [x] 4. Cancel, Keep, announce, focus return
+  - `app.test.tsx` keyboard path and Keep; `f1.test.tsx` headline count-down.
+  - _Requirements: R-UI-5, R-UI-6, R-UI-7_
+- [x] 5. Debt Fog
+  - `FogView.tsx`, `fogCurve.ts`. Tests: `fog.test.tsx` fog versus ground, boundary crossing; `f2.test.tsx` fog curve; `r4b.test.tsx` strength.
+  - _Requirements: R-UI-9, R-UI-10, R-UI-11_
+- [x] 6. Reaper Response Card
+  - `ResponseCard.tsx`. Tests: `fog.test.tsx` script, copy, payment warning; `r4b.test.tsx` restart warning and UNVERIFIED; `f2.test.tsx` legal-help line.
+  - _Requirements: R-UI-12, R-UI-13, R-UI-39, R-UI-40_
+- [x] 7. Lantern
+  - `Lantern.tsx`. Tests: `app.test.tsx` lantern dims and re-points; `fog.test.tsx` shared; `r4b.test.tsx` light by distance.
+  - _Requirements: R-UI-14, R-UI-15, R-UI-16_
+- [x] 8. Reveal mode
+  - `reveal.tsx`, `R` key in `App.tsx`. Tests: `reveal.test.tsx` (mapping both ways, key, announcement).
+  - _Requirements: R-UI-19, R-UI-20, R-UI-21_
+- [x] 9. Opening and Replay intro
+  - Tests: `r4b.test.tsx` "opening" (line, skip, reduced motion, replay).
+  - _Requirements: R-UI-22, R-UI-23_
+- [x] 10. Reduced motion
+  - `app.css` and `data-motion`. Tests: `app.test.tsx` "reduced motion", `fog.test.tsx` reduced motion.
+  - _Requirements: R-UI-32, R-UI-33_
+- [x] 11. Accessibility
+  - axe tests on Graveyard, panel, Table, Fog (`app.test.tsx`), Fog with card (`fog.test.tsx`), drawer (`f3.test.tsx`); Playwright axe in `e2e/demo.spec.ts`.
+  - _Requirements: R-UI-30, R-UI-31, R-UI-35_
+- [x] 12. Legal-safety wording
+  - `wording.ts`, rule data. Tests: `f2.test.tsx` hedged verdict, no double dash, legal-help line only when barred; `limitation.test.ts` no "not legally required"; `app.test.tsx` disclaimer.
+  - _Requirements: R-UI-36, R-UI-37, R-UI-38, R-UI-39_
+- [x] 13. Architecture guard
+  - `scripts/check-ui-imports.mjs`; test in `app.test.tsx`.
+  - _Requirements: R-UI-34_
+- [x] 14. CSV import, persistence, clear my data
+  - `src/data/csv.ts` (`csv.test.ts`), `app.test.tsx` import and reload, `f3.test.tsx` "Clear my data".
+  - _Requirements: R-UI-27, R-UI-28, R-UI-41_
+- [x] 15. Local-only and CSP
+  - Meta CSP in `index.html`. Playwright check: no console errors, no request to another host (`e2e/demo.spec.ts`).
+  - _Requirements: R-UI-41_
+- [x] 16. Cited fact
+  - `facts.ts`. Test: `f2.test.tsx` "one cited fact with a source link".
+  - _Requirements: R-UI-42_
+- [x] 17. Quick-add ("Haunt yourself") — F3
+  - `QuickAdd.tsx`, `haunt.ts`. Tests: `f3.test.tsx` validation, add flow, no-rule debt, axe.
+  - _Requirements: R-UI-25, R-UI-26_
+- [x] 18. Judge tour — F3
+  - `Tour.tsx`, `tour.ts`. Tests: `f3.test.tsx` captions, Esc and restore, reduced motion, autoplay.
+  - _Requirements: R-UI-24_
+- [x] 19. Save my graveyard as PNG — F3
+  - `exportPng.ts`. Tests: `f3.test.tsx` text and file name (canvas is a stub in jsdom).
+  - Not checked: a real browser download.
+  - _Requirements: R-UI-29_
+- [ ] 20. Speed control (1x / 2x)
+  - Default 2x exists in `model.ts`. No control switches it. Add a pill and a test.
+  - _Requirements: R-UI-43_
+- [ ] 21. Reveal mode with a large imported CSV
+  - Screenshot check not done.
+  - _Requirements: R-UI-19, R-UI-20_
