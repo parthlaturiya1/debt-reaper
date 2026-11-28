@@ -39,7 +39,7 @@ I chose the problem, the rules and which fixes to make. Kiro Crew workers did 18
 
 **Steering.** Seven steering files hold the rules. The most useful is a table that maps each visual effect to a source value. A new effect needed a new row first. Late in the build a scope-guard file stopped new views.
 
-**Hooks.** Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed. The others are written, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does that.
+**Hooks.** Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal. The others are written, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does that.
 
 **MCP.** A small server lets an agent ask the same engines for a verdict. It has a spawn test, and I recorded it answering inside Kiro IDE.
 

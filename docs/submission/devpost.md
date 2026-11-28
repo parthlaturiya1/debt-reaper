@@ -44,7 +44,7 @@ Kiro Crew ran the build. Kiro IDE holds the specs, steering and hooks. I am Part
 **Kiro IDE**
 - **Specs.** 4 specs, 60 tasks, 54 ticked: `renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui`. Requirements came before code. Design and task files were added after the engines.
 - **Steering.** 7 files: product (the mapping table), design, architecture, legal-safety, accessibility, mcp, scope-guard.
-- **Hooks.** 4 files. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (see the video, 47 to 54 s). The others are written, not seen firing.
+- **Hooks.** 4 files. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (see the video, 47 to 54 s). The others are written, not seen firing.
 - **MCP.** A server with `evaluate_debt`, `subscription_costs`, `rank_priorities` and `list_rules`. It calls the same engines as the app.
 
 **Kiro Crew**
@@ -104,7 +104,7 @@ Kiro IDE for specs, steering and hooks. Kiro Crew for the workers, the review bo
 Yes, in Kiro Crew. Each task was a worker with a task card. The Crew app has its own agent, `debt-reaper-crew`, with no network tool. The weekly cron runs on the default Kiro Crew agent, not on that one. The agent has only been checked by Kiro Crew's agent validator, not run in a live Kiro Crew.
 
 **Hooks?**
-4 hooks in `.kiro/hooks/`: `pre-save-engine`, `pre-save-ui`, `decoration-audit`, `pre-commit-warn`. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video, 47 to 54 s). The others are written and committed, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does the real commit block.
+4 hooks in `.kiro/hooks/`: `pre-save-engine`, `pre-save-ui`, `decoration-audit`, `pre-commit-warn`. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video, 47 to 54 s). The others are written and committed, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does the real commit block.
 
 **Spec-driven or vibe coding?**
 Spec-driven for the engines: requirements first, then 148 failing tests, then code. Design and task files were written afterwards. The UI spec came after the first UI, so the UI is less strict than the engines.
