@@ -45,3 +45,6 @@ export const RULES: JurisdictionRule[] = [
       'Tex. Civ. Prac. & Rem. Code 16.004 and 16.051 (4 years). Written acknowledgment can revive (16.065). Fin. Code 392.307: a payment does not restart the clock for debt buyers; for others it varies. UNVERIFIED: statute text read only via secondary sources. Cease contact: FDCPA 15 U.S.C. 1692c(c).',
   },
 ];
+
+// Rule data (text only): shown beside every time-barred verdict. No organisation is named because impact.md has no sourced one.
+export const LEGAL_HELP_LINE = 'Get free legal help before you reply.';

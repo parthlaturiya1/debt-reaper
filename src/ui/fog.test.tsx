@@ -33,7 +33,7 @@ describe('Debt Fog', () => {
     expect(col(/^Card "Gold"/).textContent).toContain('Solid ground, 90 days left');
     await userEvent.click(col(/^Clinic bill/));
     const panel = screen.getByRole('complementary');
-    expect(within(panel).getByText('No rule loaded for this jurisdiction -- this app cannot advise you.')).toBeTruthy();
+    expect(within(panel).getByText('No rule loaded for this jurisdiction. This app cannot advise you.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Reaper/ })).toBeNull();
   });
 
@@ -41,7 +41,7 @@ describe('Debt Fog', () => {
     await openFog();
     await userEvent.click(col(/^Old store card/));
     const panel = screen.getByRole('complementary');
-    expect(within(panel).getByText('Time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeTruthy();
+    expect(within(panel).getByText('Appears time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeTruthy();
     expect(within(panel).getAllByText(/California: Code of Civil Procedure 337/).length).toBeGreaterThan(0);
     expect(within(panel).getByText(/UNVERIFIED/)).toBeTruthy();
     expect(panel.textContent).not.toMatch(/not legally required/i);

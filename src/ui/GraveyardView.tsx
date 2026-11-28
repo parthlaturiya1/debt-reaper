@@ -9,6 +9,8 @@ import type { Domain } from './Lantern';
 import { Scenery } from './Scenery';
 import { copyText } from './ResponseCard';
 import { headlineNote, RevealNotes, stoneNotes } from './reveal';
+import { layoutStage, STONE_W } from './layout';
+import { IMPACT_FACT } from '../app/facts';
 
 export interface GraveyardProps {
   state: AppState;
@@ -30,8 +32,6 @@ export interface GraveyardProps {
 
 const TICKS = [0, 7, 30, 90];
 const pct = (x: number) => `${x}%`;
-export const LANE_STEP = 190; // px between stone rows
-const STONE_W = 140;
 
 /** Counts from 0 to target over ms, easing out. Writes the text node directly: no React re-render per frame. */
 function useCountTo(target: number, fromZero: boolean, reduced: boolean, format: (n: number) => string, ms = 1500) {
@@ -46,8 +46,8 @@ function useCountTo(target: number, fromZero: boolean, reduced: boolean, format:
     let raf = 0;
     const t0 = performance.now();
     const dur = first ? ms : 800; // the opening counts up; each cancel counts the headline down by that item's yearly cost
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / dur);
+    const tick = () => {
+      const k = Math.min(1, Math.max(0, (performance.now() - t0) / dur)); // same clock as t0 (the rAF timestamp can differ by a frame)
       shown.current = Math.round(from + (target - from) * (1 - (1 - k) ** 3));
       el.textContent = format(shown.current);
       if (k < 1) raf = requestAnimationFrame(tick);
@@ -65,6 +65,8 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
   const panelRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageW, setStageW] = useState(1400);
+  const [viewH, setViewH] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight));
+  useEffect(() => { const on = () => setViewH(window.innerHeight); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
 
   const ranking = useMemo(() => fullRanking(state), [state]);
   const pick = ranking[0] ?? null;
@@ -110,17 +112,14 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
   const lightOf = (p: { x: number; lane: number }): number | null => {
     if (!lit || !litPlaced) return lit ? 0 : null;
     const dx = ((p.x - litPlaced.x) / 100) * stageW;
-    const dy = (p.lane - litPlaced.lane) * LANE_STEP;
+    const dy = (p.lane - litPlaced.lane) * lay.step;
     return lightAt(Math.hypot(dx, dy), radius);
   };
 
-  // A ghost rises above its stone. If a stone in a higher row stands close above, the ghost steps aside so it never covers that stone's name.
-  const ghostUp = (p: { x: number; lane: number; vm: { height: number } }): number => {
-    const near = placed.filter((q) => q.lane > p.lane && Math.abs(((q.x - p.x) / 100) * stageW) < 100);
-    if (near.length === 0) return 0;
-    const top = (Math.max(...near.map((q) => q.lane)) - p.lane) * LANE_STEP;
-    return Math.max(0, Math.round(top - 10 - (8 + 62 * p.vm.height)));
-  };
+  // Rows spread over the full stage height; a ghost steps up only to clear a stone or another ghost (layout only, see layout.ts).
+  const phone = stageW < 800;
+  const lay = useMemo(() => layoutStage(placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 && !p.vm.cancelled })), stageW, viewH - 346, reveal), [placed, stageW, viewH, reveal]);
+  const ghostUp = (p: { vm: { sub: { id: string } } }): number => (phone ? 0 : lay.gup[p.vm.sub.id] ?? 0);
 
   const [copied, setCopied] = useState(false);
   const copyHeadline = async () => {
@@ -132,7 +131,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
 
   const tickX = (d: number) => 7 + 86 * Math.sqrt(d / maxDays);
   const lanes = Math.max(1, ...placed.map((p) => p.lane + 1));
-  const stageStyle = { '--lanes': lanes, '--lane-step': `${LANE_STEP}px`, '--stone-w': `${STONE_W}px` } as CSSProperties;
+  const stageStyle = { '--lanes': lanes, '--lane-step': `${lay.step}px`, '--stage-h': `${lay.stageH}px`, '--stone-w': `${STONE_W}px` } as CSSProperties;
 
   // Pointer camera: writes one CSS variable. Layers and stones shift by depth. No data changes with the pointer.
   const onPointer = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -162,6 +161,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
           )}
         </p>
         {reveal && totals.length > 0 && <RevealNotes notes={[headlineNote(ghostCount)]} className="rv-inline" />}
+        <p className="fact" data-testid="impact-fact">{IMPACT_FACT.text} <span className="fact-src">{IMPACT_FACT.source}.</span> <a href={IMPACT_FACT.url} target="_blank" rel="noopener noreferrer">source<span className="sr-only"> (opens the C+R Research page)</span></a></p>
         <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
       </div>
       <div className="gy-layout">

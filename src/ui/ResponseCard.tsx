@@ -3,7 +3,7 @@ import { reaperScript } from '../engine/limitation';
 import type { DebtVM } from '../app/model';
 
 export const PAYMENT_WARNING =
-  'Do not make a partial payment without reading this first -- in some jurisdictions a payment can restart the limitation clock.';
+  'Do not make a partial payment without reading this first. In some jurisdictions a payment can restart the limitation clock.';
 
 export async function copyText(text: string): Promise<boolean> {
   try {

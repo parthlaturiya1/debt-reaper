@@ -30,7 +30,7 @@ test('demo: Lantern, cancel Netflix, Debt Fog, Reaper shows statute and a copyab
   // Cancel the highest-priority subscription, inscription appears
   await page.getByRole('button', { name: /^Netflix,/ }).click();
   await page.getByRole('button', { name: 'Cancel Netflix' }).click();
-  await expect(page.getByRole('button', { name: /^Netflix, Cancelled 2026-12-01 -- \$186\/yr escaped/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Netflix, Cancelled 2026-12-01: \$186\/yr escaped/ })).toBeVisible();
   await expect(page.getByTestId('live')).toHaveText('Netflix cancelled. $186 per year saved.');
 
   await page.getByRole('button', { name: 'Put the lantern down' }).click();
@@ -89,7 +89,7 @@ test('Cross the boundary: fog rolls in, Reaper stands on the line, card is fully
   expect(box.y + box.height).toBeLessThanOrEqual(vh - 48); // above the fixed disclaimer bar
   await expect(card.getByTestId('restart-warning')).toHaveText('A payment or a written acknowledgment may restart the clock in some places. Read before you reply.');
   await expect(card.getByText('UNVERIFIED')).toBeVisible();
-  await expect(page.getByText('Time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeVisible();
+  await expect(page.getByText('Appears time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeVisible();
   await noViolations(page, 'Debt Fog after Cross the boundary');
 });
 
@@ -146,8 +146,8 @@ test('crossing before/after plays, lands at limit +10 days; cancel counts the he
   await page.getByRole('button', { name: /^Friend loan/ }).click();
   await page.getByRole('button', { name: 'Cross the boundary' }).click();
   await expect(page.locator('.xwipe')).toBeVisible();
-  await expect(page.locator('.xwipe')).toContainText('Before: 14 days left');
-  await expect(page.locator('.xwipe')).toContainText('After: 10 days past');
+  await expect(page.getByTestId('cross-banner')).toContainText('Before 14 days left');
+  await expect(page.getByTestId('cross-banner')).toContainText('After 10 days past');
   await expect(page.locator('.xwipe')).toHaveCount(0, { timeout: 4000 });
   await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', '2026-12-25');
   await page.getByRole('button', { name: 'Graveyard', exact: true }).click();
@@ -166,6 +166,7 @@ for (const [tag, w, h] of [['desktop', 1440, 900], ['phone 390x844', 390, 844]] 
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await page.waitForTimeout(2200);
+    if (w < 761) await page.getByRole('button', { name: 'More' }).click(); // phone: the demo tools sit behind More
     await page.getByRole('button', { name: /Reveal the data/ }).click();
     await expect(page.getByTestId('live')).toHaveText(/^Reveal mode on: \d+ effects, each tied to a number\.$/);
     await expect(page.getByText('cracks = renews in 2 d')).toBeVisible();
@@ -182,3 +183,57 @@ for (const [tag, w, h] of [['desktop', 1440, 900], ['phone 390x844', 390, 844]] 
     await expect(page.locator('[data-note]')).toHaveCount(0);
   });
 }
+
+// F2 #12: the cancel count-down is visibly animated (about 800 ms) and ends on the exact number.
+test('cancel: headline passes through middle values, then shows exactly ', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  await page.getByRole('button', { name: /^Netflix,/ }).click();
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="headline"] .big') as HTMLElement;
+    (window as unknown as { __seen: string[] }).__seen = [];
+    const loop = () => { (window as unknown as { __seen: string[] }).__seen.push(el.textContent ?? ''); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+  await page.getByRole('button', { name: 'Cancel Netflix' }).click();
+  await page.waitForTimeout(1500);
+  const seen = await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
+  const vals = seen.map((s) => Number(s.replace(/[^0-9.]/g, '')));
+  const mid = vals.filter((v) => v > 468 && v < 654);
+  expect(mid.length, 'frames between the old and new number').toBeGreaterThanOrEqual(8);
+  expect(vals[vals.length - 1]).toBe(468);
+  expect(vals.every((v) => v >= 468 && v <= 654), 'never overshoots').toBe(true);
+});
+
+// F2 #11: the page declares a CSP and nothing violates it.
+test('CSP meta is present and no request or script breaks it', async ({ page }) => {
+  const bad: string[] = [];
+  await page.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => ((window as unknown as { __csp: string[] }).__csp ??= []).push(e.violatedDirective)));
+  page.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); });
+  const foreign: string[] = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1:5179') && !r.url().startsWith('data:')) foreign.push(r.url()); });
+  await page.goto('/?nointro');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /default-src 'self'/);
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  expect(await page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? [])).toEqual([]);
+  expect(bad).toEqual([]);
+  expect(foreign).toEqual([]);
+});
+
+// F2 phone: stones are visible in the first screen, the demo tools sit behind More.
+test('phone 390x844: first screen shows stones; More opens the tools', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  const firstStone = await page.getByRole('button', { name: /^Netflix,/ }).boundingBox();
+  expect(firstStone!.y + firstStone!.height, 'first stone inside the first screen').toBeLessThanOrEqual(844 - 48);
+  await expect(page.getByRole('button', { name: 'Load demo data' })).toBeHidden();
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('button', { name: 'Load demo data' })).toBeVisible();
+  await noViolations(page, 'phone More open');
+});

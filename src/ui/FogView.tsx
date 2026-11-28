@@ -4,6 +4,8 @@ import { dayWord, debtVMs, fullRanking, lightAt, remainingText, TODAY } from '..
 import type { AppState, DebtVM } from '../app/model';
 import { addYears, diffDays, formatDay, parseDay } from '../engine/dates';
 import { verdictLabel } from '../engine/limitation';
+import { LEGAL_HELP_LINE } from '../engine/rules';
+import { hedgeVerdict } from './wording';
 import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
 import { ResponseCard, PAYMENT_WARNING } from './ResponseCard';
@@ -30,13 +32,14 @@ export const fogStrength = (vm: DebtVM): number => {
   return FOG_FLOOR + (1 - FOG_FLOOR) * Math.min(1, Math.max(0, -r.daysRemaining) / FOG_RAMP_DAYS);
 };
 
+/** Fog wall curve: fog opacity from strength. 1 - (1 - strength)^2, so +10 d (0.67) reads 0.89 and 2891 d (1.00) is solid. Same strength value, stronger picture. */
+export const fogWall = (strength: number): number => (strength <= 0 ? 0 : 1 - (1 - strength) ** 2);
+
 /** One-time before/after on the crossing: the day-0 ground state is swept away by the gold date line, revealing the fog. */
-function CrossWipe({ top, height, before, after }: { top: number; height: number; before: string; after: string }) {
+function CrossWipe({ top, height }: { top: number; height: number }) {
   return (
     <span className="xwipe" aria-hidden="true" style={{ top, height }}>
       <span className="xwipe-in"><span className="xwipe-ground" /><span className="xwipe-edge" /></span>
-      <span className="xcap xa">{before}</span>
-      <span className="xcap xb">{after}</span>
     </span>
   );
 }
@@ -140,7 +143,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
   const sv = sel?.vm ?? null;
   const reaperAt = sel && sel.end !== null ? sel : null;
   const offScale = reaperAt && reaperAt.end !== null && reaperAt.end < lo;
-  const reaperY = reaperAt && reaperAt.end !== null ? (offScale ? 28 : y(reaperAt.end)) : 0;
+  const reaperY = reaperAt && reaperAt.end !== null ? (offScale ? 56 : y(reaperAt.end)) : 0;
   const todayY = y(parseDay(today));
 
   const years: number[] = [];
@@ -213,7 +216,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                 const clipped = c.start !== null && c.start < lo;
                 const off = c.end !== null && c.end < lo;
                 const top = off ? 0 : c.start !== null ? y(c.start) : y(parseDay(c.vm.debt.accrualDate));
-                const bottom = off ? 28 : c.end !== null ? y(c.end) : todayY;
+                const bottom = off ? 56 : c.end !== null ? y(c.end) : todayY;
                 const h = Math.max(24, bottom - top);
                 const selected = selectedId === c.vm.debt.id;
                 const lit = litDebtId === c.vm.debt.id;
@@ -226,7 +229,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                     <button
                       type="button" className={cls} aria-pressed={selected} aria-label={colName(c.vm, clipped || off)}
                       data-id={c.vm.debt.id} data-verdict={r.verdict} data-fog={fog.toFixed(3)}
-                      style={{ left: c.x, '--i': c.i, '--fog': fog.toFixed(3), '--light': (light ?? 1).toFixed(3), '--glow-r': `${radius}px` } as CSSProperties}
+                      style={{ left: c.x, '--i': c.i, '--fog': fog.toFixed(3), '--wall': fogWall(fog).toFixed(3), '--light': (light ?? 1).toFixed(3), '--glow-r': `${radius}px` } as CSSProperties}
                       onClick={() => pickDebt(c.vm.debt.id)}
                     >
                       {lit && <span className="lamp-glow" aria-hidden="true" />}
@@ -238,7 +241,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                       </span>
                       <span className="fog-time" aria-hidden="true">
                         <span className="fog-spine" />
-                        {crossing && selected && r.expiryDate && <CrossWipe top={top} height={h} before={`Before: ${dayWord(Math.max(0, diffDays(r.expiryDate, formatDay(parseDay(TODAY) + baseOffset))))} left`} after={`After: ${dayWord(diffDays(today, r.expiryDate))} past`} />}
+                        {crossing && selected && r.expiryDate && <CrossWipe top={top} height={h} />}
                         <span
                           className={`block${clipped || off ? ' clipped' : ''}`}
                           style={{ top, height: h } as CSSProperties}
@@ -266,6 +269,13 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
               })}
             </ul>
 
+            {crossing && sv && sv.result.expiryDate && (
+              <div className="xbanner" aria-hidden="true" data-testid="cross-banner">
+                <span className="xb-before"><b>Before</b> {dayWord(Math.max(0, diffDays(sv.result.expiryDate, formatDay(parseDay(TODAY) + baseOffset))))} left</span>
+                <span className="xb-arrow">to</span>
+                <span className="xb-after"><b>After</b> {dayWord(diffDays(today, sv.result.expiryDate))} past</span>
+              </div>
+            )}
             {crossing && sv && <div className="fog-sweep" aria-hidden="true" style={{ '--fog': fogStrength(sv).toFixed(3) } as CSSProperties} />}
 
             {reveal && reaperAt && reaperAt.end !== null && reaperNote(reaperAt.vm) && (
@@ -304,7 +314,8 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
         {sv && (
           <aside className={`panel fog-panel${cardOpen ? ' card-mode' : ''}`} aria-label={`Details: ${sv.debt.label}`}>
             <h3>{sv.debt.label} <span className="amt">{sv.amountText} <span className="cur">{sv.debt.amount.currency}</span></span></h3>
-            <p className={`verdict v-${sv.result.verdict}`}>{verdictLabel(sv.result)}</p>
+            <p className={`verdict v-${sv.result.verdict}`}>{hedgeVerdict(verdictLabel(sv.result))}</p>
+            {sv.result.verdict === 'TIME_BARRED' && <p className="gloss help-line" data-testid="legal-help">{LEGAL_HELP_LINE}</p>}
             {gloss && <p className="gloss">{gloss}</p>}
             {!cardOpen && (
               <>

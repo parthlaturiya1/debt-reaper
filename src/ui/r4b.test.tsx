@@ -55,7 +55,7 @@ describe('legal item 9: restart warning comes from rule data', () => {
     expect(within(card).getByTestId('restart-warning').textContent).toBe(RULES[0]!.restartWarning);
     expect(within(card).getByText('UNVERIFIED')).toBeTruthy();
     expect(card.querySelector('.rc-script')!.textContent).toBe('This debt appears to be time-barred under India: Limitation Act 1963, Art. 19 (money lent).');
-    expect(screen.getByText('Time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeTruthy();
+    expect(screen.getByText('Appears time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeTruthy();
     expect(screen.getByText(/courts likely will not hear this case/)).toBeTruthy();
   });
   it('an enforceable debt has no restart warning on its card', async () => {

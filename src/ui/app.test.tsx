@@ -71,7 +71,7 @@ describe('shell', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cancel Netflix' }));
     unmount();
     render(<App />); // no localStorage.clear here
-    expect(tomb(/^Netflix, Cancelled 2026-12-01 -- \$186\/yr escaped/)).toBeTruthy();
+    expect(tomb(/^Netflix, Cancelled 2026-12-01: \$186\/yr escaped/)).toBeTruthy();
   });
 
   it('imports a CSV through the file input', async () => {
@@ -108,10 +108,10 @@ describe('graveyard', () => {
     const cancel = screen.getByRole('button', { name: 'Cancel Netflix' });
     expect(document.activeElement).toBe(cancel);
     await user.keyboard('{Enter}');
-    const after = tomb(/^Netflix, Cancelled 2026-12-01 -- \$186\/yr escaped/);
+    const after = tomb(/^Netflix, Cancelled 2026-12-01: \$186\/yr escaped/);
     expect(document.activeElement).toBe(after);
     expect(screen.getByTestId('live').textContent).toBe('Netflix cancelled. $186 per year saved.');
-    expect(within(after).getByText('Cancelled 2026-12-01 -- $186/yr escaped')).toBeTruthy();
+    expect(within(after).getByText('Cancelled 2026-12-01: $186/yr escaped')).toBeTruthy();
     expect(screen.queryByRole('complementary')).toBeNull();
   });
 

@@ -334,7 +334,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .legend { max-width: 1480px; margin: 8px 0 0; font-size: 13px; color: var(--text-dim); }
 
 /* graveyard stage fills the viewport, stones on rows, camera parallax from the pointer */
-.stage { --px: 0; min-width: 1340px; height: max(440px, calc(100vh - 318px)); }
+.stage { --px: 0; min-width: 1340px; height: max(440px, calc(100vh - 346px)); }
 .stage::after { z-index: 6; }
 .scenery { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .scenery .moon { position: absolute; right: 9%; top: 9%; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #d9deea 0%, #aab3c8 55%, #6f7a93 100%); opacity: 0.55; }
@@ -486,7 +486,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .fog-panel .gloss.restart-gloss { margin: -4px 0 10px; font-size: 14px; }
 
 /* graveyard: wider stones, rows spread over the full stage height */
-.stage { --stone-w: 140px; height: max(calc(var(--lane-step) * (var(--lanes) - 1) + 390px), calc(100vh - 318px)); }
+.stage { --stone-w: 140px; height: max(calc(var(--lane-step) * (var(--lanes) - 1) + 390px), calc(100vh - 346px)); }
 .tomb { width: var(--stone-w, 140px); height: 168px; }
 .face { top: 46px; left: 16px; right: 16px; }
 .dead .face { top: 44px; }
@@ -568,3 +568,81 @@ tbody tr:last-child > * { border-bottom: 0; }
   .rv-inline { margin: 8px 0; }
 }
 .app[data-motion="reduce"] .rv-tag, .app[data-motion="reduce"] .rv-tag::before { animation: none !important; }
+
+/* ================= F2: review-2 fixes ================= */
+/* fog wall: opacity follows --wall = 1 - (1 - strength)^2 (product.md, "Fog strength" row); the layer itself is denser so a wall reads as a wall */
+.fog-layer { opacity: var(--wall, 0); background: linear-gradient(180deg, rgba(150, 165, 192, 0.72), rgba(124, 138, 165, 0.62)); }
+.ground-layer { opacity: calc(1 - var(--wall, 0) * 1.05); }
+.fog-layer { transform: none; mask-image: linear-gradient(180deg, transparent 0, #000 10%, #000 90%, transparent 100%); }
+.clip-mark { left: 6px; right: 6px; top: 6px; z-index: 2; padding: 2px 4px; font-size: 13px; line-height: 1.2; background: rgba(11, 13, 18, 0.92); border-radius: 4px; text-shadow: none; }
+.fog-layer { background: linear-gradient(180deg, rgba(160, 175, 200, 0.88), rgba(132, 146, 172, 0.8)); }
+/* crossing poster: one big before/after line, centred over the stage for about a second */
+.xbanner { position: absolute; left: 50%; top: calc(var(--header) + 24px); z-index: 9; display: flex; align-items: baseline; gap: 14px; padding: 10px 22px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font: 600 26px/1.2 var(--font-display); color: var(--text); background: rgba(11, 13, 18, 0.94); border: 1px solid var(--gold); border-radius: 8px; box-shadow: 0 0 28px 2px var(--gold-soft);
+  animation: xwipe-fade calc(2400ms / var(--speed)) linear forwards; }
+.xbanner b { font: 500 13px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-right: 6px; }
+.xbanner .xb-after { color: var(--ghost); }
+.xbanner .xb-arrow { font: 500 15px var(--font-ui); color: var(--gold); }
+@media (max-width: 760px) { .xbanner { left: 8px; right: 8px; transform: none; white-space: normal; flex-wrap: wrap; font-size: 20px; gap: 6px 10px; padding: 8px 12px; } }
+
+/* graveyard poster: stage height and row step come from layout.ts (rows fill the stage; ghosts clear stones and each other) */
+@media (min-width: 761px) { .stage { height: var(--stage-h, max(440px, calc(100vh - 346px))); } }
+.ghost-tag { width: 64px; margin-left: -4px; white-space: normal; text-align: center; line-height: 1.15; font-size: 14px; padding: 1px 2px; }
+.ghost-tag .d { display: block; }
+/* Reveal in the graveyard: one stacked column of notes above each stone, in the room the row step reserves */
+@media (min-width: 761px) {
+  .rv-stone { width: 116px; height: auto; margin-bottom: 172px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+  .rv-stone .rv-tag, .rv-stone.left .rv-tag, .rv-stone .rv-top, .rv-stone .rv-mid, .rv-stone .rv-low, .rv-stone .rv-ghost, .rv-stone .rv-ghost2 {
+    position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: auto; max-width: 116px; white-space: normal; text-align: center; font-size: 13px; line-height: 1.2; }
+  .rv-stone .rv-tag::before { display: none; }
+}
+
+/* phone header: title, then one row of tabs plus a More control; the demo tools open under it */
+.more-btn { display: none; }
+@media (max-width: 760px) {
+  .top { gap: 4px; padding: 8px 0 4px; }
+  .brand h1 { font-size: 26px; }
+  .tagline { margin: 2px 0 0; font-size: 15px; }
+  .subtitle { display: none; }
+  .header-right { width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tabs { flex: 1 1 auto; gap: 6px; }
+  .tabs button { flex: 1 1 0; min-height: 40px; padding: 4px 6px; font-size: 14px; }
+  .more-btn { display: inline-flex; min-height: 40px; }
+  .header-right .toolbar { display: none; flex: 1 0 100%; }
+  .header-right .toolbar.open { display: flex; }
+  .view-head { margin-bottom: 4px; gap: 6px; }
+  .stones { padding-top: 112px; gap: 112px 6px; }
+}
+@media (max-width: 760px) {
+  .stones { padding-top: 150px; gap: 150px 6px; }
+  .stones li { height: 168px; }
+  .tomb { height: 156px; }
+  .t-name { -webkit-line-clamp: 3; font-size: 14px; line-height: 1.15; }
+  .face { top: 34px; left: 10px; right: 10px; }
+  .t-meta { font-size: 14px; line-height: 1.2; }
+}
+
+/* smallest text is 14 px (review-2 #8) */
+.rv-tag, .tick, .y-tick, .today-line span, .fog-rule, .clip-mark, .t-flag, .rc-label, .dc-label, .ground-label, .rule-src, .foot-note, .cur, .headline .cur, .lantern-next, .rc-unverified, .disclaimer, .intro-hint { font-size: 14px; }
+.cur { font-size: 0.85em; }
+@media (min-width: 761px) { .rv-stone .rv-tag, .rv-stone.left .rv-tag, .rv-stone .rv-top, .rv-stone .rv-mid, .rv-stone .rv-low, .rv-stone .rv-ghost, .rv-stone .rv-ghost2 { font-size: 14px; } }
+@media (max-width: 760px) { .rv-stone .rv-tag, .rv-stone.left .rv-tag { font-size: 14px; } .disclaimer { font-size: 13px; } }
+
+/* cited fact under the headline */
+.fact { flex: 1 0 100%; order: 3; margin: -4px 0 0; font-size: 15px; color: var(--text-dim); }
+.fact-src { color: var(--text-dim); }
+.fact a { color: var(--gold); margin-left: 4px; }
+@media (min-width: 761px) { .stage { --stage-top-fix: 0; } }
+.stage.reveal .ghost-tag { visibility: hidden; }
+
+/* card open: keep the whole Response Card on screen (the card already says the same plain words) */
+.fog-panel.card-mode > .gloss:not(.help-line) { display: none; }
+.fog-panel.card-mode > .verdict { margin: 4px 0 2px; }
+.fog-panel.card-mode > .help-line { margin: 0 0 4px; }
+.fog-panel.card-mode h3 { font-size: 22px; }
+.fog-panel.card-mode .response-card h4 { font-size: 18px; margin-bottom: 2px; }
+.fog-panel.card-mode .rc-label { margin-bottom: 2px; }
+.fog-panel.card-mode .warn.restart { margin-bottom: 4px; padding: 4px 8px; }
+.fog-panel.card-mode .rc-script { margin-bottom: 6px; }
+.fog-panel.card-mode .rc-link { margin-top: 6px; }
+.fog-panel.card-mode .actions { margin-top: 4px; }

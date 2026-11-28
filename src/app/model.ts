@@ -67,7 +67,7 @@ export interface SubVM {
 export const CYCLE_WORD = { weekly: 'week', monthly: 'month', quarterly: 'quarter', yearly: 'year' } as const;
 
 export function inscription(c: Cancelled, currency: string): string {
-  return `Cancelled ${c.at} -- ${formatMoney({ minor: c.saved, currency })}/yr escaped`;
+  return `Cancelled ${c.at}: ${formatMoney({ minor: c.saved, currency })}/yr escaped`;
 }
 
 /** Status text for the table: one colon, no double dash. */

@@ -29,6 +29,7 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
   const [phase, setPhase] = useState<Phase>(() => (intro && !prefersReduced() ? 'line' : 'done'));
   const [introRun, setIntroRun] = useState(0);
 
+  const [more, setMore] = useState(false); // phone only: secondary actions sit behind one More control (a control, not a view)
   const [reveal, setReveal] = useState(false);
   const toggleReveal = useCallback(() => setReveal((v) => !v), []);
 
@@ -130,7 +131,8 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
           <button type="button" aria-pressed={view === 'fog'} onClick={() => setView('fog')}>Debt Fog</button>
           <button type="button" className="table-toggle" aria-pressed={view === 'table'} onClick={() => setView('table')}>Table view</button>
         </nav>
-      <section className="toolbar" aria-label="Demo tools">
+      <button type="button" className="btn small more-btn" aria-expanded={more} aria-controls="demo-tools" onClick={() => setMore((v) => !v)}>{more ? 'Less' : 'More'}</button>
+      <section id="demo-tools" className={`toolbar${more ? ' open' : ''}`} aria-label="Demo tools">
         <span className="today">{view === 'fog' ? 'Move the demo date below to watch the fog form.' : `Demo date: ${TODAY}`}</span>
         <label className="btn small file">
           Import CSV
