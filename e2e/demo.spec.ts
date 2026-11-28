@@ -438,3 +438,100 @@ test('F4 B5: Debt Fog with 7 debts has no inner scroll and old debts show fog', 
   expect(m.oldFog).toBeGreaterThan(0);
   await page.screenshot({ path: 'docs/screenshots/desktop-fog-seven.png' });
 });
+
+
+// ===== F5 =====
+test('F5 tour end card is a solid panel, the drawer stays closed behind it and opens on Done (reduced motion)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?tour=1');
+  for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Next' }).click();
+  const end = page.getByTestId('tour-end');
+  await expect(end).toBeVisible();
+  const bg = await end.evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(bg, 'overlay is opaque').toMatch(/^rgb\(/);
+  const drawer = page.locator('.legend-row .quick-add > button');
+  await expect(drawer).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByTestId('tour')).toHaveCount(0);
+  await expect(drawer).toHaveAttribute('aria-expanded', 'true');
+  await noViolations(page, 'after tour');
+});
+
+test('F5 tour end (full speed): drawer closed at the end card, three generated facts shown, no sideways scroll at 390', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?tour=1');
+  const end = page.getByTestId('tour-end');
+  await expect(end).toBeVisible({ timeout: 40000 });
+  await expect(page.locator('.tour-proof li')).toHaveCount(3);
+  await expect(page.locator('.tour-proof li').first()).toContainText(/\d+ unit tests and \d+ browser tests pass/);
+  await expect(page.locator('.legend-row .quick-add > button')).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: 'docs/screenshots/phone-tour-end.png' });
+});
+
+for (const [tag, w, h] of [['desktop', 1440, 900], ['phone 390x844', 390, 844]] as const) {
+  test(`F5 Cross the boundary brings the Response Card into view and focuses it (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?nointro');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+    await page.getByRole('button', { name: /^Friend loan/ }).first().click();
+    await page.getByRole('button', { name: 'Cross the boundary' }).click();
+    const card = page.locator('#response-card');
+    await expect(card).toBeVisible({ timeout: 8000 });
+    await page.waitForTimeout(1200);
+    const r = await card.evaluate((e) => { const b = e.getBoundingClientRect(); return { top: b.top, h: innerHeight }; });
+    expect(r.top, 'card top is on screen').toBeGreaterThanOrEqual(-1);
+    expect(r.top, 'card top is on screen').toBeLessThan(r.h - 120);
+    await expect(page.locator('#response-card [tabindex="-1"]').first()).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (w < 800) await page.screenshot({ path: 'docs/screenshots/phone-response-card.png' });
+  });
+}
+
+test('F5 Debt Fog: source text is folded behind "Read the source" with UNVERIFIED visible; reveal notes never overlap', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  const more = page.locator('.src-more');
+  await expect(more).toBeVisible();
+  expect(await more.evaluate((e) => (e as HTMLDetailsElement).open)).toBe(false);
+  const unv = await page.locator('.src-unv').evaluate((e) => getComputedStyle(e, '::before').content);
+  expect(unv).toContain('UNVERIFIED');
+  await more.locator('summary').click();
+  await expect(more.locator('p')).toContainText('UNVERIFIED');
+  await more.locator('summary').click();
+  await page.keyboard.press('r');
+  await expect(page.locator('.rv-tag').first()).toBeVisible();
+  await page.waitForTimeout(1500);
+  const boxes = await page.evaluate(() => Array.from(document.querySelectorAll('.fog-view .rv-tag')).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }));
+  expect(boxes.length).toBeGreaterThan(3);
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i]!, b = boxes[j]!;
+    expect(a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!, `reveal notes ${i} and ${j} overlap`).toBe(false);
+  }
+  await page.screenshot({ path: 'docs/screenshots/desktop-reveal-fog.png' });
+});
+
+test('F5 share tags: og:url, og:image and twitter:image are absolute', async ({ page }) => {
+  await page.goto('/?nointro');
+  for (const sel of ['meta[property="og:url"]', 'meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    expect(await page.locator(sel).getAttribute('content'), sel).toMatch(/^https:\/\/parthlaturiya1\.github\.io\/debt-reaper\//);
+  }
+});
+
+test('F5 ghost-to-stone line: a lifted ghost has a line that ends at its own stone', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(3000);
+  const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.tomb')).filter((t) => t.querySelector('.ghost-link')).map((t) => {
+    const l = t.querySelector('.ghost-link')!.getBoundingClientRect();
+    const s = t.querySelector('svg.stone')!.getBoundingClientRect();
+    return { dx: Math.abs(l.left - (s.left + s.width / 2)), gap: Math.abs(l.bottom - s.top) };
+  }));
+  for (const r of rows) { expect(r.dx).toBeLessThanOrEqual(6); expect(r.gap).toBeLessThanOrEqual(8); }
+  console.log('lifted ghosts with a line:', rows.length);
+});
