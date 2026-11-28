@@ -1,0 +1,15 @@
+﻿Debt Reaper weekly watch, 2026-12-01 (demo-data.csv)
+Not legal advice. Illustrative rules, some UNVERIFIED. Check with a qualified person before you act.
+
+ALERTS
+  ! Netflix renews in 2 days.
+  ! Friend loan (restart by payment): limitation ends in 14 days (2026-12-15). Check whether paying or signing anything restarts the clock before you do either.
+
+DEAL WITH FIRST
+  1. Netflix (15.50 USD) score 0.73. Unused 94 days, renews in 2 days, $186/yr.
+  2. Meal kit box (39.00 USD) score 0.65. Unused 100 days, renews in 35 days, $468/yr.
+  3. Iron Peak Gym, Downtown (45.00 USD) score 0.56. Unused 37 days, renews in 4 days, $540/yr.
+  4. Card "Gold" (3000.00 USD) score 0.45. Enforceable. Limitation ends in 90 days. $3000 owed.
+  5. Adobe Creative Cloud (54.99 USD) score 0.22. Unused 16 days, renews in 9 days, $659.88/yr.
+
+SUBSCRIPTIONS PER YEAR: 2304.52 USD, 1996.00 INR

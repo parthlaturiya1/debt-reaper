@@ -1,0 +1,10 @@
+{
+  "types": {
+    "reaper_report": {
+      "type": "object",
+      "label": "Reaper report",
+      "description": "The latest weekly_report result, written unchanged by the agent: today, alerts, ranked, counts, annualSubscriptionMinor, disclaimer, errors.",
+      "agentic": true
+    }
+  }
+}
