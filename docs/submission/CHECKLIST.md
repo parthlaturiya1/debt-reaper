@@ -15,7 +15,7 @@
 
 - Hook clip. All files say: "Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed." This is your report and your clip (video 47 to 54 s). No worker saw it (`docs/verification/r5-report.md`). Keep the line only if the clip shows it. If it fails on camera, change every file to: "Hooks are written and committed. None was filmed firing."
 - You are a student. The write-ups say "a student". Add "first-year" only if it is true.
-- MCP clip. The write-ups say the MCP server was not seen running inside Kiro IDE. If your clip shows it answering, search for `MCP-CLIP` (an HTML comment beside each MCP line) and switch each line to "I recorded it answering inside Kiro IDE".
+- MCP clip: done. Owner confirmed clip 4 shows `evaluate_debt` answering; write-ups updated 2026-11-28.
 - You used Kiro IDE and Kiro Crew only (not Kiro CLI or Kiro Web). Change `devpost.md` if you used them.
 - You claim no Kiro powers. Change `devpost.md` if you used one.
 

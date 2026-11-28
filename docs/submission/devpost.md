@@ -115,7 +115,7 @@ Spec-driven for the engines: requirements first, then 148 failing tests, then co
 7 files. `product.md` holds the mapping table every effect must follow. `scope-guard.md` stopped new views and new engines late in the build. `legal-safety.md` bans "pay" and "ignore" wording.
 
 **MCP?**
-A server over the engines, set up in `.kiro/settings/mcp.json`. It has a spawn test. I have not seen it run inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE" --> The Crew app bundles two MCP servers (`reaper-mcp`, `reaper-watch`).
+A server over the engines, set up in `.kiro/settings/mcp.json`. It has a spawn test, and I recorded `evaluate_debt` answering inside Kiro IDE (see the video). The Crew app bundles two MCP servers (`reaper-mcp`, `reaper-watch`).
 
 **Property-based tests?**
 Yes, fast-check, in `src/engine/properties.test.ts`. Examples: yearly cost grows in a straight line with the price, a ghost never gets less pale as unused time grows, later activity never makes a debt more time-barred, priority order is stable when items are added, JSON round trip.
@@ -133,4 +133,4 @@ Not in this way. Specs and steering gave workers a written target, so many small
 - Fps and Lighthouse use software rendering. No real phone, real GPU or screen reader was tested.
 - No real user has tried it. All scores come from simulated reviewers.
 - The page allows inline scripts and styles because GitHub Pages cannot set security headers. It still blocks other websites.
-- The Crew app has not been run inside a live Kiro Crew. The MCP server has not been seen running inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE"; keep only "The Crew app has not been run inside a live Kiro Crew." -->
+- The Crew app has not been run inside a live Kiro Crew.

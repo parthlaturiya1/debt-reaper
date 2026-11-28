@@ -64,7 +64,7 @@ Undo: `kirocrew app disable debt-reaper-crew`, then `kirocrew app uninstall debt
 - Not run inside a live Kiro Crew by the builder. Parsed with Kiro Crew's own manifest parser and its agent validator only. Details: `docs/verification/k2-report.md`.
 - The Bot Dashboard page (`dashboard/`) is not part of `app.json`: Kiro Crew has no manifest key for it. Page and field declaration were never loaded by Kiro Crew.
 - Time-limit rules are illustrative, some UNVERIFIED (`list_rules`).
-- The MCP servers were tested by spawn tests, not seen answering inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE" -->
+- The MCP servers pass spawn tests. I recorded `evaluate_debt` from the main `reaper` server answering inside Kiro IDE. The bundled Crew copies have not been run in a live Kiro Crew.
 
 ## Tests
 

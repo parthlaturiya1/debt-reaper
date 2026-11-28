@@ -51,7 +51,7 @@ The idea: draw both as a graveyard. The rule is "no decoration without data": ev
 - **Specs** gave workers a written target. The engine specs cover 36 tasks. The UI spec covers 24. The requirements were written before the engines. The design and task files were added after them.
 - **Steering** stopped drift. The scope guard blocked new views and new engines late in the build.
 - **Hooks.** Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video clip). The other hooks are written, not seen firing.
-- **MCP** let an agent ask the engines for a verdict instead of doing date math. The server exists with a spawn test. It was not seen running in Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE" -->
+- **MCP** let an agent ask the engines for a verdict instead of doing date math. The server has a spawn test, and I recorded it answering inside Kiro IDE.
 - **Kiro Crew** ran the workers, the reviews and the Crew app.
 
 ## 6. Proof

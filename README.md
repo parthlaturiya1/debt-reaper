@@ -59,7 +59,7 @@ Kiro Crew ran the build: 16 small tasks, one worker each. Kiro IDE is where the 
 | Specs (4, 60 tasks, 54 ticked) | `.kiro/specs/renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui` | Requirements came first, then 148 failing tests, then the engine code. The design and task files were added later (task S1, 28 November). The UI spec came after the first UI. |
 | Steering (7 files) | `.kiro/steering/` (`product`, `design`, `architecture`, `legal-safety`, `accessibility`, `mcp`, `scope-guard`) | Rules every task had to follow: the mapping table, no legal advice, no network, no new views. |
 | Hooks (4 files) | `.kiro/hooks/` | Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video clip). The others are written, not seen firing. |
-| MCP server | `.kiro/settings/mcp.json`, `scripts/mcp/reaper-mcp.ts` | Tools `evaluate_debt`, `subscription_costs`, `rank_priorities`, `list_rules` call the same engines as the app. Not seen running inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE" --> |
+| MCP server | `.kiro/settings/mcp.json`, `scripts/mcp/reaper-mcp.ts` | Tools `evaluate_debt`, `subscription_costs`, `rank_priorities`, `list_rules` call the same engines as the app. I recorded `evaluate_debt` answering inside Kiro IDE. |
 | Kiro Crew workers | git history (`R1` to `R5` with `R4b`, `G1`, `G2`, `F1` to `F5`, `K1`, `K2`, `S1`) | One worker per task. Each wrote a report and made local commits. |
 | Review boards | `docs/verification/review-*.md`, `boards-r4.md` | Simulated judges scored the app after each round. Their gaps became the next task list. |
 | Crew app | [`crew-app/`](crew-app/README.md) | An agent, a skill, two bundled MCP servers and a weekly cron (off by default) that warns about limitation dates and renewals. Not yet run inside a live Kiro Crew. |
@@ -101,7 +101,7 @@ Frame rate and Lighthouse were measured in headless Chromium with software rende
 - Fps and Lighthouse use software rendering. No real phone, real GPU or screen reader was tested.
 - No real user has tried it. All scores come from simulated reviewers.
 - The page allows inline scripts and styles (GitHub Pages cannot set security headers). It still blocks every other website.
-- The Crew app has not been run inside a live Kiro Crew. The MCP server has not been seen running inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE"; keep only "The Crew app has not been run inside a live Kiro Crew." -->
+- The Crew app has not been run inside a live Kiro Crew.
 - The $86 and $219 figures are one US survey. They are not a world figure.
 
 ## License

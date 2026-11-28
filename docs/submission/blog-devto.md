@@ -41,7 +41,7 @@ I chose the problem, the rules and which fixes to make. Kiro Crew workers did 16
 
 **Hooks.** Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed. The others are written, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does that.
 
-**MCP.** A small server lets an agent ask the same engines for a verdict. It has a spawn test. I have not seen it answer inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE" -->
+**MCP.** A small server lets an agent ask the same engines for a verdict. It has a spawn test, and I recorded it answering inside Kiro IDE.
 
 **Review boards.** After each round, simulated judges (25 of them, played by AI sessions) scored the app on five criteria. The overall average went 6.40, 6.80, 7.09, 7.50, 7.58. These are not real people. But the gaps they found became my task list.
 

@@ -29,7 +29,7 @@ GitWarren clip: only if it works on camera and you can say what it did. Put it a
 - Record only what really runs. If the Crew app does not run in a live Kiro Crew, cut the 54-70 s row and the video is about 74 s.
 - If the hook clip fails on camera, change the 47-54 s voice-over to "Hooks are written. I did not film one running."
 - The hook row says only what the clip shows: 2 hooks triggered, tests passed. Do not name the second hook unless the clip shows its name.
-- The MCP server has not been seen running in Kiro IDE. Keep it out unless you record it running. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE", delete this line and add a row "MCP: ask Kiro IDE for a debt verdict" in the 40-54 s block (cut clip 2 to 3 s) -->
+- MCP is recorded (clip 4: `evaluate_debt` answering for the Friend loan). Use it in the 40-54 s block: "MCP: ask Kiro IDE for a debt verdict", 4 s; cut clip 2 to 3 s to keep time.
 - Optional, only if a re-recorded clip really shows Kiro IDE calling evaluate_debt and answering: add a row MCP: ask Kiro IDE for a debt verdict in the 40-54 s block (cut clip 2 to 3 s). Not in the table now.
 - Do not show a freeze-frame of the tour end card (review 4 note N4: it was cluttered; F5 changed it to a solid panel, so check the new one first).
 - The 59.9 fps number is for the description only: "headless Chromium, software rendering".
