@@ -1,8 +1,10 @@
 # Debt Reaper
 
-**People guess they spend $86 a month on subscriptions. Itemised, it is $219** ([C+R Research, 2022, 1,000 US consumers](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)).
+**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1).
 
-Debt Reaper draws your subscriptions and old debts as a graveyard, so you can see what is haunting you. Every picture on screen is a real number from your data: a ghost that grows pale shows days unused, and fog over a debt means a court case to collect it is likely time-barred. The app runs in your browser, sends nothing anywhere, and is not legal advice.
+**People guess they spend $86 a month on subscriptions. Itemized, it is $219** ([C+R Research, 2022, 1,000 US consumers](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)).
+
+Debt Reaper draws your subscriptions and old debts as a graveyard, so you can see what is haunting you. Every picture is a real number from your data. A ghost grows pale the longer you do not use a service. Fog over a debt means the time limit to take you to court for it has probably passed. The word for this is "time-barred". The app runs in your browser, sends nothing anywhere, and is not legal advice.
 
 ![Debt fog: the same debt before and after the legal boundary](docs/screenshots/desktop-debt-fog-crossing.png)
 ![The graveyard of subscriptions](docs/screenshots/desktop-graveyard.png)
@@ -10,8 +12,8 @@ Debt Reaper draws your subscriptions and old debts as a graveyard, so you can se
 
 ## Try it
 
-- Live app: https://parthlaturiya1.github.io/debt-reaper/ (goes live after deploy)
-- 30-second guided tour: https://parthlaturiya1.github.io/debt-reaper/?tour=1 (goes live after deploy)
+- Live app: https://parthlaturiya1.github.io/debt-reaper/
+- 30-second guided tour: https://parthlaturiya1.github.io/debt-reaper/?tour=1
 
 ## Run it locally
 
@@ -48,9 +50,9 @@ Kiro Crew ran the build. Kiro IDE is where the specs, steering and hooks live an
 
 | Kiro feature | File | What it did |
 |---|---|---|
-| Specs (4, 60 tasks, 54 ticked) | `.kiro/specs/renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui` | Requirements, design and tasks written before code. The engine specs came first, with failing tests, then the code. |
+| Specs (4, 60 tasks, 54 ticked) | `.kiro/specs/renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui` | Requirements came first, then 148 failing tests, then the engine code. The design and task files were added later (task S1, 28 November). The UI spec came after the first UI. |
 | Steering (7 files) | `.kiro/steering/` (`product`, `design`, `architecture`, `legal-safety`, `accessibility`, `mcp`, `scope-guard`) | Rules every task had to follow: the mapping table, no legal advice, no network, no new views. |
-| Hooks (4 files) | `.kiro/hooks/` | `pre-save-engine` runs the engine tests on save. This is the one hook seen firing in Kiro IDE. `pre-save-ui`, `decoration-audit` and `pre-commit-warn` are written and committed, but not seen firing. |
+| Hooks (4 files) | `.kiro/hooks/` | `pre-save-engine` runs the engine tests on save. The owner reports this one ran in Kiro IDE (no worker saw it; the video clip shows it). `pre-save-ui`, `decoration-audit` and `pre-commit-warn` are written and committed, but not seen firing. |
 | MCP server | `.kiro/settings/mcp.json`, `scripts/mcp/reaper-mcp.ts` | Tools `evaluate_debt`, `subscription_costs`, `rank_priorities`, `list_rules` call the same engines as the app. Not seen running inside Kiro IDE. |
 | Kiro Crew workers | git history (`R1` to `R4b`, `G1`, `G2`, `F1` to `F4`, `K1`, `K2`, `S1`) | One worker per task. Each wrote a report and made local commits. |
 | Review boards | `docs/verification/review-*.md`, `boards-r4.md` | Simulated judges scored the app after each round. Their gaps became the next task list. |
@@ -88,10 +90,10 @@ Frame rate and Lighthouse were measured in headless Chromium with software rende
 - This is not legal advice. It never tells you to pay or to ignore a debt. A signed letter or a payment can restart a debt's clock in some places.
 - Fps and Lighthouse use software rendering. No real phone, real GPU or screen reader was tested.
 - No real user has tried it. All scores come from simulated reviewers.
-- The page's Content Security Policy allows `unsafe-inline` for scripts and styles. The `index.html` comment says this is for the Vite dev server and should be dropped in a production host header; GitHub Pages cannot set headers, so the tag ships as is. It still blocks every other origin.
+- The page allows inline scripts and styles (GitHub Pages cannot set security headers). It still blocks every other website.
 - The Crew app and the MCP server have not been run inside a live Kiro Crew or Kiro IDE.
 - The $86 and $219 figures are one US survey. They are not a world figure.
 
-## Licence
+## License
 
 [MIT](LICENSE). Copyright 2026 Parth Radheshyam Laturiya.

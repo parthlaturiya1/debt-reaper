@@ -1,8 +1,28 @@
 # Debt Reaper Crew
 
-A Kiro Crew app: agent + skill + two MCP servers + a weekly cron (off by default) + an optional Bot Dashboard page. Local only. Not legal advice.
+**What it does:** once a week it reads your own CSV and tells you only when a debt limitation date is within 30 days or a renewal is within 3 days. **Install:** `kirocrew app install ./crew-app`, then `kirocrew app enable debt-reaper-crew` (steps below). Local only. Not legal advice.
+
+It is a Kiro Crew app: an agent, a skill, two MCP servers, a weekly cron (off by default) and an optional Bot Dashboard page.
 
 ![page](docs/page-1280.png)
+
+## Why a crew app
+
+**Who it helps.** Anyone who keeps subscriptions and old debts in a spreadsheet and forgets the dates. A limitation date or a renewal passes quietly. In some places a payment or a signed letter can restart a debt's clock, so a missed date can cost money.
+
+**What it does.** Once a week it reads your own CSV and sends one message, only when something needs you: a debt limitation date within 30 days, or a renewal within 3 days. It then lists the top items to deal with first. The agent never does date or money math itself. It calls the same tested engines as the web app.
+
+**What it never does.**
+- It never says "pay" or "ignore". It says what the rule data says and ends with "not legal advice".
+- Its agent has no network tool and there is no bank login. The weekly cron runs on the default Kiro Crew agent, which is not network-free. The cron message tells it to use only the app's tools.
+- It never mixes currencies into one total.
+
+**What stays local.** Your CSV (`my-data.csv`, git-ignored) and the answers stay on your computer. The two MCP servers only read the file.
+
+**Limits.**
+- The app has not been run inside a live Kiro Crew (see Limits at the bottom).
+- It needs you to keep the CSV up to date. Most people will not.
+- The rules for India, California and Texas are illustrative and some are UNVERIFIED. Check with a lawyer before you reply to a collector.
 
 ## What is in the folder
 
@@ -18,16 +38,14 @@ A Kiro Crew app: agent + skill + two MCP servers + a weekly cron (off by default
 | `data/my-data.example.csv` | Example. Your own `my-data.csv` is git-ignored |
 | `scripts/build-mcp.mjs` | Rebuilds `mcp/dist` (run after changing server code) |
 
-## Install (owner steps, Windows PowerShell)
+## Install (Windows PowerShell)
 
 Needs Node 18+ on PATH (`node --version`). Kiro Crew must be running (`kirocrew gateway` or the desktop app).
 
-1. Go to the repo: `cd C:\Users\HP\.kiro\crew\workspace\debt-reaper`
+1. Go to the repo: `cd <your clone of the repo>`
 2. Optional, only after you change server code: `node crew-app/scripts/build-mcp.mjs`
-3. Check the manifest first (changes nothing):
-   `& 'C:\Users\HP\AppData\Local\Programs\KiroCrew\resources\backend-dist\kirocrew-backend\python.exe' crew-app/scripts/check_manifest.py`
-   It must end with `cron permission error: ''`.
-4. Install: `kirocrew app install C:\Users\HP\.kiro\crew\workspace\debt-reaper\crew-app`
+3. Optional check of the manifest (changes nothing). Run `crew-app/scripts/check_manifest.py` with the Python that ships with Kiro Crew. It must end with `cron permission error: ''`. On a Windows desktop install, that Python is in `%LOCALAPPDATA%\Programs\KiroCrew\resources\backend-dist\kirocrew-backend\python.exe`.
+4. Install: `kirocrew app install ./crew-app`
    This copies the folder to `~/.kiro/crew/apps/debt-reaper-crew`. Read any approval prompt (cron permission, node command) and accept it.
 5. Enable: `kirocrew app enable debt-reaper-crew`. Or in the dashboard: **Apps -> Library**, show disabled apps, open the **Debt Reaper Crew** tile menu, **Enable**.
 6. Your data: copy `~/.kiro/crew/apps/debt-reaper-crew/data/my-data.example.csv` to `my-data.csv` in the same folder and edit it. Money is in minor units (1550 = 15.50). Without it the app reads the demo file.
@@ -37,38 +55,6 @@ Needs Node 18+ on PATH (`node --version`). Kiro Crew must be running (`kirocrew 
 10. Optional dashboard page: in a Bot chat say "Build my dashboard from the debt-reaper-crew app's dashboard/view.html and model.json". Only a Bot has a Dashboard tab, so this is not part of the install.
 
 Undo: `kirocrew app disable debt-reaper-crew`, then `kirocrew app uninstall debt-reaper-crew` (keeps your data by default).
-
-## Record a 30 second clip for the submission
-
-Use Windows Game Bar (`Win+Alt+R` to start and stop) on the Kiro Crew dashboard. Use the demo CSV, so no real data shows.
-
-| Seconds | Show |
-|---|---|
-| 0-5 | **Apps -> Library**: the **Debt Reaper Crew** tile, then **Enable** |
-| 5-10 | Chat with the agent: type "run the weekly watch" |
-| 10-20 | The answer: alerts first (the Netflix renewal and the friend-loan limitation), then the ranked list and the not-legal-advice line |
-| 20-25 | **Schedule** page: the `weekly-watch` job (Mondays 9:00) |
-| 25-30 | The Reaper page (the optional Dashboard step), or a close on the alert text |
-
-Tip: to get the 2 alerts from the demo file, tell the agent "use today 2026-12-01" (the tool accepts a `today` date). The video must be the real app running, so record after step 8 works.
-
-## Why a crew app
-
-**Who it helps.** Anyone who keeps subscriptions and old debts in a spreadsheet and forgets the dates. A limitation date or a renewal passes quietly. In some places a payment or a signed letter can restart a debt's clock, so a missed date can cost money.
-
-**What it does.** Once a week it reads your own CSV and sends one message, only when something needs you: a debt limitation date within 30 days, or a renewal within 3 days. It then lists the top items to deal with first. The agent never does date or money math itself. It calls the same tested engines as the web app.
-
-**What it never does.**
-- It never says "pay" or "ignore". It says what the rule data says and ends with "not legal advice".
-- It has no network tool and no bank login.
-- It never mixes currencies into one total.
-
-**What stays local.** Your CSV (`my-data.csv`, git-ignored) and the answers stay on your computer. The two MCP servers only read the file.
-
-**Limits.**
-- The app has not been run inside a live Kiro Crew (see Limits below).
-- It needs you to keep the CSV up to date. Most people will not.
-- The rules for India, California and Texas are illustrative and some are UNVERIFIED. Check with a lawyer before you reply to a collector.
 
 ## Limits
 
