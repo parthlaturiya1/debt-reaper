@@ -11,5 +11,6 @@ export default defineConfig({
     // og:url, og:image and twitter:image must be absolute for crawlers. The page itself still loads everything relative, so local preview works.
     { name: 'site-url', transformIndexHtml: { order: 'pre', handler: (html: string) => html.replaceAll('__SITE_URL__', SITE_URL) } },
   ],
-  test: { globals: true, environment: 'node', include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'] },
+  // 20 s per test: jsdom + axe/userEvent tests pass in 1 to 3 s idle but passed 5 s only on a quiet machine. Same checks.
+  test: { testTimeout: 20_000, globals: true, environment: 'node', include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'] },
 });

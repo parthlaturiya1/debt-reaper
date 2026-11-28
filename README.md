@@ -2,7 +2,7 @@
 
 **People guess they spend $86 a month on subscriptions. Itemized, it is $219** ([C+R Research, 2022, 1,000 US consumers](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)). Debt Reaper draws that hidden money as a graveyard.
 
-**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1) (works after the push). Video: [VIDEO-LINK].
+**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1) (works after the push). <!-- [VIDEO-LINK] -->
 
 ## What it is
 
@@ -68,7 +68,7 @@ Kiro Crew ran the build: 16 small tasks, one worker each. Kiro IDE is where the 
 
 ## How the review boards moved the score
 
-Scores are 1 to 10, from simulated judges (board A: 25 judges). They are the reviewer's judgement, not real people. Source: [`docs/verification/review-4.md`](docs/verification/review-4.md).
+Scores are 1 to 10, from simulated judges (board A: 25 judges). They are the reviewer's judgement, not real people. Source: [`docs/verification/review-6.md`](docs/verification/review-6.md).
 
 | Review | Impact | Design | Tech + Kiro | Innovation | Presentation | Overall |
 |---|---|---|---|---|---|---|
@@ -77,6 +77,8 @@ Scores are 1 to 10, from simulated judges (board A: 25 judges). They are the rev
 | Review 2 | 6.64 | 7.48 | 7.28 | 6.80 | 7.24 | 7.09 |
 | Review 3 | 7.16 | 7.64 | 7.32 | 7.40 | 8.00 | 7.50 |
 | Review 4 | 7.24 | 7.72 | 7.40 | 7.52 | 8.00 | 7.58 |
+| Review 5 | 7.28 | 7.88 | 7.40 | 7.60 | 7.80 | 7.59 |
+| Review 6 | 7.24 | 7.92 | 7.40 | 7.56 | 7.63 | 7.55 |
 
 The write-ups were scored too, by a separate 10-role writers board: average 7.2 (W1), 7.9 (W2), then 8.1 (W3). See [`docs/verification/board-w1.md`](docs/verification/board-w1.md) , [`board-w2.md`](docs/verification/board-w2.md) and [`board-w3.md`](docs/verification/board-w3.md).
 
