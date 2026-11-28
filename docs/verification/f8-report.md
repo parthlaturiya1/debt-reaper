@@ -16,5 +16,6 @@
 - No new deps, no engine logic edits. Did not run Lighthouse or the full e2e suite.
 
 ## Commit
-1f481d5 on `fix/readme-live` (pushed to origin/fix/readme-live only).
+6a8992c on `fix/readme-live` (pushed to origin/fix/readme-live only).
+
 
