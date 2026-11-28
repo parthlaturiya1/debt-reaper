@@ -2,7 +2,7 @@
 
 **People guess they spend $86 a month on subscriptions. Itemized, it is $219** ([C+R Research, 2022, 1,000 US consumers](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)). Debt Reaper draws that hidden money as a graveyard.
 
-**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1) (works after the push). <!-- [VIDEO-LINK] -->
+**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1). No login, nothing leaves your browser. <!-- [VIDEO-LINK] -->
 
 ## What it is
 
