@@ -718,3 +718,13 @@ tbody tr:last-child > * { border-bottom: 0; }
 @media (max-width: 760px) { .legend-row { flex-direction: column; gap: 4px; } }
 /* F3: the open Lantern card must not widen the page on a phone (found by the tour test) */
 @media (max-width: 760px) { .lantern-box { flex: 1 1 100%; min-width: 0; max-width: 100%; } .lantern-card, .lantern-reason, .lantern-next { max-width: 100%; min-width: 0; } }
+
+/* F4: the dashed boundary follows the column width; a raised ghost names its stone; fog edge hint */
+.reaper-line { width: calc(var(--colw, 176px) + 14px); margin-left: calc((var(--colw, 176px) + 14px) / -2); }
+.ghost-tag.named { width: 112px; margin-left: -28px; }
+.ghost-tag .gname { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ghost-tag .gname::before { content: attr(data-n); }
+.fog-col .t-name { font-size: 14px; }
+.tour-end { align-content: center; }
+.tour-proof { list-style: none; margin: 16px 0 0; padding: 0 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; color: var(--text); font-size: 16px; }
+.tour-end .tour-proof li { font-family: var(--font-body, inherit); }

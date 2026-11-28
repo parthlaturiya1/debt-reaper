@@ -57,5 +57,8 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Reveal annotations draw in (Reveal mode) | the same source value as the effect they label | each note's own row (see Reveal annotation) | thin gold leader line and tag draw in one after another (about 90 ms apart); instant under reduced motion; the notes stay |
 | New stone rises (Haunt yourself) | the new item's renewal date | days_until_renewal of the added subscription; same rise as an opening stone, plays once on add | skipped under reduced motion; ghost, headline and Lantern rank follow the existing rows |
 | Tour step changes (caption fade, end card fade-in) | none: story order only | the step's own captioned number | skipped under reduced motion; reduced motion plays stepped slides with a Next button || Copy this line (headline button) | the headline sum as text | headline sum | copies "$654 USD a year in ghosts"; no network |
+| Raised ghost names its stone (F4) | the stone under it | stone name, unused days | a ghost lifted over another row shows its stone's name above "unused Nd"; no motion |
+| Fog for a debt older than the scale (F4) | the same fog as any time-barred debt | days past the limitation date (fog strength) | block drawn clipped at the top edge down to the Reaper, with the "earlier than the scale" chip; no motion |
+| Tour end card facts and open drawer (F4) | measured proof numbers | numbers from docs/verification (src/app/proof.ts) | fade-in with the end line; Haunt yourself drawer opens behind it; skipped under reduced motion |
 
 Reduced motion freezes every row above. The final state still renders: opacity, height, cracks, fog and inscription keep their values.

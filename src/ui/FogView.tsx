@@ -17,7 +17,8 @@ import type { Debt } from '../engine/types';
 import { debtNotes, reaperNote, RevealNotes } from './reveal';
 
 // Geometry (px). Time runs downward. Top of a block = clock start, bottom = limitation expiry.
-const COL_W = 176;
+const COL_W_MAX = 176;
+const COL_W_MIN = 120; // shortcut: below this the text no longer fits, so more columns scroll inside the stage
 const AXIS_W = 64;
 const HEADER_H = 156;
 const AREA_H = 400;
@@ -25,8 +26,9 @@ const MAX_OFFSET = 120; // the demo date control reaches 120 days past DEMO_TODA
 const VIEW_DAYS = 5 * 365; // shortcut: fixed 5-year window; older blocks are clipped and marked, widen when real data needs it
 const FOG_RAMP_DAYS = 30; // fog strength grows with days past expiry and is full at this many days
 const FOG_FLOOR = 0.5; // a time-barred block is never fainter than this, so the verdict stays readable
-const REAPER_W = 108;
-const REAPER_H = 132;
+const REAPER_W = 132;
+const REAPER_H = 160;
+const OFF_Y = REAPER_H + 8; // a debt older than the scale: its block is drawn clipped at the top edge, down to the Reaper
 
 /** Fog strength 0..1 from days past the limitation date (0 while the debt is enforceable). */
 export const fogStrength = (vm: DebtVM): number => {
@@ -45,6 +47,7 @@ function CrossWipe({ top, height }: { top: number; height: number }) {
 }
 
 interface Col { vm: DebtVM; i: number; x: number; start: number | null; end: number | null }
+const colWidth = (n: number, avail: number): number => Math.max(COL_W_MIN, Math.min(COL_W_MAX, Math.floor((avail - AXIS_W - 16) / Math.max(1, n))));
 
 const statusText = (vm: DebtVM): string => {
   const r = vm.result;
@@ -95,6 +98,18 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
       .sort((a, b) => (a.result.daysRemaining as number) - (b.result.daysRemaining as number))[0];
     return (soon ?? base[0])?.debt.id ?? null;
   });
+  const [availW, setAvailW] = useState(1000);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const read = () => setAvailW(el.clientWidth || 1000);
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [cardOpen, setCardOpen] = useState(false);
   const [crossing, setCrossing] = useState(false);
   const [baseOffset, setBaseOffset] = useState(0); // the offset the crossing started from, for the day-0 side of the before/after
@@ -111,6 +126,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
   }, [base]);
   const y = (day: number) => Math.min(AREA_H, Math.max(0, ((day - lo) / (hi - lo)) * AREA_H));
 
+  const COL_W = colWidth(vms.length, availW);
   const cols: Col[] = useMemo(() => {
     const order = [...vms].sort((a, b) => {
       const ea = a.result.expiryDate ?? '9999', eb = b.result.expiryDate ?? '9999';
@@ -122,7 +138,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
       const start = r.expiryDate && r.rule ? parseDay(addYears(r.expiryDate, -r.rule.years)) : null;
       return { vm, i, x: AXIS_W + i * COL_W, start, end };
     });
-  }, [vms]);
+  }, [vms, COL_W]);
 
   const sel = cols.find((c) => c.vm.debt.id === selectedId) ?? null;
   const ranked = lantern ? ranking[0] ?? null : null;
@@ -145,7 +161,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
   const sv = sel?.vm ?? null;
   const reaperAt = sel && sel.end !== null ? sel : null;
   const offScale = reaperAt && reaperAt.end !== null && reaperAt.end < lo;
-  const reaperY = reaperAt && reaperAt.end !== null ? (offScale ? 56 : y(reaperAt.end)) : 0;
+  const reaperY = reaperAt && reaperAt.end !== null ? (offScale ? OFF_Y : y(reaperAt.end)) : 0;
   const todayY = y(parseDay(today));
 
   const years: number[] = [];
@@ -168,7 +184,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
   };
 
   const stageW = AXIS_W + cols.length * COL_W + 16;
-  const stageStyle = { minWidth: stageW, height: HEADER_H + AREA_H + 24, '--header': `${HEADER_H}px`, '--area': `${AREA_H}px` } as CSSProperties;
+  const stageStyle = { minWidth: stageW, height: HEADER_H + AREA_H + 24, '--header': `${HEADER_H}px`, '--area': `${AREA_H}px`, '--colw': `${COL_W}px` } as CSSProperties;
   const barredCount = vms.filter((v) => v.result.verdict === 'TIME_BARRED').length;
   const gloss = sv?.result.verdict === 'TIME_BARRED'
     ? 'In plain words: courts likely will not hear this case.'
@@ -198,7 +214,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
       </div>
 
       <div className="gy-layout fog-layout">
-        <div className="stage-wrap">
+        <div className="stage-wrap" ref={wrapRef}>
           <div className={`fog-stage${ranked ? ' lantern-on' : ''}${crossing ? ' crossing' : ''}${reveal ? ' reveal' : ''}`} style={stageStyle} data-today={today}>
             <Scenery />
             <div className="fog-axis" aria-hidden="true">
@@ -218,7 +234,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                 const clipped = c.start !== null && c.start < lo;
                 const off = c.end !== null && c.end < lo;
                 const top = off ? 0 : c.start !== null ? y(c.start) : y(parseDay(c.vm.debt.accrualDate));
-                const bottom = off ? 56 : c.end !== null ? y(c.end) : todayY;
+                const bottom = off ? OFF_Y : c.end !== null ? y(c.end) : todayY;
                 const h = Math.max(24, bottom - top);
                 const selected = selectedId === c.vm.debt.id;
                 const lit = litDebtId === c.vm.debt.id;
@@ -231,7 +247,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                     <button
                       type="button" className={cls} aria-pressed={selected} aria-label={colName(c.vm, clipped || off)}
                       data-id={c.vm.debt.id} data-verdict={r.verdict} data-fog={fog.toFixed(3)}
-                      style={{ left: c.x, '--i': c.i, '--fog': fog.toFixed(3), '--wall': fogWall(fog).toFixed(3), '--light': (light ?? 1).toFixed(3), '--glow-r': `${radius}px` } as CSSProperties}
+                      style={{ left: c.x, width: COL_W, '--i': c.i, '--fog': fog.toFixed(3), '--wall': fogWall(fog).toFixed(3), '--light': (light ?? 1).toFixed(3), '--glow-r': `${radius}px` } as CSSProperties}
                       onClick={() => pickDebt(c.vm.debt.id)}
                     >
                       {lit && <span className="lamp-glow" aria-hidden="true" />}
@@ -283,7 +299,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
             {reveal && reaperAt && reaperAt.end !== null && reaperNote(reaperAt.vm) && (
               <RevealNotes
                 className="rv-reaper"
-                style={{ left: reaperAt.x + COL_W / 2 + REAPER_W / 2 - 8, top: HEADER_H + (offScale ? Math.max(reaperY, REAPER_H + 8) : reaperY) - REAPER_H + 18 } as CSSProperties}
+                style={{ left: reaperAt.x + COL_W / 2 + REAPER_W / 2 - 8, top: HEADER_H + (offScale ? reaperY : reaperY) - REAPER_H + 18 } as CSSProperties}
                 notes={[reaperNote(reaperAt.vm)!]}
               />
             )}
@@ -293,7 +309,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                 ref={reaperRef} type="button" className="reaper-btn"
                 aria-expanded={cardOpen} aria-controls="response-card"
                 aria-label={`Reaper at the limitation boundary for ${reaperAt.vm.debt.label}, ${reaperAt.vm.result.expiryDate}. ${cardOpen ? 'Close' : 'Open'} the Response Card`}
-                style={{ width: REAPER_W, height: REAPER_H, transform: `translate(${reaperAt.x + COL_W / 2 - REAPER_W / 2}px, ${HEADER_H + (offScale ? Math.max(reaperY, REAPER_H + 8) : reaperY) - REAPER_H}px)` }}
+                style={{ width: REAPER_W, height: REAPER_H, transform: `translate(${reaperAt.x + COL_W / 2 - REAPER_W / 2}px, ${HEADER_H + (offScale ? reaperY : reaperY) - REAPER_H}px)` }}
                 onClick={() => (cardOpen ? closeCard() : setCardOpen(true))}
               >
                 <span className="reaper-fig" key={reaperAt.vm.debt.id} aria-hidden="true">

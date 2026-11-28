@@ -22,6 +22,16 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
   return `${t.trimEnd()}...`;
 }
 
+/** Split a name into at most two lines that fit max px; the second line ends with "..." only if it still does not fit. */
+export function twoLines(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  let first = '';
+  let i = 0;
+  while (i < words.length && ctx.measureText(first ? `${first} ${words[i]}` : words[i]!).width <= max) { first = first ? `${first} ${words[i]}` : words[i]!; i++; }
+  if (!first) return [fit(ctx, text, max)];
+  return i >= words.length ? [first] : [first, fit(ctx, words.slice(i).join(' '), max)];
+}
+
 /** Draw the graveyard and return a data URL ("data:image/png;base64,..."). */
 export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = document.createElement('canvas')): string {
   canvas.width = PNG_W;
@@ -66,14 +76,6 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
     const cx = (p.x / 100) * PNG_W;
     const base = groundY - p.lane * rowStep;
     const x = cx - stoneW / 2, y = base - stoneH;
-    if (p.vm.opacity > 0 && !p.vm.cancelled) {
-      ctx.globalAlpha = Math.max(0.2, p.vm.opacity);
-      ctx.fillStyle = '#9fd3d8';
-      ctx.beginPath();
-      ctx.ellipse(cx, y - 24 - 30 * p.vm.height, 16, 20, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
     ctx.fillStyle = p.vm.cancelled ? '#2a2f3a' : '#232938';
     ctx.strokeStyle = p.vm.cancelled ? '#e0b95a' : '#3a4152';
     ctx.lineWidth = 2;
@@ -89,10 +91,40 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
     ctx.fillStyle = '#e8e6e1';
     ctx.textAlign = 'center';
     ctx.font = `600 14px ${SANS}`;
-    ctx.fillText(fit(ctx, p.vm.sub.name, stoneW - 14), cx, y + 58);
+    const lines = twoLines(ctx, p.vm.sub.name, stoneW - 14);
+    lines.forEach((ln, k) => ctx.fillText(ln, cx, y + 52 + k * 16));
     ctx.font = `13px ${SANS}`;
     ctx.fillStyle = '#b9b6ae';
-    ctx.fillText(p.vm.cancelled ? 'cancelled' : `${p.vm.annualText}/yr`, cx, y + 78);
+    ctx.fillText(p.vm.cancelled ? 'cancelled' : `${p.vm.annualText}/yr`, cx, y + 52 + lines.length * 16 + 4);
+    ctx.textAlign = 'left';
+  }
+  // Ghosts last, so a stone of another row never hides one. Each has a tag with its unused days.
+  for (const p of placed) {
+    if (!(p.vm.opacity > 0 && !p.vm.cancelled)) continue;
+    const cx = (p.x / 100) * PNG_W;
+    const gy = groundY - p.lane * rowStep - stoneH - 22 - 24 * p.vm.height;
+    ctx.globalAlpha = Math.max(0.35, p.vm.opacity);
+    ctx.fillStyle = '#9fd3e8';
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, gy);
+    ctx.lineTo(cx - 14, gy - 22);
+    ctx.quadraticCurveTo(cx - 14, gy - 38, cx, gy - 38);
+    ctx.quadraticCurveTo(cx + 14, gy - 38, cx + 14, gy - 22);
+    ctx.lineTo(cx + 14, gy);
+    ctx.lineTo(cx + 7, gy - 6); ctx.lineTo(cx, gy); ctx.lineTo(cx - 7, gy - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#0b0d12';
+    ctx.fillRect(cx - 7, gy - 28, 4, 6); ctx.fillRect(cx + 3, gy - 28, 4, 6);
+    ctx.globalAlpha = 1;
+    ctx.font = `600 12px ${SANS}`;
+    ctx.textAlign = 'center';
+    const tag = `unused ${p.vm.daysUnused}d`;
+    const tw = ctx.measureText(tag).width + 10;
+    ctx.fillStyle = 'rgba(11,13,18,0.85)';
+    ctx.fillRect(cx - tw / 2, gy + 3, tw, 16);
+    ctx.fillStyle = '#9fd3e8';
+    ctx.fillText(tag, cx, gy + 15);
     ctx.textAlign = 'left';
   }
 

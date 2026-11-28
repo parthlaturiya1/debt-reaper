@@ -63,6 +63,15 @@ export function App({ intro = false, autoTour = false }: { intro?: boolean; auto
     if (n > 0) setMessage(`Reveal mode on: ${n} effects, each tied to a number.`);
   }, [reveal, view, phase]);
 
+  // The More menu is a control: it closes after any action, on a view change and on Esc.
+  useEffect(() => { setMore(false); }, [view]);
+  useEffect(() => {
+    if (!more) return;
+    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMore(false); document.querySelector<HTMLElement>('.more-btn')?.focus(); } };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, [more]);
+
   // Every view starts at the top, so the title is never cut off.
   useEffect(() => { try { window.scrollTo(0, 0); } catch { /* no layout (tests) */ } }, [view]);
 
@@ -103,6 +112,7 @@ export function App({ intro = false, autoTour = false }: { intro?: boolean; auto
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
+    setMore(false);
     if (!file) return;
     const res = importCsv(await file.text());
     if (res.subscriptions.length + res.debts.length === 0) {
@@ -198,7 +208,7 @@ export function App({ intro = false, autoTour = false }: { intro?: boolean; auto
           <button type="button" className="btn small hero tour-btn" disabled={!!tour} onClick={startTour}>Take the 30-second tour</button>
           <button type="button" className="btn small more-btn" aria-expanded={more} aria-controls="demo-tools" onClick={() => setMore((v) => !v)}>{more ? 'Less' : 'More'}</button>
         </div>
-        <section id="demo-tools" className={`toolbar${more ? ' open' : ''}`} aria-label="Demo tools">
+        <section id="demo-tools" className={`toolbar${more ? ' open' : ''}`} aria-label="Demo tools" onClick={(e) => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
           <span className="today">{view === 'fog' ? 'Move the demo date below to watch the fog form.' : `Demo date: ${TODAY}`}</span>
           <label className="btn small file">
             Import CSV

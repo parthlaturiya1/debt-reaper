@@ -87,7 +87,7 @@ test('Cross the boundary: fog rolls in, Reaper stands on the line, card is fully
   const vh = page.viewportSize()!.height;
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(vh - 48); // above the fixed disclaimer bar
-  await expect(card.getByTestId('restart-warning')).toHaveText('A payment or a written acknowledgment may restart the clock in some places. Read before you reply.');
+  await expect(card.getByTestId('restart-warning')).toHaveText('A signed acknowledgment, or a payment you sign for, may restart the clock, but only if made before the date. Read before you reply.');
   await expect(card.getByText('UNVERIFIED')).toBeVisible();
   await expect(page.getByText('Appears time-barred: a court case to collect this is likely barred. The debt may still exist.')).toBeVisible();
   await noViolations(page, 'Debt Fog after Cross the boundary');
@@ -369,4 +369,72 @@ test('F3 tour under reduced motion is stepped slides', async ({ page }) => {
   await expect(cap).toHaveText('Every ghost is a real financial fact.');
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByTestId('tour')).toHaveCount(0);
+});
+
+// F4 B1: after quick-add, every ghost is centred on its own stone, and a ghost lifted over another row names its stone.
+test('F4 B1: ghost x equals its stone x after quick-add; a raised ghost names its stone', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  await page.getByRole('button', { name: 'Haunt yourself: add a subscription' }).click();
+  const form = page.getByRole('form', { name: 'Add a subscription' });
+  await form.getByLabel('Name').fill('Zombie Gym');
+  await form.getByLabel('Amount').fill('49.99');
+  await form.getByLabel('Next renewal').fill('2026-12-20');
+  await form.getByLabel('Never used').check();
+  await form.getByRole('button', { name: 'Add to the graveyard' }).click();
+  await page.waitForTimeout(2800);
+  const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.tomb')).filter((t) => t.querySelector('[data-ghost]')).map((t) => {
+    const g = t.querySelector('[data-ghost]')!.getBoundingClientRect();
+    const s = t.querySelector('svg.stone')!.getBoundingClientRect();
+    return { id: t.getAttribute('data-id'), dx: Math.abs(g.left + g.width / 2 - (s.left + s.width / 2)), raised: (t as HTMLElement).style.getPropertyValue('--gup') !== '0px', named: !!t.querySelector('.ghost-tag .gname') };
+  }));
+  expect(rows.length).toBeGreaterThan(3);
+  expect(rows.find((r) => r.id?.includes('zombie') || false) ?? rows[0]).toBeTruthy();
+  for (const r of rows) { expect(r.dx, `ghost x for ${r.id}`).toBeLessThanOrEqual(6); expect(r.named, `named when raised: ${r.id}`).toBe(r.raised); }
+  await page.screenshot({ path: 'docs/screenshots/desktop-quick-add-result.png' });
+});
+
+// F4 B2: the More menu closes after an action, on a view change and on Esc.
+test('F4 B2: More closes after an action, on view change and on Esc', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.waitForTimeout(1500);
+  const more = page.getByRole('button', { name: /^(More|Less)$/ });
+  await more.click();
+  await expect(more).toHaveText('Less');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save graveyard as PNG' }).click()]);
+  expect(dl.suggestedFilename()).toMatch(/\.png$/);
+  await expect(more).toHaveText('More');
+  await more.click();
+  await page.getByRole('button', { name: 'Table view' }).click();
+  await expect(more).toHaveText('More');
+  await more.click();
+  await page.keyboard.press('Escape');
+  await expect(more).toHaveText('More');
+  await expect(more).toBeFocused();
+});
+
+// F4 B5: seven debts fit the stage without a sideways scroll; a debt older than the scale still shows fog.
+test('F4 B5: Debt Fog with 7 debts has no inner scroll and old debts show fog', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  const names = ['Old card', 'Old phone bill'];
+  for (const n of names) {
+    await page.getByRole('button', { name: 'Haunt yourself: add a debt' }).click();
+    const f = page.getByRole('form', { name: 'Add a debt' });
+    await f.getByLabel('Label').fill(n);
+    await f.getByLabel('Amount').fill('100');
+    await f.getByLabel(/^Last activity/).fill('2018-03-01');
+    await f.getByLabel(/^Place/).selectOption({ index: 1 });
+    await f.getByRole('button', { name: 'Add to Debt Fog' }).click();
+  }
+  await page.waitForTimeout(800);
+  const m = await page.evaluate(() => { const w = document.querySelector('.fog-layout .stage-wrap') as HTMLElement; return { sw: w.scrollWidth, cw: w.clientWidth, cols: document.querySelectorAll('.fog-col').length, oldFog: Array.from(document.querySelectorAll('.fog-col')).filter((c) => c.querySelector('.block.clipped') && Number((c as HTMLElement).dataset.fog) > 0).length }; });
+  expect(m.cols).toBeGreaterThanOrEqual(7);
+  expect(m.sw).toBeLessThanOrEqual(m.cw + 1);
+  expect(m.oldFog).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/screenshots/desktop-fog-seven.png' });
 });
