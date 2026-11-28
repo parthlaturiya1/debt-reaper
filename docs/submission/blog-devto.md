@@ -11,7 +11,7 @@ People guess they spend $86 a month on subscriptions. In a 2022 survey of 1,000 
 
 Old debts are harder. In the US, Regulation F says a debt collector must not sue, or threaten to sue, to collect a time-barred debt ([CFPB, 12 CFR 1006.26](https://www.consumerfinance.gov/rules-policy/regulations/1006/26/)). A time-barred debt is one where the legal time limit has passed. It is not a debt that is gone. In some places a payment or a signed letter can restart that clock.
 
-I am a student. I wanted to show these hidden things on a screen. So I built **Debt Reaper**.
+[OWNER-WORDS: 2 true sentences in your own English about why this matters to you, for example what you saw in your own or a family member's bills. Do not copy a made-up story.] I am a student. I wanted to show these hidden things on a screen. So I built **Debt Reaper**.
 
 ![The graveyard of subscriptions](https://raw.githubusercontent.com/parthlaturiya1/debt-reaper/main/docs/screenshots/desktop-graveyard.png)
 

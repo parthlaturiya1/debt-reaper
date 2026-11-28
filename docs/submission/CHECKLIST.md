@@ -4,7 +4,7 @@
 
 - Numbers in `devpost.md` come from `README.md` and `docs/verification/`. Re-check them if code changes (the tour end card in `src/app/proof.ts` has typed numbers too).
 - Deadline: Dec 4 2026, 14:00 PT. This is from a secondary source (AWS Japan blog). The official page returned 403. Check the Devpost clock.
-- Demo video: public on YouTube, under 3 minutes. The link in `devpost.md` is still `TODO`.
+- Demo video: public on YouTube, under 3 minutes. The link in `devpost.md` is still the placeholder `[VIDEO-LINK]` (also in `README.md`).
 - Blog: it is `published: false`. Publish it on dev.to after the Devpost entry and before Dec 4. Put the blog URL in the form.
 - Social post: post one variant from `social.md`, then put the post URL in the form. Attach a 10-second screen recording of the "Cross the boundary" moment. Check whether the form takes one URL only.
 - Best Student Project: the form needs your LinkedIn, student email, year and degree, and school. They go in the Devpost form, not in the write-up.

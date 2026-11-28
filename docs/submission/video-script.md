@@ -5,13 +5,13 @@ Voice-over: short, plain words, about 1.5 words per second. Captions: 5 words or
 
 | Time | Screen | Voice-over | On-screen caption | Clip |
 |---|---|---|---|---|
-| 0-5 s | The app opens. Intro line, then "$654 a year in ghosts". | "Most people guess low. Here, the ghosts cost $654 a year." | "$654 a year in ghosts" | Screen recording of the live app |
+| 0-5 s | The app opens. Intro line, then "$654 a year in ghosts". | "In this graveyard, ghosts cost $654 a year." | "$654 a year in ghosts" | Screen recording of the live app |
 | 5-18 s | Lantern glows on a stone. Cancel Netflix. Headline goes $654 to $468. | "The lantern shows what to deal with first. I cancel Netflix. The number drops to $468." | "Lantern = priority score" | Screen recording |
 | 18-25 s | Reveal mode on. Click an effect. Its source number shows. | "Every picture shows the number behind it. No decoration without data." | "Every effect shows its number" | Screen recording |
-| 25-40 s | Debt Fog. Press Cross the boundary: "14 days left" to "10 days past". Response Card with the UNVERIFIED box. | "Fog means the time limit to sue has probably passed. I cross the date. The card says unverified. It never says pay or ignore." | "UNVERIFIED. Not legal advice." | Screen recording |
+| 25-40 s | Debt Fog. Press Cross the boundary: "14 days left" to "10 days past". Response Card with the UNVERIFIED box. | "Fog means the time limit to sue has probably passed. I cross the date. The card says unverified, not advice." | "UNVERIFIED. Not legal advice." | Screen recording |
 | 40-44 s | Kiro IDE clip 1: the four specs and the tasks file. | "I built it with Kiro. First, specs." | "4 specs, 60 tasks" | Kiro IDE clip 1 |
 | 44-47 s | Kiro IDE clip 2: steering folder, `product.md` mapping table. | "Steering holds the rules." | "Steering: 7 files" | Kiro IDE clip 2 |
-| 47-54 s | Kiro IDE clip 3: the agent edits an engine file. Kiro IDE shows 2 hooks triggered. The engine tests pass. | "Two hooks fire when the agent edits an engine file. The tests pass." | "2 hooks triggered" | Kiro IDE clip 3 (record only what really fires) |
+| 47-54 s | Kiro IDE clip 3: the agent edits an engine file. Kiro IDE shows 2 hooks triggered. The engine tests pass. | "Two hooks fire when the agent edits. The tests pass." | "2 hooks triggered" | Kiro IDE clip 3 (record only what really fires) |
 | 54-70 s | Crew app clip, 16 s: Apps tile enabled, "run the weekly watch", the alerts, the not-legal-advice line. | "Kiro Crew workers wrote the code. A Crew app reads my file each week and speaks up only when a date is close." | "Debt Reaper Crew app" | Crew app clip (30 s original, trimmed) |
 | 70-78 s | Plain text card. | "What did not work: the rules are unverified, and no real user has tried it yet." | "Unverified rules. No users yet." | Text card |
 | 78-90 s | Back to the graveyard. Hold a clean frame. Show the live URL. | "Every ghost is a real financial fact. It is not legal advice." | "parthlaturiya1.github.io/debt-reaper" | Screen recording |

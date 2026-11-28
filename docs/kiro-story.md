@@ -36,7 +36,7 @@ The idea: draw both as a graveyard. The rule is "no decoration without data": ev
 | 11-28 19:04 to 19:48 | F3, S1, K1 | Quick-add ("Haunt yourself"), Judge tour, Save PNG. Specs completed (`S1`, 54 of 60 tasks ticked). The first Crew app. Review 3 and the legal and powers research. |
 | 11-28 20:01 to 20:18 | K2, F4, review 4 | Crew app checked against the installed Kiro Crew manifest parser. Review-3 bugs fixed, rule text rewritten from the legal research, share preview. Review 4 found that `README.md` was 13 bytes. |
 | 11-28 20:21 | R5 | README, MIT license, GitHub Pages workflow, the "why a crew app" section, this story. |
-| 11-28 20:25 to 20:41 | D1, WF1, F5, writers boards | Submission drafts, first write-up fixes, PNG and tour end-card fixes, writers boards W1 and W2. |
+| 11-28 20:25 to 20:41 | D1, WF1, F5, WF2, writers boards | Submission drafts, first write-up fixes, PNG and tour end-card fixes, writers boards W1, W2 and W3. WF2 (`ce0f686`, "board W2 fixes and deeper pass on write-ups"). |
 
 ## 4. How the process worked
 
@@ -75,8 +75,9 @@ The idea: draw both as a graveyard. The rule is "no decoration without data": ev
 | Review 4 | 7.58 | |
 | Writers W1 (before WF1) | | 7.2 |
 | Writers W2 (after WF1) | | 7.9 |
+| Writers W3 (after WF2) | | 8.1 |
 
-These are simulated judges. A write-up score of 9 was not reached on paper (`board-w2.md`, "Ceiling").
+These are simulated judges. A write-up score of 9 was not reached on paper (`board-w3.md`, "Caps").
 
 ## 7. What did not work
 

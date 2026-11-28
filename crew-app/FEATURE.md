@@ -12,4 +12,6 @@ Why it is useful: people forget the date that matters. A limitation date or a re
 
 Technical novelty: the same tested engines serve a web app, an MCP server and a Crew app. Alerts are pure functions tested at the exact 30-day and 3-day edges. Page tests check that names are drawn as text, not markup. No network, no bank login, data stays local.
 
+Status: I have not yet run it inside a live Kiro Crew. <!-- CREW-CLIP: after the clip, replace this sentence with: I installed it in Kiro Crew and asked it to "run the weekly watch". It returned 2 alerts from the demo file with today set to 2026-12-01 (see the 30-second clip). Write it only if the clip shows it. -->
+
 Not legal advice. Rules are illustrative and some are unverified.

@@ -2,7 +2,7 @@
 
 **People guess they spend $86 a month on subscriptions. Itemized, it is $219** ([C+R Research, 2022, 1,000 US consumers](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)). Debt Reaper draws that hidden money as a graveyard.
 
-**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1).
+**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1) (works after the push). Video: [VIDEO-LINK].
 
 ## What it is
 
@@ -78,7 +78,7 @@ Scores are 1 to 10, from simulated judges (board A: 25 judges). They are the rev
 | Review 3 | 7.16 | 7.64 | 7.32 | 7.40 | 8.00 | 7.50 |
 | Review 4 | 7.24 | 7.72 | 7.40 | 7.52 | 8.00 | 7.58 |
 
-The write-ups were scored too, by a separate 10-role writers board: average 7.2 (W1), then 7.9 (W2). See [`docs/verification/board-w1.md`](docs/verification/board-w1.md) and [`board-w2.md`](docs/verification/board-w2.md).
+The write-ups were scored too, by a separate 10-role writers board: average 7.2 (W1), 7.9 (W2), then 8.1 (W3). See [`docs/verification/board-w1.md`](docs/verification/board-w1.md) , [`board-w2.md`](docs/verification/board-w2.md) and [`board-w3.md`](docs/verification/board-w3.md).
 
 ## Proof numbers
 

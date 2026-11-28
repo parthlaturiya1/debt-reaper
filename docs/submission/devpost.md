@@ -2,11 +2,9 @@
 
 People guess they spend $86 a month on subscriptions. Itemized, it is $219. Debt Reaper draws that hidden money, and your old debts, as a haunted graveyard. Every ghost, crack and fog bank is a real number from your data.
 
+Try it (30 seconds, no login): https://parthlaturiya1.github.io/debt-reaper/?tour=1 (works after the push). Video: [VIDEO-LINK] (YouTube link after upload).
+
 Category: Costume Contest (a polished haunted UI that is honest about its data). Also entering: Best Student Project, Best Demo, Best Kiro Crew App, Bonus Blog, Social Blitz.
-
-## Tagline
-
-Your subscriptions and old debts, drawn as a graveyard. Every picture is a real number from your data.
 
 **Theme fit.** Costume Contest asks for a polished haunted UI. Here the haunting is the data. A ghost is a service you stopped using. Fog is a debt past its legal time limit.
 
@@ -39,7 +37,7 @@ The rule is "no decoration without data". The table of every effect and its sour
 
 ## How we built it
 
-**New project.** The first commit is 27 November 2026, after the 30 October start. There is no older code. Libraries: React, Vite, Vitest, fast-check, Playwright, axe-core.
+**New project.** The contest window opened on 30 October 2026 (from an AWS summary of the official rules; I could not open the rules page myself). The first commit of this project is 27 November 2026 (`a600ca4`, from `git log`), so it started after the window opened. There is no older code. Libraries: React, Vite, Vitest, fast-check, Playwright, axe-core.
 
 Kiro Crew ran the build. Kiro IDE holds the specs, steering and hooks. I am Parth Radheshyam Laturiya, a student. I chose the problem and the rules, and I decided which fixes to make. Kiro Crew workers did the tasks.
 
@@ -54,7 +52,7 @@ Kiro Crew ran the build. Kiro IDE holds the specs, steering and hooks. I am Part
 - **25-judge review boards.** After each round, simulated judges scored five criteria. Their gaps became the next task list. Overall average: 6.40, 6.80, 7.09, 7.50, 7.58. These are simulated reviewers, not real people.
 - **Crew app.** An agent, a skill, two bundled MCP servers and a weekly cron (off by default). See `crew-app/`.
 
-**Tests first.** R1 wrote 148 tests before any engine code. 143 failed on purpose. R2 wrote the engines until all passed. Property tests (`src/engine/properties.test.ts`, fast-check) check rules like these: yearly cost grows in a straight line with the price, a ghost never gets less pale as unused time grows, later activity never makes a debt more time-barred, priority order is stable when items are added, and a JSON round trip keeps engine results. A CSV round trip is tested too.
+**Tests first.** R1 wrote 148 tests before any engine code. 143 failed on purpose. R2 wrote the engines until all passed. Property tests are listed under "Property-based tests?" below. A CSV round trip is tested too.
 
 ## Challenges
 
@@ -78,7 +76,6 @@ Kiro Crew ran the build. Kiro IDE holds the specs, steering and hooks. I am Part
 - Write the table that ties each picture to a number first. It stopped decoration from creeping in.
 - A report that must list "what was not checked" keeps claims honest.
 - Reviewers find bugs that tests do not. Run them after every round, not at the end.
-- Law text from mirror sites is not good enough. Keep UNVERIFIED visible until a lawyer reads it.
 
 ## What's next
 
@@ -97,7 +94,7 @@ Kiro, Kiro Crew, Kiro IDE, React, TypeScript, Vite, Vitest, fast-check, Playwrig
 - 30-second guided tour: https://parthlaturiya1.github.io/debt-reaper/?tour=1
 - Repo (public, MIT license): https://github.com/parthlaturiya1/debt-reaper
 - Crew app folder: https://github.com/parthlaturiya1/debt-reaper/tree/main/crew-app
-- Demo video: TODO (YouTube link after upload)
+- Demo video: [VIDEO-LINK] (YouTube link after upload)
 - No login is needed.
 
 ## Kiro use (one answer per question)
