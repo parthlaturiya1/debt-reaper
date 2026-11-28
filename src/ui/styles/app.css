@@ -1,4 +1,4 @@
-/* The Debt Reaper UI. Animates only transform, opacity and SVG stroke-dashoffset. */
+﻿/* The Debt Reaper UI. Animates only transform, opacity and SVG stroke-dashoffset. */
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: dark; }
 body {
@@ -659,7 +659,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .header-actions .btn.small { min-height: 40px; }
 .more-btn { display: inline-flex; }
-.header-right .toolbar { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: max-content; max-width: min(460px, 92vw); flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; margin: 0; background: var(--bg-1); border: 1px solid var(--gold); border-radius: 8px; }
+.header-right .toolbar { display: none; position: static; width: max-content; max-width: min(460px, 92vw); flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; margin: 0; background: var(--bg-1); border: 1px solid var(--gold); border-radius: 8px; }
 .header-right .toolbar.open { display: flex; }
 .header-right .toolbar .today { margin: 0 0 4px; }
 .header-right .toolbar .btn { justify-content: flex-start; text-align: left; }
@@ -749,3 +749,6 @@ tbody tr:last-child > * { border-bottom: 0; }
 
 /* F6 fix 4: the Reveal note under the headline floats over the empty sky of the stage, so the head row keeps its height and the stage does not move */
 @media (min-width: 761px) { .view-head > .rv-inline { position: absolute; left: 8px; top: calc(100% + 8px); margin: 0; z-index: 25; } }
+
+/* F8: the open More menu takes its own space in the header (no overlay), so it never covers the Lantern button; the end title wraps balanced */
+.tour-end p { text-wrap: balance; }

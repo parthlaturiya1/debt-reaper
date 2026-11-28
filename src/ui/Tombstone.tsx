@@ -1,6 +1,6 @@
-import { forwardRef } from 'react';
+﻿import { forwardRef } from 'react';
 import type { CSSProperties } from 'react';
-import { CYCLE_WORD, inscription, inscriptionShort } from '../app/model';
+import { CYCLE_WORD, dayWord, inscription, inscriptionShort } from '../app/model';
 import type { SubVM } from '../app/model';
 
 // Five crack paths, drawn in order. The engine's crackCount says how many show.
@@ -37,8 +37,8 @@ export interface TombstoneProps {
 export function accessibleName(vm: SubVM): string {
   const s = vm.sub;
   if (vm.cancelled) return `${s.name}, ${inscription(vm.cancelled, s.amount.currency)}`;
-  const renew = vm.daysUntil < 0 ? 'renewal overdue' : vm.daysUntil === 0 ? 'renews today' : `renews in ${vm.daysUntil} ${vm.daysUntil === 1 ? 'day' : 'days'}`;
-  const ghost = vm.opacity > 0 ? `, ghost: unused ${vm.daysUnused} days` : '';
+  const renew = vm.daysUntil < 0 ? 'renewal overdue' : vm.daysUntil === 0 ? 'renews today' : `renews in ${dayWord(vm.daysUntil)}`;
+  const ghost = vm.opacity > 0 ? `, ghost: unused ${dayWord(vm.daysUnused)}` : '';
   // Starts with the visible text (name, annual cost, days) so the name contains the label (WCAG 2.5.3).
   const short = vm.daysUntil < 0 ? 'overdue' : vm.daysUntil === 0 ? 'today' : `in ${vm.daysUntil}d`;
   const seen = `${s.name}, ${vm.annualText}/yr ${s.amount.currency} ${short}${vm.reminder ? ' Reminder' : ''}${vm.opacity > 0 ? ` unused ${vm.daysUnused}d` : ''}`;

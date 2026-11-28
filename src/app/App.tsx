@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { importCsv } from '../data/csv';
 import { GraveyardView } from '../ui/GraveyardView';
 import { TableView } from '../ui/TableView';
 import { FogView } from '../ui/FogView';
 import type { Domain } from '../ui/Lantern';
-import { announceCancel, demoState, loadState, saveState, STORAGE_KEY, subVMs, TODAY } from './model';
+import { announceCancel, dayWord, demoState, loadState, saveState, STORAGE_KEY, subVMs, TODAY } from './model';
 import { buildTour } from './tour';
 import type { TourPlan } from './tour';
 import { Tour } from '../ui/Tour';
@@ -68,8 +68,10 @@ export function App({ intro = false, autoTour = false }: { intro?: boolean; auto
   useEffect(() => {
     if (!more) return;
     const on = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMore(false); document.querySelector<HTMLElement>('.more-btn')?.focus(); } };
+    const away = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest('#demo-tools, .more-btn')) setMore(false); }; // outside click closes
     window.addEventListener('keydown', on);
-    return () => window.removeEventListener('keydown', on);
+    window.addEventListener('pointerdown', away);
+    return () => { window.removeEventListener('keydown', on); window.removeEventListener('pointerdown', away); };
   }, [more]);
 
   // Every view starts at the top, so the title is never cut off.
