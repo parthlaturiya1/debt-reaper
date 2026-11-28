@@ -86,15 +86,15 @@ The write-ups were scored too, by a separate 10-role writers board: average 7.2 
 
 | Check | Result | Where |
 |---|---|---|
-| Unit tests (vitest) | 272 passed (19 files) | `docs/verification/f6-report.md` |
+| Unit tests (vitest) | 273 passed (20 files) | `docs/verification/f7-report.md` |
 | Browser tests (Playwright) | 34 passed, axe 0 violations, 0 foreign requests | same |
 | Frames per second, whole tour | 59.9 desktop, 60 phone | `docs/verification/f6-fps.json` |
-| Lighthouse (mobile) | accessibility 100, best practices 100; SEO 91; performance 88 to 98 depending on machine load (98 on a quiet run) | `f6-report.md`, `f6-lighthouse.json` |
+| Lighthouse (mobile) | accessibility 100, best practices 100; SEO 91; performance 99 on the latest run (88 to 98 in the three before; depends on machine load) | `f7-report.md`, `f7-lighthouse.json` |
 | Requests to other sites | 0 (browser test) | `e2e/` |
 
 These numbers come from `docs/verification/proof.json`, which `scripts/gen-proof.mjs` writes from the test, fps and Lighthouse result files.
 
-Frame rate and Lighthouse were measured in headless Chromium with software rendering. They are a floor, not a real GPU result. Lighthouse performance changes with machine load: the reports show 62 to 98 across all runs (88 to 98 in the latest three). No code cause was found.
+Frame rate and Lighthouse were measured in headless Chromium with software rendering. They are a floor, not a real GPU result. Lighthouse performance changes with machine load: the reports show 62 to 99 across all runs (88 to 99 in the latest four). No code cause was found.
 
 ## Limits
 

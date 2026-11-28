@@ -1,5 +1,5 @@
 {
-  "unitTests": 272,
+  "unitTests": 273,
   "browserTests": 34,
   "foreignRequests": 0,
   "fpsWholeTour": {
@@ -8,20 +8,20 @@
     "machineCpuBusyPct": 21
   },
   "lighthouse": {
-    "file": "f6-lighthouse.json",
-    "performance": 98,
+    "file": "f7-lighthouse.json",
+    "performance": 99,
     "accessibility": 100,
     "bestPractices": 100,
     "seo": 91,
-    "tbtMs": 176,
-    "lcpMs": 758,
-    "cls": 0.01903985885568051
+    "tbtMs": 94,
+    "lcpMs": 1434,
+    "cls": 0.019796879629612237
   },
   "sources": {
-    "unit": "f6-report.md",
-    "e2e": "f6-report.md",
-    "foreign": "f6-report.md",
+    "unit": "f7-report.md",
+    "e2e": "f7-report.md",
+    "foreign": "f7-report.md",
     "fps": "f6-fps.json",
-    "lighthouse": "f6-lighthouse.json"
+    "lighthouse": "f7-lighthouse.json"
   }
 }
