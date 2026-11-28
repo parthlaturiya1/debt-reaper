@@ -20,7 +20,7 @@ The idea: draw both as a graveyard. The rule is "no decoration without data": ev
 | Kiro Crew lead (an AI session) | Split work into tasks, wrote each task card, read each worker's report, ordered the next round. |
 | Kiro Crew workers (AI sessions, one per task) | Wrote specs, tests, engines, UI, scripts and docs. Each ended with a report in `docs/verification/` and local commits. |
 | Reviewer sessions (AI) | Played 25 judges, a 5-expert panel and a 10-role writers board. They did not edit code. Their scores are judgement, not real people. |
-| Kiro IDE (owner) | Holds the specs, steering and hooks. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video clip). |
+| Kiro IDE (owner) | Holds the specs, steering and hooks. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video clip). |
 
 ## 3. Timeline (from `git log`)
 
@@ -52,7 +52,7 @@ The idea: draw both as a graveyard. The rule is "no decoration without data": ev
 
 - **Specs** gave workers a written target. The engine specs cover 36 tasks. The UI spec covers 24. The requirements were written before the engines. The design and task files were added after them.
 - **Steering** stopped drift. The scope guard blocked new views and new engines late in the build.
-- **Hooks.** Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video clip). The other hooks are written, not seen firing.
+- **Hooks.** Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video clip). The other hooks are written, not seen firing.
 - **MCP** let an agent ask the engines for a verdict instead of doing date math. The server has a spawn test, and I recorded it answering inside Kiro IDE.
 - **Kiro Crew** ran the workers, the reviews and the Crew app.
 

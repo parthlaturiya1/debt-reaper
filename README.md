@@ -58,7 +58,7 @@ Kiro Crew ran the build: 18 small tasks, one worker each. Kiro IDE is where the 
 |---|---|---|
 | Specs (4, 60 tasks, 54 ticked) | `.kiro/specs/renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui` | Requirements came first, then 148 failing tests, then the engine code. The design and task files were added later (task S1, 28 November). The UI spec came after the first UI. |
 | Steering (7 files) | `.kiro/steering/` (`product`, `design`, `architecture`, `legal-safety`, `accessibility`, `mcp`, `scope-guard`) | Rules every task had to follow: the mapping table, no legal advice, no network, no new views. |
-| Hooks (4 files) | `.kiro/hooks/` | Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video clip). The others are written, not seen firing. |
+| Hooks (4 files) | `.kiro/hooks/` | Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video clip). The others are written, not seen firing. |
 | MCP server | `.kiro/settings/mcp.json`, `scripts/mcp/reaper-mcp.ts` | Tools `evaluate_debt`, `subscription_costs`, `rank_priorities`, `list_rules` call the same engines as the app. I recorded `evaluate_debt` answering inside Kiro IDE. |
 | Kiro Crew workers | git history (`R1` to `R5` with `R4b`, `G1`, `G2`, `F1` to `F7`, `K1`, `K2`, `S1`) | One worker per task. Each wrote a report and made local commits. |
 | Review boards | `docs/verification/review-*.md`, `boards-r4.md` | Simulated judges scored the app after each round. Their gaps became the next task list. |
