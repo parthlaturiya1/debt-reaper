@@ -149,7 +149,9 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
   useEffect(() => {
     if (!cardOpen) return;
     cardRef.current?.focus({ preventScroll: true });
-  }, [cardOpen]);
+    // The card is the best moment: bring it into view (phone: it sits below the fog stage). Instant under reduced motion.
+    document.getElementById('response-card')?.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [cardOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeCard = () => { setCardOpen(false); queueMicrotask(() => reaperRef.current?.focus()); };
   const pickDebt = (id: string) => {
@@ -352,7 +354,8 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
                 <section id="rule-entry" tabIndex={-1} aria-label="Rule entry" className="rule-entry">
                   <dl>
                     <dt>Rule</dt><dd>{sv.result.rule.label}</dd>
-                    <dt>Source</dt><dd className="rule-src">{sv.result.rule.sourceNote}{sv.result.rule.illustrative ? ' Illustrative demo rule.' : ''}</dd>
+                    <dt>Source</dt><dd className="rule-src">{sourceLead(sv.result.rule.sourceNote)} <span className="src-unv" aria-hidden="true" />
+                      <details className="src-more"><summary>Read the source</summary><p>{sv.result.rule.sourceNote}{sv.result.rule.illustrative ? ' Illustrative demo rule.' : ''}</p></details></dd>
                     <dt>Limitation date</dt><dd>{sv.result.expiryDate}</dd>
                     <dt>Days remaining</dt><dd>{remainingText(sv.result.daysRemaining)}</dd>
                   </dl>
@@ -372,3 +375,11 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
     </section>
   );
 }
+
+/** Short lead of a source note for the folded line: the text up to the first "(" after the first colon (else the first 110 characters). The full text stays one click away. */
+const sourceLead = (note: string): string => {
+  const c = note.indexOf(':');
+  const p = c >= 0 ? note.indexOf(' (', c) : -1;
+  if (p > 0) return note.slice(0, p);
+  return note.length <= 110 ? note : note.slice(0, 110).replace(/\s+\S*$/, '');
+};

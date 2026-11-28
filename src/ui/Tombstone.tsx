@@ -125,7 +125,7 @@ export const Tombstone = forwardRef<HTMLButtonElement, TombstoneProps>(function 
             <ellipse cx="36" cy="26" rx="3.4" ry="4.6" className="eye" />
           </svg>
           <i className="mote m1" /><i className="mote m2" /><i className="mote m3" />
-          <span className={`ghost-tag${ghostUp > 0 ? ' named' : ''}`}>{ghostUp > 0 && <span className="gname" data-n={vm.sub.name} />}unused {vm.daysUnused}d</span>
+          {ghostUp > 0 && <span className="ghost-link" data-testid="ghost-link" />}<span className={`ghost-tag${ghostUp > 0 ? ' named' : ''}`}>{ghostUp > 0 && <span className="gname" data-n={vm.sub.name} />}unused {vm.daysUnused}d</span>
         </span>
       )}
     </button>
