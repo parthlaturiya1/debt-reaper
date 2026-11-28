@@ -12,13 +12,14 @@ Voice-over: short, plain words, about 1.5 words per second. Captions: 5 words or
 | 40-44 s | Kiro IDE clip 1: the four specs and the tasks file. | "I built it with Kiro. First, specs." | "4 specs, 60 tasks" | Kiro IDE clip 1 |
 | 44-47 s | Kiro IDE clip 2: steering folder, `product.md` mapping table. | "Steering holds the rules." | "Steering: 7 files" | Kiro IDE clip 2 |
 | 47-54 s | Kiro IDE clip 3: the agent edits an engine file. Kiro IDE shows 2 hooks triggered. The engine tests pass. | "Two hooks fire when the agent edits. The tests pass." | "2 hooks triggered" | Kiro IDE clip 3 (record only what really fires) |
-| 54-70 s | Crew app clip, 16 s: Apps tile enabled, "run the weekly watch", the alerts, the not-legal-advice line. | "Kiro Crew workers wrote the code. A Crew app reads my file each week and speaks up only when a date is close." | "Debt Reaper Crew app" | Crew app clip (30 s original, trimmed) |
-| 70-78 s | Plain text card. | "What did not work: the rules are unverified, and no real user has tried it yet." | "Unverified rules. No users yet." | Text card |
-| 78-90 s | Back to the graveyard. Hold a clean frame. Show the live URL. | "Every ghost is a real financial fact. It is not legal advice." | "parthlaturiya1.github.io/debt-reaper" | Screen recording |
+| 54-58 s | Kiro IDE clip 4: ask for a debt verdict, `evaluate_debt` answers for the Friend loan. | "I ask Kiro for a debt verdict. The engine answers." | "MCP: evaluate_debt" | Kiro IDE clip 4 |
+| 58-74 s | Crew app clip, 16 s: Apps tile enabled, "run the weekly watch", the alerts, the not-legal-advice line. | "Kiro Crew workers wrote the code. A Crew app reads my file each week and speaks up only when a date is close." | "Debt Reaper Crew app" | Crew app clip (30 s original, trimmed) |
+| 74-82 s | Plain text card. | "What did not work: the rules are unverified, and no real user has tried it yet." | "Unverified rules. No users yet." | Text card |
+| 82-90 s | Back to the graveyard. Hold a clean frame. Show the live URL. | "Every ghost is a real financial fact. It is not legal advice." | "parthlaturiya1.github.io/debt-reaper" | Screen recording |
 
 ## Share of time
 
-Kiro IDE is on screen for 14 s (40 to 54 s). The Crew app is on screen for 16 s (54 to 70 s). Together that is 30 s of 90 s.
+Kiro IDE is on screen for 18 s (40 to 58 s). The Crew app is on screen for 16 s (58 to 74 s). Together that is 34 s of 90 s.
 
 ## Optional
 
@@ -26,11 +27,10 @@ GitWarren clip: only if it works on camera and you can say what it did. Put it a
 
 ## Notes
 
-- Record only what really runs. If the Crew app does not run in a live Kiro Crew, cut the 54-70 s row and the video is about 74 s.
+- Record only what really runs. If the Crew app does not run in a live Kiro Crew, cut the 58-74 s row and the video is about 74 s.
 - If the hook clip fails on camera, change the 47-54 s voice-over to "Hooks are written. I did not film one running."
 - The hook row says only what the clip shows: 2 hooks triggered, tests passed. Do not name the second hook unless the clip shows its name.
-- MCP is recorded (clip 4: `evaluate_debt` answering for the Friend loan). Use it in the 40-54 s block: "MCP: ask Kiro IDE for a debt verdict", 4 s; cut clip 2 to 3 s to keep time.
-- Optional, only if a re-recorded clip really shows Kiro IDE calling evaluate_debt and answering: add a row MCP: ask Kiro IDE for a debt verdict in the 40-54 s block (cut clip 2 to 3 s). Not in the table now.
+- MCP is recorded and confirmed (clip 4: `evaluate_debt` answering for the Friend loan). It is the 54-58 s row; clip 2 is cut to 3 s to keep time.
 - Do not show a freeze-frame of the tour end card (review 4 note N4: it was cluttered; F5 changed it to a solid panel, so check the new one first).
 - The 59.9 fps number is for the description only: "headless Chromium, software rendering".
 - Use the demo CSV in the Crew app clip, so no real data shows.

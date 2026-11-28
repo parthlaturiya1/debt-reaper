@@ -33,7 +33,7 @@ Reveal mode shows the number behind each effect. The app never tells you to pay 
 
 ## How Kiro and Kiro Crew built it
 
-I chose the problem, the rules and which fixes to make. Kiro Crew workers did 16 build tasks, one worker per task. Kiro IDE holds the specs, steering and hooks.
+I chose the problem, the rules and which fixes to make. Kiro Crew workers did 18 build tasks, one worker per task. Kiro IDE holds the specs, steering and hooks.
 
 **Requirements and tests first.** There are 4 specs with 60 tasks (54 ticked). The first worker wrote 148 tests before any engine code. 143 failed on purpose. The next worker wrote the engines until they passed. It could not edit a test to make it pass. The design and task files were added after the engines.
 
@@ -43,7 +43,7 @@ I chose the problem, the rules and which fixes to make. Kiro Crew workers did 16
 
 **MCP.** A small server lets an agent ask the same engines for a verdict. It has a spawn test, and I recorded it answering inside Kiro IDE.
 
-**Review boards.** After each round, simulated judges (25 of them, played by AI sessions) scored the app on five criteria. The overall average went 6.40, 6.80, 7.09, 7.50, 7.58. These are not real people. But the gaps they found became my task list.
+**Review boards.** After each round, simulated judges (25 of them, played by AI sessions) scored the app on five criteria. The overall average went 6.40, 6.80, 7.09, 7.50, 7.58, 7.59, 7.55. These are not real people. But the gaps they found became my task list.
 
 Each worker also wrote a report on what it ran and what it did not check.
 
@@ -51,15 +51,15 @@ I also made a small **Kiro Crew app**. Once a week it reads your own CSV and sen
 
 ## Proof
 
-- 272 unit tests and 34 browser tests pass. axe finds 0 problems.
+- 273 unit tests and 34 browser tests pass. axe finds 0 problems.
 - The whole tour ran at 59.9 fps on desktop and 60 on a phone-size screen. I measured in headless Chromium with software rendering, so treat it as a floor.
-- Lighthouse: accessibility 100, best practices 100 and SEO 91. Performance was 88 to 98 depending on machine load, and 98 on a quiet run.
+- Lighthouse: accessibility 100, best practices 100 and SEO 91. Performance was 99 on the latest run (88 to 98 in the three before; depends on machine load).
 
 ## What did not work
 
 - **The first legal text was wrong.** It said a payment always restarts the clock. Secondary sources say that in Texas a debt buyer cannot restart a debt this way, and that in California a payment alone does not. I have not checked the statutes myself, and no lawyer has. The rules stay UNVERIFIED on screen.
 - **Reviewers found real bugs late:** a ghost over the wrong stone and a menu that stayed open.
-- **Lighthouse swung** with machine load, from 62 to 98.
+- **Lighthouse swung** with machine load, from 62 to 99.
 - **The README was empty** until a review found it.
 
 ## Limits

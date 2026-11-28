@@ -52,7 +52,7 @@ Every effect must name the value it shows. An effect with no row in the table is
 
 ## How Kiro built this
 
-Kiro Crew ran the build: 16 small tasks, one worker each. Kiro IDE is where the specs, steering and hooks live and where the owner checked them. The story, with dates and commits, is in [`docs/kiro-story.md`](docs/kiro-story.md).
+Kiro Crew ran the build: 18 small tasks, one worker each. Kiro IDE is where the specs, steering and hooks live and where the owner checked them. The story, with dates and commits, is in [`docs/kiro-story.md`](docs/kiro-story.md).
 
 | Kiro feature | File | What it did |
 |---|---|---|
@@ -60,7 +60,7 @@ Kiro Crew ran the build: 16 small tasks, one worker each. Kiro IDE is where the 
 | Steering (7 files) | `.kiro/steering/` (`product`, `design`, `architecture`, `legal-safety`, `accessibility`, `mcp`, `scope-guard`) | Rules every task had to follow: the mapping table, no legal advice, no network, no new views. |
 | Hooks (4 files) | `.kiro/hooks/` | Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video clip). The others are written, not seen firing. |
 | MCP server | `.kiro/settings/mcp.json`, `scripts/mcp/reaper-mcp.ts` | Tools `evaluate_debt`, `subscription_costs`, `rank_priorities`, `list_rules` call the same engines as the app. I recorded `evaluate_debt` answering inside Kiro IDE. |
-| Kiro Crew workers | git history (`R1` to `R5` with `R4b`, `G1`, `G2`, `F1` to `F5`, `K1`, `K2`, `S1`) | One worker per task. Each wrote a report and made local commits. |
+| Kiro Crew workers | git history (`R1` to `R5` with `R4b`, `G1`, `G2`, `F1` to `F7`, `K1`, `K2`, `S1`) | One worker per task. Each wrote a report and made local commits. |
 | Review boards | `docs/verification/review-*.md`, `boards-r4.md` | Simulated judges scored the app after each round. Their gaps became the next task list. |
 | Crew app | [`crew-app/`](crew-app/README.md) | An agent, a skill, two bundled MCP servers and a weekly cron (off by default) that warns about limitation dates and renewals. Not yet run inside a live Kiro Crew. |
 
@@ -89,7 +89,7 @@ The write-ups were scored too, by a separate 10-role writers board: average 7.2 
 | Unit tests (vitest) | 273 passed (20 files) | `docs/verification/f7-report.md` |
 | Browser tests (Playwright) | 34 passed, axe 0 violations, 0 foreign requests | same |
 | Frames per second, whole tour | 59.9 desktop, 60 phone | `docs/verification/f6-fps.json` |
-| Lighthouse (mobile) | accessibility 100, best practices 100; SEO 91; performance 99 on the latest run (88 to 98 in the three before; depends on machine load) | `f7-report.md`, `f7-lighthouse.json` |
+| Lighthouse (mobile) | accessibility 100, best practices 100; SEO 91; performance 99 on the latest run (88 to 98 in the three before; depends on machine load; one run in a different headless mode scored 67 and was not kept) | `f7-report.md`, `f7-lighthouse.json` |
 | Requests to other sites | 0 (browser test) | `e2e/` |
 
 These numbers come from `docs/verification/proof.json`, which `scripts/gen-proof.mjs` writes from the test, fps and Lighthouse result files.

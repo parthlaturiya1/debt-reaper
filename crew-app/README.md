@@ -10,8 +10,9 @@ It is a Kiro Crew app: an agent, a skill, two MCP servers, a weekly cron (off by
 
 **Who it helps.** Anyone who keeps subscriptions and old debts in a spreadsheet and forgets the dates.
 
+A limitation date or a renewal passes quietly. In some places a payment or a signed letter can restart a debt's clock, so a missed date can cost money.
+
 Example (owner to confirm from the clip before you keep it): with the demo file and today set to 2026-12-01, the weekly watch returns 2 alerts, one debt date and one renewal that are close. [CREW-CLIP: confirm the "2 alerts" in the 30-second clip, or delete this example.]
- A limitation date or a renewal passes quietly. In some places a payment or a signed letter can restart a debt's clock, so a missed date can cost money.
 
 **What it does.** Once a week it reads your own CSV and sends one message, only when something needs you: a debt limitation date within 30 days, or a renewal within 3 days. It then lists the top items to deal with first. The agent never does date or money math itself. It calls the same tested engines as the web app.
 
