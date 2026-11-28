@@ -52,6 +52,24 @@ Use Windows Game Bar (`Win+Alt+R` to start and stop) on the Kiro Crew dashboard.
 
 Tip: to get the 2 alerts from the demo file, tell the agent "use today 2026-12-01" (the tool accepts a `today` date). The video must be the real app running, so record after step 8 works.
 
+## Why a crew app
+
+**Who it helps.** Anyone who keeps subscriptions and old debts in a spreadsheet and forgets the dates. A limitation date or a renewal passes quietly. In some places a payment or a signed letter can restart a debt's clock, so a missed date can cost money.
+
+**What it does.** Once a week it reads your own CSV and sends one message, only when something needs you: a debt limitation date within 30 days, or a renewal within 3 days. It then lists the top items to deal with first. The agent never does date or money math itself. It calls the same tested engines as the web app.
+
+**What it never does.**
+- It never says "pay" or "ignore". It says what the rule data says and ends with "not legal advice".
+- It has no network tool and no bank login.
+- It never mixes currencies into one total.
+
+**What stays local.** Your CSV (`my-data.csv`, git-ignored) and the answers stay on your computer. The two MCP servers only read the file.
+
+**Limits.**
+- The app has not been run inside a live Kiro Crew (see Limits below).
+- It needs you to keep the CSV up to date. Most people will not.
+- The rules for India, California and Texas are illustrative and some are UNVERIFIED. Check with a lawyer before you reply to a collector.
+
 ## Limits
 
 - Not run inside a live Kiro Crew by the builder. Parsed with Kiro Crew's own manifest parser and its agent validator only. Details: `docs/verification/k2-report.md`.
