@@ -5,6 +5,7 @@ import type { AppState } from '../app/model';
 import { GHOST_GAP, GROUND, layoutStage, STONE_H, STONE_W } from './layout';
 
 export const PNG_W = 1200;
+export const PNG_GHOST_W = 64; // the poster steps a ghost tag clear of other stones and tags itself (below), so the stage can stay compact
 export const PNG_H = 630; // 1200x630: the share-image size
 const TAGLINE = 'Every ghost is a real financial fact.';
 const DISCLAIMER = 'Demo, not legal advice. Your data stays on this device.';
@@ -86,8 +87,8 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
   const bottomY = PNG_H - 50; // stage bottom (units are measured up from here)
   const topY = 232;
   let k = 0.78;
-  let lay = layoutStage(items, PNG_W / k, (bottomY - topY) / k, false);
-  while (k > 0.5 && lay.stageH * k > bottomY - topY + 1) { k = Math.round((k - 0.02) * 100) / 100; lay = layoutStage(items, PNG_W / k, (bottomY - topY) / k, false); }
+  let lay = layoutStage(items, PNG_W / k, (bottomY - topY) / k, false, PNG_GHOST_W);
+  while (k > 0.5 && lay.stageH * k > bottomY - topY + 1) { k = Math.round((k - 0.02) * 100) / 100; lay = layoutStage(items, PNG_W / k, (bottomY - topY) / k, false, PNG_GHOST_W); }
   const yOf = (u: number) => bottomY - u * k;
   const stoneW = STONE_W * k, stoneH = STONE_H * k;
   const groundTop = yOf(GROUND);
@@ -95,6 +96,8 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
   ctx.fillRect(0, groundTop, PNG_W, PNG_H - groundTop);
   ctx.fillStyle = '#1a2030';
   ctx.fillRect(0, groundTop, PNG_W, 2);
+  // One font size for every stone name (the smallest any name needs), so long names do not print smaller than short ones.
+  const nameSize = Math.min(14, ...placed.map((p) => fitLines(ctx, p.vm.sub.name, stoneW - 12, 14, 9, (s) => { ctx.font = `600 ${s}px ${SANS}`; }).size));
   for (const p of [...placed].sort((a, b) => b.lane - a.lane)) {
     const cx = (p.x / 100) * PNG_W;
     const base = yOf(GROUND + p.lane * lay.step);
@@ -113,7 +116,9 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
     ctx.stroke();
     ctx.fillStyle = '#e8e6e1';
     ctx.textAlign = 'center';
-    const { lines, size } = fitLines(ctx, p.vm.sub.name, stoneW - 12, 14, 9, (s) => { ctx.font = `600 ${s}px ${SANS}`; });
+    const size = nameSize;
+    ctx.font = `600 ${size}px ${SANS}`;
+    const lines = fitLines(ctx, p.vm.sub.name, stoneW - 12, size, size, (s) => { ctx.font = `600 ${s}px ${SANS}`; }).lines;
     ctx.font = `600 ${size}px ${SANS}`;
     const ty = y + 44 * k + size;
     lines.forEach((ln, n) => ctx.fillText(ln, cx, ty + n * (size + 2)));
@@ -124,13 +129,19 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
   }
   // Ghosts last, so a stone of another row never hides one. The tag holds the stone name and the unused days, and a thin line runs from the ghost down to its own stone.
   const tagH = 28, bodyH = 38;
+  // Same rule for the ghost tags: one size, the smallest that fits the longest ghost name.
+  const tagSize = Math.min(12, ...placed.filter((p) => p.vm.opacity > 0 && !p.vm.cancelled).map((p) => fitLines(ctx, p.vm.sub.name, stoneW + 8, 12, 8, (s) => { ctx.font = `600 ${s}px ${SANS}`; }, 1).size));
   const tagW = (p: (typeof placed)[number]): number => {
-    const nm = fitLines(ctx, p.vm.sub.name, stoneW + 8, 12, 8, (s) => { ctx.font = `600 ${s}px ${SANS}`; }, 1);
+    const nm = fitLines(ctx, p.vm.sub.name, stoneW + 8, tagSize, tagSize, (s) => { ctx.font = `600 ${s}px ${SANS}`; }, 1);
     return Math.max(ctx.measureText(nm.lines[0]!).width, ctx.measureText(`unused ${p.vm.daysUnused}d`).width) + 10;
   };
   // Tags of neighbouring ghosts must not touch: a later ghost steps up (its line grows) until its tag and body clear the others.
   const extra = new Map<string, number>();
-  const boxes: { l: number; r: number; top: number; bottom: number }[] = [];
+  // Other stones are obstacles too: a tag never sits on a neighbour's name or numbers.
+  const boxes: { l: number; r: number; top: number; bottom: number; own?: string }[] = placed.map((q) => {
+    const qx = (q.x / 100) * PNG_W, qb = yOf(GROUND + q.lane * lay.step);
+    return { l: qx - stoneW / 2, r: qx + stoneW / 2, top: qb - stoneH, bottom: qb, own: q.vm.sub.id };
+  });
   const ghostsHere = placed.filter((p) => p.vm.opacity > 0 && !p.vm.cancelled).sort((a, b) => a.x - b.x);
   for (const p of ghostsHere) {
     const cx = (p.x / 100) * PNG_W, w = Math.max(tagW(p), 30);
@@ -138,7 +149,7 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
     let up = 0;
     for (let n = 0; n < 12; n++) {
       const top = bottom0 - up - tagH - bodyH, bottom = bottom0 - up;
-      const hit = boxes.find((b) => cx - w / 2 < b.r + 4 && b.l < cx + w / 2 + 4 && top < b.bottom + 4 && b.top < bottom + 4);
+      const hit = boxes.find((b) => b.own !== p.vm.sub.id && cx - w / 2 < b.r + 4 && b.l < cx + w / 2 + 4 && top < b.bottom + 4 && b.top < bottom + 4);
       if (!hit) break;
       up += bottom - hit.top + 6;
     }
@@ -179,7 +190,7 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
     ctx.fillRect(cx - 6, gy - 26, 4, 6); ctx.fillRect(cx + 2, gy - 26, 4, 6);
     ctx.globalAlpha = 1;
     ctx.textAlign = 'center';
-    const nm = fitLines(ctx, p.vm.sub.name, stoneW + 8, 12, 8, (s) => { ctx.font = `600 ${s}px ${SANS}`; }, 1);
+    const nm = fitLines(ctx, p.vm.sub.name, stoneW + 8, tagSize, tagSize, (s) => { ctx.font = `600 ${s}px ${SANS}`; }, 1);
     ctx.font = `600 ${nm.size}px ${SANS}`;
     const tag = `unused ${p.vm.daysUnused}d`;
     const tw = Math.max(ctx.measureText(nm.lines[0]!).width, ctx.measureText(tag).width) + 10;

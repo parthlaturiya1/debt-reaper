@@ -392,7 +392,7 @@ test('F4 B1: ghost x equals its stone x after quick-add; a raised ghost names it
   }));
   expect(rows.length).toBeGreaterThan(3);
   expect(rows.find((r) => r.id?.includes('zombie') || false) ?? rows[0]).toBeTruthy();
-  for (const r of rows) { expect(r.dx, `ghost x for ${r.id}`).toBeLessThanOrEqual(6); expect(r.named, `named when raised: ${r.id}`).toBe(r.raised); }
+  for (const r of rows) { expect(r.dx, `ghost x for ${r.id}`).toBeLessThanOrEqual(6); expect(r.named, `named: ${r.id}`).toBe(true); }
   await page.screenshot({ path: 'docs/screenshots/desktop-quick-add-result.png' });
 });
 
