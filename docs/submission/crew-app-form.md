@@ -4,9 +4,9 @@
 
 https://github.com/parthlaturiya1/debt-reaper/tree/main/crew-app (folder `crew-app/` in the entry repo)
 
-## Feature description (about 250 words)
+## Feature description (under 300 words)
 
-Debt Reaper Crew is a Kiro Crew app that watches your debts and subscriptions on your own computer.
+Once a week, Debt Reaper Crew reads your own CSV and tells you only if a debt deadline or a renewal is close. No bank login. Nothing leaves your computer.
 
 You keep one CSV, with the same columns as the Debt Reaper web app. The app reads it through two read-only MCP servers, `reaper-mcp` and `reaper-watch` (`weekly_report`). Both call the same pure engines as the web app, so the agent never does date or money math itself.
 
@@ -18,7 +18,7 @@ What it adds to Kiro Crew:
 
 Why it is useful: people forget the date that matters. A limitation date or a renewal passes quietly. The app turns a spreadsheet into one weekly message.
 
-Technical novelty: one set of tested engines serves a web app, an MCP server and a Crew app. Alerts are pure functions tested at the exact 30-day and 3-day edges. No bank login. Data stays local.
+Technical novelty: one set of tested engines serves a web app, an MCP server and a Crew app. Alerts are pure functions tested at the exact 30-day and 3-day edges. Data stays local.
 
 Status: I checked the manifest with Kiro Crew's own parser and agent validator, and 19 tests pass. I have not yet run it inside a live Kiro Crew. Not legal advice. Rules are illustrative and some are unverified.
 

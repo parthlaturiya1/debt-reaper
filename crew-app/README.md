@@ -1,6 +1,6 @@
 # Debt Reaper Crew
 
-**What it does:** once a week it reads your own CSV and tells you only when a debt limitation date is within 30 days or a renewal is within 3 days. **Install:** `kirocrew app install ./crew-app`, then `kirocrew app enable debt-reaper-crew` (steps below). Local only. Not legal advice.
+**What it does:** once a week it reads your own CSV and tells you only when a debt time-limit date is within 30 days or a renewal is within 3 days. No bank login. Nothing leaves your computer. 19 tests cover it (`docs/verification/k2-report.md`). **Install:** `kirocrew app install ./crew-app`, then `kirocrew app enable debt-reaper-crew` (steps below). Local only. Not legal advice.
 
 It is a Kiro Crew app: an agent, a skill, two MCP servers, a weekly cron (off by default) and an optional Bot Dashboard page.
 
@@ -60,7 +60,8 @@ Undo: `kirocrew app disable debt-reaper-crew`, then `kirocrew app uninstall debt
 
 - Not run inside a live Kiro Crew by the builder. Parsed with Kiro Crew's own manifest parser and its agent validator only. Details: `docs/verification/k2-report.md`.
 - The Bot Dashboard page (`dashboard/`) is not part of `app.json`: Kiro Crew has no manifest key for it. Page and field declaration were never loaded by Kiro Crew.
-- Limitation rules are illustrative, some UNVERIFIED (`list_rules`).
+- Time-limit rules are illustrative, some UNVERIFIED (`list_rules`).
+- The MCP servers were tested by spawn tests, not seen answering inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE" -->
 
 ## Tests
 

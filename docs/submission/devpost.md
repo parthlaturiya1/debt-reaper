@@ -1,6 +1,6 @@
 # Debt Reaper
 
-Debt Reaper draws your subscriptions and old debts as a haunted graveyard. Every ghost, crack and fog bank is a real number from your data.
+People guess they spend $86 a month on subscriptions. Itemized, it is $219. Debt Reaper draws that hidden money, and your old debts, as a haunted graveyard. Every ghost, crack and fog bank is a real number from your data.
 
 Category: Costume Contest (a polished haunted UI that is honest about its data). Also entering: Best Student Project, Best Demo, Best Kiro Crew App, Bonus Blog, Social Blitz.
 
@@ -20,7 +20,7 @@ Old debts have a second problem. In the US, Regulation F says a collector must n
 
 Both problems are about dates and money that people lose track of. A Halloween graveyard is a good way to show things that are dead but still cost you.
 
-The $86 and $219 numbers are one US survey. They are not a world figure.
+The $86 and $219 numbers are one US survey. They are not a world figure. (Source rows: `docs/research/impact.md`, facts 1, 2, 4, 5.)
 
 ## What it does
 
@@ -46,29 +46,29 @@ Kiro Crew ran the build. Kiro IDE holds the specs, steering and hooks. I am Part
 **Kiro IDE**
 - **Specs.** 4 specs, 60 tasks, 54 ticked: `renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui`. Requirements came before code. Design and task files were added after the engines.
 - **Steering.** 7 files: product (the mapping table), design, architecture, legal-safety, accessibility, mcp, scope-guard.
-- **Hooks.** 4 files. `pre-save-engine` runs the engine tests on save. I saw it run in Kiro IDE (see the video, 64 to 68 s). The other three are written, not seen firing.
+- **Hooks.** 4 files. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (see the video, 47 to 54 s). The others are written, not seen firing.
 - **MCP.** A server with `evaluate_debt`, `subscription_costs`, `rank_priorities` and `list_rules`. It calls the same engines as the app.
 
 **Kiro Crew**
-- **Workers.** One worker per task (R1 to R5, G1, G2, F1 to F4, K1, K2, S1). Each ended with a report in `docs/verification/` that lists what was run and what was not checked.
+- **Workers.** One worker per task, 16 build tasks in all (R = build rounds, G = extras, F = fix rounds, K = Crew app, S = specs). Each ended with a report in `docs/verification/` that lists what was run and what was not checked.
 - **25-judge review boards.** After each round, simulated judges scored five criteria. Their gaps became the next task list. Overall average: 6.40, 6.80, 7.09, 7.50, 7.58. These are simulated reviewers, not real people.
 - **Crew app.** An agent, a skill, two bundled MCP servers and a weekly cron (off by default). See `crew-app/`.
 
-**Tests first.** R1 wrote 148 tests before any engine code. 143 failed on purpose. R2 wrote the engines until all passed. Property tests use fast-check: annualization is linear and monotonic, ghost opacity never falls as unused time grows, later activity never makes a debt more time-barred, priority order is stable when items are added, and a JSON round trip keeps engine results. A CSV round trip is tested too.
+**Tests first.** R1 wrote 148 tests before any engine code. 143 failed on purpose. R2 wrote the engines until all passed. Property tests (`src/engine/properties.test.ts`, fast-check) check rules like these: yearly cost grows in a straight line with the price, a ghost never gets less pale as unused time grows, later activity never makes a debt more time-barred, priority order is stable when items are added, and a JSON round trip keeps engine results. A CSV round trip is tested too.
 
 ## Challenges
 
 - **Wrong legal text at first.** The first rules said a payment always restarts the clock. Secondary sources say a Texas debt buyer cannot revive a debt that way, and a California payment alone does not. The text was fixed from that research. No statute page was read and no lawyer has checked it. The rules stay UNVERIFIED on screen.
-- **Late bugs.** Reviewers found a ghost drawn over the wrong stone, a menu that stayed open, a plain PNG export, and sideways scroll with seven debts. Fixed in F4. The ghost overlap is now labeled, not removed.
-- **Hooks.** One hook matcher failed on Windows backslashes. We fixed it. A hook cannot block a commit, so a git script blocks and the hook only warns.
-- **Lighthouse swings.** 62 to 82 on a busy laptop, 93 to 96 on a quiet one. No code cause was found.
+- **Late bugs.** Reviewers found a ghost drawn over the wrong stone, a menu that stayed open, a plain PNG export, and sideways scroll with seven debts. Fixed in the fourth fix round. The ghost overlap is now labeled, not removed.
+- **Hooks.** One hook matcher failed on Windows backslashes. We fixed it. In my tests a hook only warned; it did not block a commit. A git script does the real block.
+- **Lighthouse swings.** Performance was 62 to 82 on a busy laptop and 93 to 96 on a quiet one. No code cause was found.
 - **An empty README.** Review 4 found `README.md` was 13 bytes. Nobody owned it.
 
 ## Accomplishments
 
-- 264 unit tests and 21 browser tests pass. axe reports 0 violations.
-- 59.8 fps on desktop and 59.9 fps on a phone-size screen over the whole tour, measured in headless Chromium with software rendering.
-- Lighthouse mobile: performance 93 to 96, accessibility 100, best practices 96 (run before the F-round changes).
+- 267 unit tests and 28 browser tests pass. axe reports 0 violations (`docs/verification/f5-report.md`).
+- 59.6 fps on desktop and 59.8 fps on a phone-size screen over the whole tour, measured in headless Chromium with software rendering (`f5-fps.json`).
+- Lighthouse mobile: accessibility 100 and best practices 100 in the latest run. Performance was 77 on a busy laptop and 93 to 96 on a quiet one.
 - 0 requests to other sites in the browser test.
 - Review board overall average rose from 6.40 to 7.58 over five reviews (simulated judges).
 - A Crew app that passed Kiro Crew's own manifest parser and agent validator, with 19 tests.
@@ -109,7 +109,7 @@ Kiro IDE for specs, steering and hooks. Kiro Crew for the workers, the review bo
 Yes, in Kiro Crew. Each task was a worker with a task card. The Crew app has its own agent, `debt-reaper-crew`, with no network tool. The weekly cron runs on the default Kiro Crew agent, not on that one. The agent has only been checked by Kiro Crew's agent validator, not run in a live Kiro Crew.
 
 **Hooks?**
-4 hooks in `.kiro/hooks/`. `pre-save-engine` runs the engine tests on save, and I saw it run in Kiro IDE. `pre-save-ui`, `decoration-audit` and `pre-commit-warn` are written and committed. I did not see them fire. A git script does the real commit block.
+4 hooks in `.kiro/hooks/`: `pre-save-engine`, `pre-save-ui`, `decoration-audit`, `pre-commit-warn`. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the engine tests passed (video, 47 to 54 s). The others are written and committed, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does the real commit block.
 
 **Spec-driven or vibe coding?**
 Spec-driven for the engines: requirements first, then 148 failing tests, then code. Design and task files were written afterwards. The UI spec came after the first UI, so the UI is less strict than the engines.
@@ -118,10 +118,10 @@ Spec-driven for the engines: requirements first, then 148 failing tests, then co
 7 files. `product.md` holds the mapping table every effect must follow. `scope-guard.md` stopped new views and new engines late in the build. `legal-safety.md` bans "pay" and "ignore" wording.
 
 **MCP?**
-A server over the engines, set up in `.kiro/settings/mcp.json`. It has a spawn test. I have not seen it run inside Kiro IDE. The Crew app bundles two MCP servers (`reaper-mcp`, `reaper-watch`).
+A server over the engines, set up in `.kiro/settings/mcp.json`. It has a spawn test. I have not seen it run inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE" --> The Crew app bundles two MCP servers (`reaper-mcp`, `reaper-watch`).
 
 **Property-based tests?**
-Yes, fast-check, in `src/engine/properties.test.ts`. Examples: annualization is linear and monotonic, ghost opacity never falls as unused time grows, later activity never makes a debt more time-barred, priority order is stable when items are added, JSON round trip.
+Yes, fast-check, in `src/engine/properties.test.ts`. Examples: yearly cost grows in a straight line with the price, a ghost never gets less pale as unused time grows, later activity never makes a debt more time-barred, priority order is stable when items are added, JSON round trip.
 
 **Powers?**
 I do not claim any Kiro powers.
@@ -131,10 +131,9 @@ Not in this way. Specs and steering gave workers a written target, so many small
 
 ## Limits
 
-- Limitation rules for India, California and Texas are UNVERIFIED on screen. Most came from secondary sources. No lawyer has checked them.
+- Time-limit rules for India, California and Texas are UNVERIFIED on screen. Most came from secondary sources. No lawyer has checked them.
 - Not legal advice. It never tells you to pay or to ignore a debt.
 - Fps and Lighthouse use software rendering. No real phone, real GPU or screen reader was tested.
 - No real user has tried it. All scores come from simulated reviewers.
 - The page allows inline scripts and styles because GitHub Pages cannot set security headers. It still blocks other websites.
-- The Crew app and MCP server have not been run inside a live Kiro Crew or Kiro IDE.
-- Tour proof numbers are typed constants and can go stale.
+- The Crew app has not been run inside a live Kiro Crew. The MCP server has not been seen running inside Kiro IDE. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE"; keep only "The Crew app has not been run inside a live Kiro Crew." -->
