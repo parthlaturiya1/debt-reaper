@@ -32,8 +32,6 @@ export interface GraveyardProps {
   reveal?: boolean;
   /** Haunt yourself: a new subscription from the quick-add drawer. */
   onAddSub?: (s: Subscription) => void;
-  /** Save my graveyard: export the PNG. */
-  onSave?: () => void;
 }
 
 const TICKS = [0, 7, 30, 90];
@@ -63,7 +61,7 @@ function useCountTo(target: number, fromZero: boolean, reduced: boolean, format:
   }, [target, fromZero, reduced, ms, format]);
   return ref;
 }
-export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false, reduced = false, reveal = false, onAddSub, onSave }: GraveyardProps) {
+export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false, reduced = false, reveal = false, onAddSub }: GraveyardProps) {
   const vms = useMemo(() => subVMs(state), [state]);
   const { placed, maxDays } = useMemo(() => placeStones(vms), [vms]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -168,10 +166,6 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
         </p>
         {reveal && totals.length > 0 && <RevealNotes notes={[headlineNote(ghostCount)]} className="rv-inline" />}
         <p className="fact" data-testid="impact-fact">{IMPACT_FACT.text} <span className="fact-src">{IMPACT_FACT.source}.</span> <a href={IMPACT_FACT.url} target="_blank" rel="noopener noreferrer">source<span className="sr-only"> (opens the C+R Research page)</span></a></p>
-        <div className="head-tools">
-          {onAddSub && <SubQuickAdd taken={state.subs.map((s) => s.id)} onAdd={onAddSub} />}
-          {onSave && <button type="button" className="btn small quiet" onClick={onSave}>Save my graveyard (PNG)</button>}
-        </div>
         <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
       </div>
       <div className="gy-layout">
@@ -236,7 +230,10 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
           </aside>
         )}
       </div>
-      <p className="legend">Left to right: soonest renewal first (the gaps grow with the square root of days). A ghost means no use for 60 days or more: fainter is newer, taller is more paid this cycle. Cracks show a close renewal. Moss shows a big yearly cost.</p>
+      <div className="legend-row">
+        <p className="legend">Left to right: soonest renewal first (the gaps grow with the square root of days). A ghost means no use for 60 days or more: fainter is newer, taller is more paid this cycle. Cracks show a close renewal. Moss shows a big yearly cost.</p>
+        {onAddSub && <div className="head-tools"><SubQuickAdd taken={state.subs.map((s) => s.id)} onAdd={onAddSub} /></div>}
+      </div>
     </section>
   );
 }

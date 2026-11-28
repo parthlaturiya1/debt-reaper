@@ -1,4 +1,4 @@
-﻿---
+---
 inclusion: always
 ---
 # Product
@@ -29,6 +29,9 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Reveal annotation (overlay) | the source value and number of one effect, as text | the same value as the effect it labels (days_until_renewal, annual_cost, days_since_last_use, priority_score, days past the limitation date, limitation expiry date) | text only; shown only while "Reveal the data" is on (button or key R); never a new view. F2: in the Graveyard the notes of one stone stack in a column above it (the row step grows to make room); the fog note also names the fog opacity from the wall curve |
 | Cited fact line (under the headline) | none: one sourced fact for context | docs/research/impact.md fact 1, status VERIFIED there: C+R Research 2022, 1,000 US consumers, $86 guessed vs $219 itemised; a "source" link opens that page | text only; never a claim about law or our users |
 | Legal-help line (time-barred side panel) | none: rule-data text | `LEGAL_HELP_LINE` in `src/engine/rules.ts` ("Get free legal help before you reply."); no organisation is named | rule data |
+| Quick-add drawer (Haunt yourself) | none: a form, not an effect | the typed values only, checked in `src/app/haunt.ts` and passed to the engines unchanged; a debt with no loaded rule gets verdict UNKNOWN ("cannot advise") | text only; never a new view |
+| Saved picture (Save my graveyard, PNG) | the same numbers as the screen | headline sum, annual_cost per stone, ghost opacity and height, renewal-date position (`subVMs`, `placeStones`, `ghostTotals`); drawn locally to a canvas, no network | static picture; file name `debt-reaper-graveyard-YYYY-MM-DD.png` |
+| Judge tour caption and end card | the real numbers of the step it names | headline sum before and after the cancel, top Lantern reason, count of time-barred debts, days left and days past at the crossing (all from the engines on the demo data) | text only; plays the existing effects, adds none; end card text is the tagline |
 | Static scenery (moon, hills, dead trees) | none: static background | none | static, never animated |
 
 ### Motion rows (every animation names its data value)
@@ -52,6 +55,7 @@ Any effect not on this table is a bug. No row, no merge. Formulas: `docs/formula
 | Crossing before/after wipe (Cross the boundary) | the same debt on day 0 and now | days past the limitation date (before: days left on the start date; after: days past) | the day-0 ground state is swept away by a gold line to show the fog for about 1 s; one large banner over the stage states both numbers ("Before 14 days left to After 10 days past", F2) for about 1 s at 2x; skipped under reduced motion |
 | Ghost rises past a stone above it | no new meaning | none (layout only) | only moves a ghost up so it does not cover another stone's name or touch another ghost (F2: `src/ui/layout.ts`); the row step is the largest that fits the stage, so the rows fill it |
 | Reveal annotations draw in (Reveal mode) | the same source value as the effect they label | each note's own row (see Reveal annotation) | thin gold leader line and tag draw in one after another (about 90 ms apart); instant under reduced motion; the notes stay |
-| Copy this line (headline button) | the headline sum as text | headline sum | copies "$654 USD a year in ghosts"; no network |
+| New stone rises (Haunt yourself) | the new item's renewal date | days_until_renewal of the added subscription; same rise as an opening stone, plays once on add | skipped under reduced motion; ghost, headline and Lantern rank follow the existing rows |
+| Tour step changes (caption fade, end card fade-in) | none: story order only | the step's own captioned number | skipped under reduced motion; reduced motion plays stepped slides with a Next button || Copy this line (headline button) | the headline sum as text | headline sum | copies "$654 USD a year in ghosts"; no network |
 
 Reduced motion freezes every row above. The final state still renders: opacity, height, cracks, fog and inscription keep their values.

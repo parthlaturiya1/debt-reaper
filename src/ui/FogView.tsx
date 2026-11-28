@@ -194,7 +194,6 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
           </button>
           <button type="button" className="btn small quiet" disabled={offset === 0} onClick={() => { setOffset(0); setCrossing(false); }}>Reset date</button>
         </div>
-        {onAddDebt && <div className="head-tools"><DebtQuickAdd taken={state.debts.map((d) => d.id)} onAdd={onAddDebt} /></div>}
         <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="debt" onGoto={onGoto} />
       </div>
 
@@ -350,7 +349,10 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
           </aside>
         )}
       </div>
-      <p className="legend">Each block runs from when the clock started (top) to the limitation date (bottom). Gold line: the demo date. Solid ground: a court case is still possible. Fog: likely barred, and thicker the more days have passed since the date.</p>
+      <div className="legend-row">
+        <p className="legend">Each block runs from when the clock started (top) to the limitation date (bottom). Gold line: the demo date. Solid ground: a court case is still possible. Fog: likely barred, and thicker the more days have passed since the date.</p>
+        {onAddDebt && <div className="head-tools"><DebtQuickAdd taken={state.debts.map((d) => d.id)} onAdd={onAddDebt} /></div>}
+      </div>
     </section>
   );
 }

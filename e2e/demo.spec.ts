@@ -102,6 +102,7 @@ test('intro: the line shows, any key skips it, headline reaches its real value',
   await page.keyboard.press('Space');
   await expect(page.getByTestId('intro')).toHaveCount(0);
   await expect(page.getByTestId('headline')).toContainText('$654 a year in ghosts');
+  await page.getByRole('button', { name: 'More' }).click(); // F3: the secondary actions sit behind More on every size
   await page.getByRole('button', { name: 'Replay intro' }).click();
   await expect(page.getByTestId('intro')).toBeVisible();
 });
@@ -236,4 +237,136 @@ test('phone 390x844: first screen shows stones; More opens the tools', async ({ 
   await page.getByRole('button', { name: 'More' }).click();
   await expect(page.getByRole('button', { name: 'Load demo data' })).toBeVisible();
   await noViolations(page, 'phone More open');
+});
+
+// F3: Haunt yourself. Quick-add a subscription and a debt, see the result, reload keeps it, Clear brings the demo back.
+test('F3 quick-add: new stone, ghost, headline, Lantern; debt with no rule; saved; clear', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  await page.getByRole('button', { name: 'Haunt yourself: add a subscription' }).click();
+  const form = page.getByRole('form', { name: 'Add a subscription' });
+  await form.getByRole('button', { name: 'Add to the graveyard' }).click();
+  await expect(form.getByText('Enter a name.')).toBeVisible();
+  await noViolations(page, 'quick-add with errors');
+  await form.getByLabel('Name').fill('Old VPN');
+  await form.getByLabel('Amount').fill('300');
+  await form.getByLabel('Next renewal').fill('2026-12-02');
+  await form.getByLabel('Never used').check();
+  await form.getByRole('button', { name: 'Add to the graveyard' }).click();
+  await expect(page.getByRole('button', { name: /^Old VPN,/ })).toBeVisible();
+  await expect(page.getByTestId('headline')).toContainText('$4254'); // 654 + 300 x 12
+  await expect(page.getByTestId('live')).toContainText('Old VPN added');
+  await page.getByRole('button', { name: 'What should I deal with first?' }).click();
+  await expect(page.getByTestId('headline')).toBeVisible();
+  await page.screenshot({ path: 'docs/screenshots/desktop-quick-add-result.png' });
+  await page.reload();
+  await page.waitForTimeout(500);
+  await expect(page.getByRole('button', { name: /^Old VPN,/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await page.getByRole('button', { name: 'Haunt yourself: add a debt' }).click();
+  const dform = page.getByRole('form', { name: 'Add a debt' });
+  await dform.getByLabel('Label').fill('Mystery bill');
+  await dform.getByLabel('Amount').fill('120');
+  await dform.getByLabel(/^Last activity/).fill('2023-01-01');
+  await page.screenshot({ path: 'docs/screenshots/desktop-quick-add.png' });
+  await noViolations(page, 'debt quick-add open');
+  await dform.getByRole('button', { name: 'Add to Debt Fog' }).click();
+  await expect(page.getByRole('button', { name: /^Mystery bill.*This app cannot advise you/ })).toBeVisible();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Clear my data (back to demo)' }).click();
+  await expect(page.getByRole('button', { name: /^Mystery bill/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Graveyard', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Old VPN,/ })).toHaveCount(0);
+});
+
+// F3: the legend under the stage is fully visible above the footer at 1440x900.
+test('F3 legend is not cut by the footer (desktop)', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  const legend = (await page.locator('.graveyard .legend').boundingBox())!;
+  const foot = (await page.locator('.disclaimer').boundingBox())!;
+  expect(legend.y + legend.height).toBeLessThanOrEqual(foot.y);
+  await page.screenshot({ path: 'docs/screenshots/desktop-graveyard.png' });
+});
+
+// F3: Save my graveyard downloads a real PNG named by date, with no network.
+test('F3 Save my graveyard: a PNG file, dated name, no requests', async ({ page }) => {
+  const foreign: string[] = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1:5179') && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) foreign.push(r.url()); });
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(1500);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'More' }).click().then(() => page.getByRole('button', { name: 'Save graveyard as PNG' }).click())]);
+  expect(dl.suggestedFilename()).toMatch(/^debt-reaper-graveyard-\d{4}-\d{2}-\d{2}\.png$/);
+  const path = await dl.path();
+  const { readFileSync, copyFileSync } = await import('node:fs');
+  const buf = readFileSync(path);
+  expect(buf.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect(buf.length).toBeGreaterThan(8000);
+  copyFileSync(path, 'docs/screenshots/exported-graveyard-sample.png');
+  expect(foreign).toEqual([]);
+});
+
+// F3: Judge tour plays to the end card, restores the user's data, axe clean; ?tour=1 starts it.
+for (const [tag, w, h] of [['desktop', 1440, 900], ['phone 390x844', 390, 844]] as const) {
+  test(`F3 tour (${tag}): plays to the end, restores state, fits the width`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?nointro');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: 'Haunt yourself: add a subscription' }).click();
+    const form = page.getByRole('form', { name: 'Add a subscription' });
+    await form.getByLabel('Name').fill('Mine');
+    await form.getByLabel('Amount').fill('5');
+    await form.getByLabel('Next renewal').fill('2026-12-10');
+    await form.getByLabel('Never used').check();
+    await form.getByRole('button', { name: 'Add to the graveyard' }).click();
+    await page.getByRole('button', { name: 'Take the 30-second tour' }).click();
+    const cap = page.getByTestId('tour-caption');
+    const shots: [RegExp, string][] = [[/Lantern points at Netflix/, 'lantern'], [/falls from \$654 to \$468/, 'cancel'], [/Cross the boundary: Friend loan/, 'cross'], [/Reaper stands/, 'card']];
+    for (const [re, name] of shots) {
+      await expect(cap).toHaveText(re, { timeout: 12000 });
+      if (name === 'cancel') await page.waitForTimeout(1200);
+      if (name === 'card') { await page.waitForTimeout(1500); await noViolations(page, `tour card ${tag}`); }
+      if (w > 800) await page.screenshot({ path: `docs/screenshots/desktop-tour-${name}.png` });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `fits at ${name}`).toBe(true);
+    }
+    await expect(cap).toHaveText('Every ghost is a real financial fact.', { timeout: 8000 });
+    await expect(page.getByTestId('tour-end')).toBeVisible();
+    await expect(page.getByTestId('tour')).toHaveCount(0, { timeout: 8000 });
+    await expect(page.getByRole('button', { name: /^Mine,/ })).toBeVisible();
+    await expect(page.getByTestId('headline')).toContainText('$714'); // 654 + Mine 5 x 12
+    expect(errors).toEqual([]);
+  });
+}
+
+test('F3 tour: ?tour=1 starts it, Esc stops it, keyboard reaches Stop', async ({ page }) => {
+  await page.goto('/?tour=1');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/?tour=1');
+  await expect(page.getByTestId('tour')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop tour' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('tour')).toHaveCount(0);
+});
+
+test('F3 tour under reduced motion is stepped slides', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?tour=1');
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
+  const cap = page.getByTestId('tour-caption');
+  await page.waitForTimeout(1500);
+  await expect(cap).toContainText('haunted');
+  for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await expect(cap).toHaveText('Every ghost is a real financial fact.');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByTestId('tour')).toHaveCount(0);
 });

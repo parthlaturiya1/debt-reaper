@@ -219,7 +219,7 @@ export function App({ intro = false, autoTour = false }: { intro?: boolean; auto
 
       <main id="main" tabIndex={-1}>
         {phase === 'line' ? null : view === 'graveyard' && (
-          <GraveyardView key={introRun} reveal={reveal} counting={phase === 'rise'} reduced={reduced} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onAddSub={addSub} onSave={savePng} />
+          <GraveyardView key={introRun} reveal={reveal} counting={phase === 'rise'} reduced={reduced} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onAddSub={addSub} />
         )}
         {phase !== 'line' && view === 'table' && <TableView state={state} onCancel={cancel} onKeep={keep} />}
         {phase !== 'line' && view === 'fog' && (

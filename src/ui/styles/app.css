@@ -701,3 +701,20 @@ tbody tr:last-child > * { border-bottom: 0; }
 .tour-end { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; background: rgba(11, 13, 18, 0.86); animation: fade-in 600ms ease-out backwards; }
 .tour-end p { margin: 0; padding: 0 24px; text-align: center; font-family: var(--font-display); font-style: italic; font-size: clamp(30px, 6vw, 64px); color: var(--gold); }
 @media (max-width: 760px) { .tour-bar { bottom: 52px; } .tour-hint { display: none; } }
+
+/* F3 compact header: legend row holds the Haunt yourself drawer, so the legend clears the footer at 1440x900 */
+.legend-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; max-width: 1480px; }
+.legend-row .legend { flex: 1 1 auto; margin: 8px 0 0; }
+.legend-row .head-tools { flex: 0 0 auto; margin-top: 4px; }
+@media (min-width: 761px) {
+  .top { padding: 8px 0 4px; align-items: center; }
+  .brand h1 { font-size: 40px; }
+  .tagline { margin: 2px 14px 0 0; font-size: 22px; display: inline-block; }
+  .subtitle { margin: 2px 0 0; display: inline-block; }
+  .view-head { margin-bottom: 2px; }
+  .legend-row .legend { margin-top: 4px; }
+  .qa-body { top: auto; bottom: calc(100% + 6px); left: auto; right: 0; }
+}
+@media (max-width: 760px) { .legend-row { flex-direction: column; gap: 4px; } }
+/* F3: the open Lantern card must not widen the page on a phone (found by the tour test) */
+@media (max-width: 760px) { .lantern-box { flex: 1 1 100%; min-width: 0; max-width: 100%; } .lantern-card, .lantern-reason, .lantern-next { max-width: 100%; min-width: 0; } }
