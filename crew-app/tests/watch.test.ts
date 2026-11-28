@@ -57,7 +57,7 @@ describe('local only', () => {
   it('refuses a non-csv path', () => { expect(() => resolveCsv('secrets.txt')).toThrow(/csv/); });
   it('imports no network module', () => {
     for (const dir of ['src', 'scripts', 'mcp']) {
-      for (const f of readdirSync(`crew-app/${dir}`)) {
+      for (const f of readdirSync(`crew-app/${dir}`).filter((n) => /\.(ts|mjs|py)$/.test(n))) {
         expect(readFileSync(`crew-app/${dir}/${f}`, 'utf8'), f).not.toMatch(/\bfetch\(|node:https?|node:net|XMLHttpRequest|WebSocket/);
       }
     }

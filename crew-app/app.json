@@ -20,36 +20,31 @@
   "skills": ["skills/debt-reaper"],
   "mcpServers": {
     "reaper-mcp": {
-      "command": "npx",
-      "args": ["tsx", "__REPO__/scripts/mcp/reaper-mcp.ts"],
-      "cwd": "__REPO__",
+      "command": "python3",
+      "args": ["mcp/launch.py", "reaper-mcp"],
       "autoApprove": ["evaluate_debt", "subscription_costs", "rank_priorities", "list_rules"]
     },
     "reaper-watch": {
-      "command": "npx",
-      "args": ["tsx", "__REPO__/crew-app/mcp/watch-mcp.ts"],
-      "cwd": "__REPO__",
+      "command": "python3",
+      "args": ["mcp/launch.py", "watch-mcp"],
       "autoApprove": ["weekly_report"]
     }
   },
+  "dependencies": { "commands": ["node"] },
   "crons": [
     {
       "name": "weekly-watch",
       "cron_expr": "0 9 * * 1",
-      "message": "Follow the debt-reaper skill, section 'Weekly watch'. Call weekly_report once. If alerts is empty, produce NO output and stop. Otherwise send ONE short message listing each alert text, then update the dashboard page as the skill says. Never read or write any file except through the tools.",
+      "message": "Follow the debt-reaper skill, section 'Weekly watch'. Call weekly_report once. If alerts is empty, produce NO output and stop. Otherwise send ONE short message listing each alert text and the disclaimer. Never read or write any file except through the tools.",
       "persistent_session": false,
       "silent": true,
       "enabled": false
     }
   ],
-  "dashboard": {
-    "view": "dashboard/view.html",
-    "model": "dashboard/model.json"
-  },
   "useCases": [
     "Find out which of your debts or subscriptions to deal with first, from a CSV that stays on your computer."
   ],
   "configuration": [
-    "Copy crew-app/data/my-data.example.csv to crew-app/data/my-data.csv and fill in your own rows. Replace __REPO__ in this file with the folder where Debt Reaper is cloned."
+    "Needs Node 18+ on PATH. After install, copy data/my-data.example.csv to data/my-data.csv inside the installed app folder and fill in your own rows. The weekly cron stays off until you enable it."
   ]
 }
