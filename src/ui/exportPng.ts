@@ -2,6 +2,7 @@
 // Every number comes from the same view models the screen uses (subVMs, placeStones, ghostTotals).
 import { ghostTotals, moneyText, placeStones, subVMs, TODAY } from '../app/model';
 import type { AppState } from '../app/model';
+import { GHOST_GAP, GROUND, layoutStage, STONE_H, STONE_W } from './layout';
 
 export const PNG_W = 1200;
 export const PNG_H = 675;
@@ -32,6 +33,21 @@ export function twoLines(ctx: CanvasRenderingContext2D, text: string, max: numbe
   return i >= words.length ? [first] : [first, fit(ctx, words.slice(i).join(' '), max)];
 }
 
+/** Largest font size (from max down to min) at which the name fits in at most maxLines lines of max px. Words are never cut with "..." unless even the smallest size fails. */
+export function fitLines(ctx: CanvasRenderingContext2D, text: string, max: number, startPx: number, minPx: number, setFont: (px: number) => void, maxLines = 2): { lines: string[]; size: number } {
+  for (let s = startPx; s >= minPx; s -= 0.5) {
+    setFont(s);
+    if (ctx.measureText(text).width <= max) return { lines: [text], size: s };
+    if (maxLines < 2) continue;
+    const words = text.split(/\s+/).filter(Boolean);
+    for (let cut = 1; cut < words.length; cut++) {
+      const a = words.slice(0, cut).join(' '), b = words.slice(cut).join(' ');
+      if (ctx.measureText(a).width <= max && ctx.measureText(b).width <= max) return { lines: [a, b], size: s };
+    }
+  }
+  setFont(minPx);
+  return { lines: maxLines < 2 ? [fit(ctx, text, max)] : twoLines(ctx, text, max), size: minPx };
+}
 /** Draw the graveyard and return a data URL ("data:image/png;base64,..."). */
 export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = document.createElement('canvas')): string {
   canvas.width = PNG_W;
@@ -65,69 +81,109 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
   const more = totals.slice(1).map((t) => `+ ${moneyText(t.minor, t.currency)} ${t.currency}`).join('   ');
   if (more) { ctx.font = `22px ${SANS}`; ctx.fillStyle = '#b9b6ae'; ctx.fillText(more, 48, 212); }
 
-  // Stones: x from the renewal date (same placement as the screen), rows from lane.
-  const lanes = Math.max(1, ...placed.map((p) => p.lane + 1));
-  const groundY = PNG_H - 96;
-  const stoneW = 104, stoneH = 108;
-  const rowStep = Math.min(130, (groundY - 250) / Math.max(1, lanes));
+  // Stones use the same layout as the screen (layoutStage), scaled by k to fit the poster. Ground and bases stay whole; a ghost keeps its own x and carries its stone name.
+  const items = placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 && !p.vm.cancelled }));
+  const bottomY = PNG_H - 50; // stage bottom (units are measured up from here)
+  const topY = 232;
+  let k = 0.78;
+  let lay = layoutStage(items, PNG_W / k, (bottomY - topY) / k, false);
+  while (k > 0.5 && lay.stageH * k > bottomY - topY + 1) { k = Math.round((k - 0.02) * 100) / 100; lay = layoutStage(items, PNG_W / k, (bottomY - topY) / k, false); }
+  const yOf = (u: number) => bottomY - u * k;
+  const stoneW = STONE_W * k, stoneH = STONE_H * k;
+  const groundTop = yOf(GROUND);
   ctx.fillStyle = '#10141c';
-  ctx.fillRect(0, groundY, PNG_W, PNG_H - groundY);
+  ctx.fillRect(0, groundTop, PNG_W, PNG_H - groundTop);
+  ctx.fillStyle = '#1a2030';
+  ctx.fillRect(0, groundTop, PNG_W, 2);
   for (const p of [...placed].sort((a, b) => b.lane - a.lane)) {
     const cx = (p.x / 100) * PNG_W;
-    const base = groundY - p.lane * rowStep;
+    const base = yOf(GROUND + p.lane * lay.step);
     const x = cx - stoneW / 2, y = base - stoneH;
     ctx.fillStyle = p.vm.cancelled ? '#2a2f3a' : '#232938';
     ctx.strokeStyle = p.vm.cancelled ? '#e0b95a' : '#3a4152';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x, base);
-    ctx.lineTo(x, y + 40);
+    ctx.lineTo(x, y + 40 * k);
     ctx.quadraticCurveTo(x, y, cx, y);
-    ctx.quadraticCurveTo(x + stoneW, y, x + stoneW, y + 40);
+    ctx.quadraticCurveTo(x + stoneW, y, x + stoneW, y + 40 * k);
     ctx.lineTo(x + stoneW, base);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#e8e6e1';
     ctx.textAlign = 'center';
-    ctx.font = `600 14px ${SANS}`;
-    const lines = twoLines(ctx, p.vm.sub.name, stoneW - 14);
-    lines.forEach((ln, k) => ctx.fillText(ln, cx, y + 52 + k * 16));
-    ctx.font = `13px ${SANS}`;
+    const { lines, size } = fitLines(ctx, p.vm.sub.name, stoneW - 12, 14, 9, (s) => { ctx.font = `600 ${s}px ${SANS}`; });
+    ctx.font = `600 ${size}px ${SANS}`;
+    const ty = y + 44 * k + size;
+    lines.forEach((ln, n) => ctx.fillText(ln, cx, ty + n * (size + 2)));
+    ctx.font = `${Math.min(13, Math.max(10, size))}px ${SANS}`;
     ctx.fillStyle = '#b9b6ae';
-    ctx.fillText(p.vm.cancelled ? 'cancelled' : `${p.vm.annualText}/yr`, cx, y + 52 + lines.length * 16 + 4);
+    ctx.fillText(p.vm.cancelled ? 'cancelled' : `${p.vm.annualText}/yr`, cx, ty + lines.length * (size + 2) + 2);
     ctx.textAlign = 'left';
   }
-  // Ghosts last, so a stone of another row never hides one. Each has a tag with its unused days.
+  // Ghosts last, so a stone of another row never hides one. The tag holds the stone name and the unused days, and a thin line runs from the ghost down to its own stone.
+  const tagH = 28, bodyH = 38;
+  const tagW = (p: (typeof placed)[number]): number => {
+    const nm = fitLines(ctx, p.vm.sub.name, stoneW + 8, 12, 8, (s) => { ctx.font = `600 ${s}px ${SANS}`; }, 1);
+    return Math.max(ctx.measureText(nm.lines[0]!).width, ctx.measureText(`unused ${p.vm.daysUnused}d`).width) + 10;
+  };
+  // Tags of neighbouring ghosts must not touch: a later ghost steps up (its line grows) until its tag and body clear the others.
+  const extra = new Map<string, number>();
+  const boxes: { l: number; r: number; top: number; bottom: number }[] = [];
+  const ghostsHere = placed.filter((p) => p.vm.opacity > 0 && !p.vm.cancelled).sort((a, b) => a.x - b.x);
+  for (const p of ghostsHere) {
+    const cx = (p.x / 100) * PNG_W, w = Math.max(tagW(p), 30);
+    const bottom0 = yOf(GROUND + p.lane * lay.step + STONE_H + GHOST_GAP + (8 + 62 * p.vm.height) + (lay.gup[p.vm.sub.id] ?? 0));
+    let up = 0;
+    for (let n = 0; n < 12; n++) {
+      const top = bottom0 - up - tagH - bodyH, bottom = bottom0 - up;
+      const hit = boxes.find((b) => cx - w / 2 < b.r + 4 && b.l < cx + w / 2 + 4 && top < b.bottom + 4 && b.top < bottom + 4);
+      if (!hit) break;
+      up += bottom - hit.top + 6;
+    }
+    extra.set(p.vm.sub.id, up);
+    boxes.push({ l: cx - w / 2, r: cx + w / 2, top: bottom0 - up - tagH - bodyH, bottom: bottom0 - up });
+  }
   for (const p of placed) {
     if (!(p.vm.opacity > 0 && !p.vm.cancelled)) continue;
     const cx = (p.x / 100) * PNG_W;
-    const gy = groundY - p.lane * rowStep - stoneH - 22 - 24 * p.vm.height;
+    const stoneTop = yOf(GROUND + p.lane * lay.step + STONE_H);
+    const tagBottom = yOf(GROUND + p.lane * lay.step + STONE_H + GHOST_GAP + (8 + 62 * p.vm.height) + (lay.gup[p.vm.sub.id] ?? 0)) - (extra.get(p.vm.sub.id) ?? 0);
+    const gy = tagBottom - tagH; // bottom of the ghost body
+    ctx.strokeStyle = 'rgba(159,211,232,0.55)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, tagBottom); ctx.lineTo(cx, stoneTop); ctx.stroke();
+    ctx.setLineDash([]);
     ctx.globalAlpha = Math.max(0.35, p.vm.opacity);
     ctx.fillStyle = '#9fd3e8';
     ctx.beginPath();
-    ctx.moveTo(cx - 14, gy);
-    ctx.lineTo(cx - 14, gy - 22);
-    ctx.quadraticCurveTo(cx - 14, gy - 38, cx, gy - 38);
-    ctx.quadraticCurveTo(cx + 14, gy - 38, cx + 14, gy - 22);
-    ctx.lineTo(cx + 14, gy);
-    ctx.lineTo(cx + 7, gy - 6); ctx.lineTo(cx, gy); ctx.lineTo(cx - 7, gy - 6);
+    ctx.moveTo(cx - 13, gy);
+    ctx.lineTo(cx - 13, gy - 20);
+    ctx.quadraticCurveTo(cx - 13, gy - 36, cx, gy - 36);
+    ctx.quadraticCurveTo(cx + 13, gy - 36, cx + 13, gy - 20);
+    ctx.lineTo(cx + 13, gy);
+    ctx.lineTo(cx + 6, gy - 6); ctx.lineTo(cx, gy); ctx.lineTo(cx - 6, gy - 6);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = '#0b0d12';
-    ctx.fillRect(cx - 7, gy - 28, 4, 6); ctx.fillRect(cx + 3, gy - 28, 4, 6);
+    ctx.fillRect(cx - 6, gy - 26, 4, 6); ctx.fillRect(cx + 2, gy - 26, 4, 6);
     ctx.globalAlpha = 1;
-    ctx.font = `600 12px ${SANS}`;
     ctx.textAlign = 'center';
+    const nm = fitLines(ctx, p.vm.sub.name, stoneW + 8, 12, 8, (s) => { ctx.font = `600 ${s}px ${SANS}`; }, 1);
+    ctx.font = `600 ${nm.size}px ${SANS}`;
     const tag = `unused ${p.vm.daysUnused}d`;
-    const tw = ctx.measureText(tag).width + 10;
-    ctx.fillStyle = 'rgba(11,13,18,0.85)';
-    ctx.fillRect(cx - tw / 2, gy + 3, tw, 16);
+    const tw = Math.max(ctx.measureText(nm.lines[0]!).width, ctx.measureText(tag).width) + 10;
+    ctx.fillStyle = 'rgba(11,13,18,0.9)';
+    ctx.fillRect(cx - tw / 2, gy + 2, tw, tagH - 2);
+    ctx.fillStyle = '#e8e6e1';
+    ctx.fillText(nm.lines[0]!, cx, gy + 14);
+    ctx.font = `600 11px ${SANS}`;
     ctx.fillStyle = '#9fd3e8';
-    ctx.fillText(tag, cx, gy + 15);
+    ctx.fillText(tag, cx, gy + 26);
     ctx.textAlign = 'left';
   }
-
   ctx.fillStyle = '#b9b6ae';
   ctx.font = `15px ${SANS}`;
   ctx.fillText(`Demo date ${TODAY}`, 48, PNG_H - 52);
