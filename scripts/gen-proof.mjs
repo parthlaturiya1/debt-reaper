@@ -31,7 +31,28 @@ export function readProof(root = ROOT) {
   };
 }
 
+/** One source for the README: counts, fps and the newest Lighthouse run (docs/verification/fN-lighthouse*.json, or the newest one of any name). */
+export function readProofJson(root = ROOT) {
+  const dir = join(root, 'docs', 'verification');
+  const { sources } = readProof(root);
+  const fpsFile = JSON.parse(readFileSync(join(dir, sources.fps), 'utf8'));
+  const lhFiles = readdirSync(dir).filter((n) => /lighthouse.*\.json$/.test(n)).sort((a, b) => num(b) - num(a) || b.localeCompare(a));
+  const lh = lhFiles.length ? JSON.parse(readFileSync(join(dir, lhFiles[0]), 'utf8')) : null;
+  const cat = (k) => (lh?.categories?.[k]?.score != null ? Math.round(lh.categories[k].score * 100) : null);
+  const aud = (k) => lh?.audits?.[k]?.numericValue ?? null;
+  const fpsOf = (re) => fpsFile.results?.find((r) => re.test(r.view) && /whole tour/.test(r.label))?.fps ?? null;
+  return {
+    unitTests: Number(/(\d+) unit/.exec(readProof(root).facts[0])?.[1]),
+    browserTests: Number(/(\d+) browser/.exec(readProof(root).facts[0])?.[1]),
+    foreignRequests: Number(/^(\d+)/.exec(readProof(root).facts[1])?.[1] ?? 0),
+    fpsWholeTour: { desktop: fpsOf(/^desktop/), phone: fpsOf(/^phone/), machineCpuBusyPct: fpsFile.machineCpuBusyDuringRunPct ?? null },
+    lighthouse: lh && { file: lhFiles[0], performance: cat('performance'), accessibility: cat('accessibility'), bestPractices: cat('best-practices'), seo: cat('seo'), tbtMs: aud('total-blocking-time') && Math.round(aud('total-blocking-time')), lcpMs: aud('largest-contentful-paint') && Math.round(aud('largest-contentful-paint')), cls: aud('cumulative-layout-shift') },
+    sources: { ...sources, lighthouse: lhFiles[0] ?? null },
+  };
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   writeFileSync(join(ROOT, 'src', 'app', 'proof.generated.json'), JSON.stringify(readProof(), null, 2) + '\n');
-  console.log('proof.generated.json written');
+  writeFileSync(join(ROOT, 'docs', 'verification', 'proof.json'), JSON.stringify(readProofJson(), null, 2) + '\n');
+  console.log('proof.generated.json and docs/verification/proof.json written');
 }

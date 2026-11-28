@@ -35,6 +35,7 @@ export interface GraveyardProps {
 }
 
 const TICKS = [0, 7, 30, 90];
+const FOOTER_ROOM = 54; // fixed footer (46 px) plus a gap
 const pct = (x: number) => `${x}%`;
 
 /** Counts from 0 to target over ms, easing out. Writes the text node directly: no React re-render per frame. */
@@ -71,6 +72,19 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
   const [stageW, setStageW] = useState(1400);
   const [viewH, setViewH] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight));
   useEffect(() => { const on = () => setViewH(window.innerHeight); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  // Page-top of the stage, so the scale-to-fit knows how much room is left above the footer.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [stageTop, setStageTop] = useState(0);
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const read = () => setStageTop(Math.round(el.getBoundingClientRect().top + window.scrollY));
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(read);
+    ro.observe(document.body);
+    return () => ro.disconnect();
+  }, []);
 
   const ranking = useMemo(() => fullRanking(state), [state]);
   const pick = ranking[0] ?? null;
@@ -123,6 +137,8 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
   // Rows spread over the full stage height; a ghost steps up only to clear a stone or another ghost (layout only, see layout.ts).
   const phone = stageW < 800;
   const lay = useMemo(() => layoutStage(placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 && !p.vm.cancelled })), stageW, viewH - 372, reveal), [placed, stageW, viewH, reveal]);
+  // shortcut: on a short laptop screen (768 or less) the whole stage is scaled down to clear the fixed footer, not re-laid out; text shrinks with it (floor 0.7). Upgrade: a row-count aware compact layout.
+  const fit = !phone && !reveal && stageTop > 0 ? Math.min(1, Math.max(0.7, (viewH - stageTop - FOOTER_ROOM) / lay.stageH)) : 1;
   const ghostUp = (p: { vm: { sub: { id: string } } }): number => (phone ? 0 : lay.gup[p.vm.sub.id] ?? 0);
 
   const [copied, setCopied] = useState(false);
@@ -169,8 +185,8 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
         <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
       </div>
       <div className="gy-layout">
-        <div className="stage-wrap">
-          <div ref={stageRef} className={`stage${lit ? ' lantern-on' : ''}${reveal ? ' reveal' : ''}`} style={stageStyle} onPointerMove={onPointer}>
+        <div ref={wrapRef} className={`stage-wrap${fit < 1 ? ' fitted' : ''}`} style={fit < 1 ? { height: Math.ceil(lay.stageH * fit) + 2 } : undefined}>
+          <div ref={stageRef} className={`stage${lit ? ' lantern-on' : ''}${reveal ? ' reveal' : ''}`} style={fit < 1 ? { ...stageStyle, '--fit': fit } as CSSProperties : stageStyle} onPointerMove={onPointer}>
             <Scenery />
             <ul className="stones" aria-label="Subscriptions on a time axis, soonest renewal on the left">
               {placed.map((p, i) => (

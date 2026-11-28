@@ -31,7 +31,7 @@ export function buildTour(demo: AppState = demoState()): TourPlan {
     { id: 'lantern', ms: 3200, caption: `The Lantern points at ${name} first. ${top?.reason ?? ''}` },
     { id: 'cancel', ms: 3600, caption: `Cancel ${name}: the headline falls from ${total(demo)} to ${total(cancelled)} a year in ghosts.` },
     { id: 'reveal', ms: 3000, caption: 'Reveal the data: every mark names the number it comes from.' },
-    { id: 'fog', ms: 3000, caption: `Debt Fog: ${barred} of ${debts.length} debts are time-barred on ${TODAY}. Fog means a court case is likely barred.` },
+    { id: 'fog', ms: 3000, caption: `Debt Fog: ${barred} of ${debts.length} debts are time-barred on ${TODAY}. Time-barred means too old for a court to enforce, likely. That is the fog.` },
     { id: 'cross', ms: 3600, caption: soon ? `Cross the boundary: ${soon.debt.label} goes from ${left} days left to ${CROSS_PAST_DAYS} days past its limitation date.` : 'Cross the boundary.' },
     { id: 'card', ms: 3800, caption: 'The Reaper stands on the date. Its card shows the rule, the source and a script to send.' },
     { id: 'end', ms: 3500, caption: END_LINE },

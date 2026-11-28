@@ -738,3 +738,14 @@ tbody tr:last-child > * { border-bottom: 0; }
 .tour-end-panel { max-width: min(880px, 92vw); padding: 28px 8px; background: #141a26; border: 1px solid var(--gold); border-radius: 12px; }
 .ghost-link { position: absolute; left: 50%; top: 100%; width: 0; height: calc(var(--lift) + var(--gup, 0px) + 18px); border-left: 1px dashed var(--ghost); opacity: 0.55; pointer-events: none; }
 .src-unv::before { content: "UNVERIFIED"; }
+
+/* F6: short laptop screens. The stage is scaled (GraveyardView sets --fit) so every row clears the fixed footer. */
+.stage-wrap.fitted { overflow: hidden; }
+.stage-wrap.fitted .stage { min-width: 0; width: calc(100% / var(--fit)); transform: scale(var(--fit)); transform-origin: 0 0; }
+
+/* F6 fix 3: the add drawer opens in the flow under the stage (never over the stones) */
+.legend-row { flex-wrap: wrap; }
+@media (min-width: 761px) { .legend-row .head-tools { flex: 1 0 100%; justify-content: flex-end; flex-direction: column; align-items: flex-end; } .qa-body { position: static; width: min(600px, 100%); margin-top: 6px; } }
+
+/* F6 fix 4: the Reveal note under the headline floats over the empty sky of the stage, so the head row keeps its height and the stage does not move */
+@media (min-width: 761px) { .view-head > .rv-inline { position: absolute; left: 8px; top: calc(100% + 8px); margin: 0; z-index: 25; } }

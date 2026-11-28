@@ -535,3 +535,69 @@ test('F5 ghost-to-stone line: a lifted ghost has a line that ends at its own sto
   for (const r of rows) { expect(r.dx).toBeLessThanOrEqual(6); expect(r.gap).toBeLessThanOrEqual(8); }
   console.log('lifted ghosts with a line:', rows.length);
 });
+
+// F6 fix 2: on laptop screens the whole graveyard (every stone, ground band) clears the fixed footer without scrolling.
+for (const [w, h] of [[1440, 900], [1366, 768], [1280, 720]] as const) {
+  test(`F6 graveyard fits ${w}x${h}: every stone above the footer, axe clean, no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?nointro');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.waitForTimeout(2600);
+    const m = await page.evaluate(() => {
+      const r = (e: Element) => e.getBoundingClientRect();
+      const foot = r(document.querySelector('footer.disclaimer')!).top;
+      const stones = [...document.querySelectorAll('.tomb')].map(r);
+      return { foot, low: Math.max(...stones.map((s) => s.bottom)), high: Math.min(...stones.map((s) => s.top)), n: stones.length, sw: document.documentElement.scrollWidth, iw: window.innerWidth, scrollY: window.scrollY };
+    });
+    expect(m.n).toBe(9);
+    expect(m.high).toBeGreaterThanOrEqual(0);
+    expect(m.low).toBeLessThanOrEqual(m.foot);
+    expect(m.sw).toBeLessThanOrEqual(m.iw);
+    await noViolations(page, `graveyard ${w}x${h}`);
+    await page.screenshot({ path: `docs/screenshots/desktop-${w}x${h}.png` });
+  });
+}
+
+// F6 fix 4: Reveal does not move the stage.
+test('F6 Reveal mode keeps the stage where it was', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  const top = () => page.evaluate(() => document.querySelector('.stage-wrap')!.getBoundingClientRect().top);
+  const before = await top();
+  await page.keyboard.press('r');
+  await page.waitForTimeout(800);
+  await expect(page.locator('.rv-inline')).toHaveCount(1);
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+});
+
+// F6 fix 3: the add drawer opens under the stage, not over a stone.
+test('F6 the Haunt yourself drawer does not cover any stone', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  await page.getByRole('button', { name: 'Haunt yourself: add a subscription' }).click();
+  const body = (await page.locator('.qa-body').boundingBox())!;
+  const stage = (await page.locator('.stage').boundingBox())!;
+  expect(body.y).toBeGreaterThanOrEqual(stage.y + stage.height - 1);
+});
+
+// F6 fix 6: the status line is cleared on a view change; Cross the boundary says the date moved.
+test('F6 status line: cleared on view change, date-moved line on Cross', async ({ page }) => {
+  await page.goto('/?nointro');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2200);
+  await page.locator('.tomb', { hasText: 'Netflix' }).click();
+  await page.getByRole('button', { name: /^Cancel Netflix/ }).click();
+  await expect(page.getByTestId('live')).toContainText('Netflix cancelled');
+  await page.getByRole('button', { name: 'Debt Fog', exact: true }).click();
+  await expect(page.getByTestId('live')).toHaveText('');
+  const cross = page.getByRole('button', { name: 'Cross the boundary' });
+  for (let i = 0; i < 7 && (await cross.isDisabled()); i++) await page.locator('.fog-col').nth(i).click();
+  await cross.click();
+  await expect(page.getByTestId('live')).toContainText(/Demo date moved to 20\d\d-\d\d-\d\d\./);
+});

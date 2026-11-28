@@ -5,7 +5,7 @@ import type { AppState } from '../app/model';
 import { GHOST_GAP, GROUND, layoutStage, STONE_H, STONE_W } from './layout';
 
 export const PNG_W = 1200;
-export const PNG_H = 675;
+export const PNG_H = 630; // 1200x630: the share-image size
 const TAGLINE = 'Every ghost is a real financial fact.';
 const DISCLAIMER = 'Demo, not legal advice. Your data stays on this device.';
 const SERIF = '"Cormorant Garamond", Georgia, serif';
@@ -154,7 +154,15 @@ export function renderGraveyardPng(state: AppState, canvas: HTMLCanvasElement = 
     ctx.strokeStyle = 'rgba(159,211,232,0.55)';
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(cx, tagBottom); ctx.lineTo(cx, stoneTop); ctx.stroke();
+    // The leader runs only through free air: parts within 8 px of another stone's side are left out.
+    let segs: [number, number][] = [[tagBottom, stoneTop]];
+    for (const q of placed) {
+      if (q === p) continue;
+      const qx = (q.x / 100) * PNG_W, qb = yOf(GROUND + q.lane * lay.step), qt = qb - stoneH;
+      if (Math.abs(qx - cx) >= stoneW / 2 + 8) continue;
+      segs = segs.flatMap(([a, b]): [number, number][] => (qb < a || qt > b ? [[a, b]] : ([[a, Math.min(b, qt)], [Math.max(a, qb), b]] as [number, number][]).filter(([s, e]) => e > s)));
+    }
+    for (const [a, b] of segs) { ctx.beginPath(); ctx.moveTo(cx, a); ctx.lineTo(cx, b); ctx.stroke(); }
     ctx.setLineDash([]);
     ctx.globalAlpha = Math.max(0.35, p.vm.opacity);
     ctx.fillStyle = '#9fd3e8';

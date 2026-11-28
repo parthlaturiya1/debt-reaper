@@ -64,7 +64,7 @@ export function App({ intro = false, autoTour = false }: { intro?: boolean; auto
   }, [reveal, view, phase]);
 
   // The More menu is a control: it closes after any action, on a view change and on Esc.
-  useEffect(() => { setMore(false); }, [view]);
+  useEffect(() => { setMore(false); setMessage(''); }, [view]); // a status line belongs to the view it was said in
   useEffect(() => {
     if (!more) return;
     const on = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMore(false); document.querySelector<HTMLElement>('.more-btn')?.focus(); } };

@@ -178,6 +178,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
     if (crossTarget === null) return;
     setBaseOffset(offset);
     setOffset(crossTarget);
+    onMessage(`Demo date moved to ${formatDay(parseDay(TODAY) + crossTarget)}.`);
     setCardOpen(false);
     setCrossing(!reduced);
     const wait = reduced ? 0 : 1500 / speed;
