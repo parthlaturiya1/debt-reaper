@@ -51,15 +51,15 @@ I also made a small **Kiro Crew app**. Once a week it reads your own CSV and sen
 
 ## Proof
 
-- 267 unit tests and 28 browser tests pass. axe finds 0 problems.
-- The whole tour ran at 59.6 fps on desktop and 59.8 on a phone-size screen. I measured in headless Chromium with software rendering, so treat it as a floor.
-- Lighthouse: accessibility 100 and best practices 100. Performance was 77 on a busy laptop and 93 to 96 on a quiet one.
+- 272 unit tests and 34 browser tests pass. axe finds 0 problems.
+- The whole tour ran at 59.9 fps on desktop and 60 on a phone-size screen. I measured in headless Chromium with software rendering, so treat it as a floor.
+- Lighthouse: accessibility 100, best practices 100 and SEO 91. Performance was 88 to 98 depending on machine load, and 98 on a quiet run.
 
 ## What did not work
 
 - **The first legal text was wrong.** It said a payment always restarts the clock. Secondary sources say that in Texas a debt buyer cannot restart a debt this way, and that in California a payment alone does not. I have not checked the statutes myself, and no lawyer has. The rules stay UNVERIFIED on screen.
 - **Reviewers found real bugs late:** a ghost over the wrong stone and a menu that stayed open.
-- **Lighthouse swung** with machine load, from 62 to 96.
+- **Lighthouse swung** with machine load, from 62 to 98.
 - **The README was empty** until a review found it.
 
 ## Limits

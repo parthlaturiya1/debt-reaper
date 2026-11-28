@@ -31,7 +31,7 @@ GitWarren clip: only if it works on camera and you can say what it did. Put it a
 - The hook row says only what the clip shows: 2 hooks triggered, tests passed. Do not name the second hook unless the clip shows its name.
 - The MCP server has not been seen running in Kiro IDE. Keep it out unless you record it running. <!-- MCP-CLIP: if confirmed, replace with "I recorded it answering inside Kiro IDE", delete this line and add a row "MCP: ask Kiro IDE for a debt verdict" in the 40-54 s block (cut clip 2 to 3 s) -->
 - Do not show a freeze-frame of the tour end card (review 4 note N4: it was cluttered; F5 changed it to a solid panel, so check the new one first).
-- The 59.6 fps number is for the description only: "headless Chromium, software rendering".
+- The 59.9 fps number is for the description only: "headless Chromium, software rendering".
 - Use the demo CSV in the Crew app clip, so no real data shows.
 - Record at the screen size the app was built for. Check the live URL works first.
 - The "$654 to $468" numbers come from the tour run in `docs/verification/review-4.md`. The app shows them live. Check them on camera.

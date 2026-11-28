@@ -59,14 +59,14 @@ Kiro Crew ran the build. Kiro IDE holds the specs, steering and hooks. I am Part
 - **Wrong legal text at first.** The first rules said a payment always restarts the clock. Secondary sources say a Texas debt buyer cannot revive a debt that way, and a California payment alone does not. The text was fixed from that research. No statute page was read and no lawyer has checked it. The rules stay UNVERIFIED on screen.
 - **Late bugs.** Reviewers found a ghost drawn over the wrong stone, a menu that stayed open, a plain PNG export, and sideways scroll with seven debts. Fixed in the fourth fix round. The ghost overlap is now labeled, not removed.
 - **Hooks.** One hook matcher failed on Windows backslashes. We fixed it. In my tests a hook only warned; it did not block a commit. A git script does the real block.
-- **Lighthouse swings.** Performance was 62 to 82 on a busy laptop and 93 to 96 on a quiet one. No code cause was found.
+- **Lighthouse swings.** Performance was 62 to 82 on a busy laptop in early runs. The latest three runs scored 88, 98 and 98. No code cause was found.
 - **An empty README.** Review 4 found `README.md` was 13 bytes. Nobody owned it.
 
 ## Accomplishments
 
-- 267 unit tests and 28 browser tests pass. axe reports 0 violations (`docs/verification/f5-report.md`).
-- 59.6 fps on desktop and 59.8 fps on a phone-size screen over the whole tour, measured in headless Chromium with software rendering (`f5-fps.json`).
-- Lighthouse mobile: accessibility 100 and best practices 100 in the latest run. Performance was 77 on a busy laptop and 93 to 96 on a quiet one.
+- 272 unit tests and 34 browser tests pass. axe reports 0 violations (`docs/verification/f6-report.md`).
+- 59.9 fps on desktop and 60 fps on a phone-size screen over the whole tour, measured in headless Chromium with software rendering (`f6-fps.json`).
+- Lighthouse mobile: accessibility 100, best practices 100 and SEO 91 in the latest run. Performance was 88 to 98 depending on machine load, and 98 on a quiet run.
 - 0 requests to other sites in the browser test.
 - Review board overall average rose from 6.40 to 7.58 over five reviews (simulated judges).
 - A Crew app that passed Kiro Crew's own manifest parser and agent validator, with 19 tests.

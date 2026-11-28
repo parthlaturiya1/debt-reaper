@@ -58,11 +58,11 @@ The idea: draw both as a graveyard. The rule is "no decoration without data": ev
 
 | Check | Result | File |
 |---|---|---|
-| Unit tests | 267 passed (18 files) | `docs/verification/f5-report.md` |
-| Browser tests | 28 passed, axe 0 violations | `f5-report.md` |
-| Frames per second, whole tour | 59.6 desktop, 59.8 phone (headless, software rendering) | `f5-fps.json` |
-| Lighthouse mobile | accessibility 100, best practices 100. Performance 77 on a busy laptop, 93 to 96 on a quiet one | `f5-report.md`, `r4b-report.md`, `g1-report.md` |
-| Requests to other sites | 0 | `f5-report.md` |
+| Unit tests | 272 passed (19 files) | `docs/verification/f6-report.md` |
+| Browser tests | 34 passed, axe 0 violations, 0 foreign requests | `f6-report.md` |
+| Frames per second, whole tour | 59.9 desktop, 60 phone (headless, software rendering) | `f6-fps.json` |
+| Lighthouse mobile | accessibility 100, best practices 100, SEO 91. Performance 88 to 98 depending on machine load (98 on a quiet run) | `f6-report.md`, `f6-lighthouse.json` |
+| Requests to other sites | 0 | `f6-report.md` |
 
 ### Score journey
 
@@ -84,7 +84,7 @@ These are simulated judges. A write-up score of 9 was not reached on paper (`boa
 - **One hook path matcher failed on Windows backslashes.** It was fixed (`c07786d`, `eac0569`). In my tests a hook only warned; it did not block a commit. So a git script does the real block and the hook only warns.
 - **Reviewers found real bugs late.** A ghost drew over the wrong stone, the More menu stayed open, the PNG was plainer than the app, and Debt Fog scrolled sideways with seven debts. F4 fixed them. The ghost overlap is now labelled, not removed.
 - **The legal rules were partly wrong at first.** The first rules said paying always restarts the clock. Secondary sources say a Texas debt buyer cannot revive a debt that way, and a California payment alone does not. No statute page was read and no lawyer has checked it. The rules stay UNVERIFIED on screen.
-- **Lighthouse swung with machine load.** It scored 62 to 82 on a busy laptop and 93 to 96 on a quiet one. No code cause was found.
+- **Lighthouse swung with machine load.** It scored 62 to 82 on a busy laptop in early runs. The latest three runs scored 88, 98 and 98. No code cause was found.
 - **Tour proof numbers were typed constants.** F5 now generates them from the reports (`scripts/gen-proof.mjs`).
 - **The README was empty** until review 4 found it. Nobody owned it.
 - **The Crew app was never installed in a live Kiro Crew.** It passed Kiro Crew's own manifest parser and agent validator only (`docs/verification/k2-report.md`).
