@@ -11,10 +11,10 @@ export const RULES: JurisdictionRule[] = [
     restartOnlyBeforeExpiry: true,
     ceaseContactApplies: false,
     illustrative: true,
-    restartWarning: 'A payment or a written acknowledgment may restart the clock in some places. Read before you reply.',
-    restartGloss: 'In plain words: paying can start the clock again.',
+    restartWarning: 'A signed acknowledgment, or a payment you sign for, may restart the clock, but only if made before the date. Read before you reply.',
+    restartGloss: 'In plain words: a signed letter, or a payment you sign for, can start the clock again.',
     sourceNote:
-      'Limitation Act 1963, Schedule, Art. 19 (suit for money lent, 3 years; secondary sources only). UNVERIFIED: exact Art. 19/20 wording and the start point (loan date vs demand). Sec. 18 (written signed acknowledgment) and Sec. 19 (part payment, with acknowledgment) give a fresh period only if made before the period ends. After expiry a new written promise is needed (Contract Act Sec. 25(3), UNVERIFIED). No "cease contact" right is cited for India.',
+      'Limitation Act 1963, Schedule, Art. 19 (suit for money lent): 3 years from when the loan is made (secondary sources; schedule text not read, UNVERIFIED). Sec. 18: a signed written acknowledgment made before the period ends starts a fresh period. Sec. 19: a payment made before the period ends starts a fresh period only if the payer writes or signs an acknowledgment of it (Sec. 18 and 19 read on a mirror, not indiacode). After expiry, only a new signed written promise to pay counts (Contract Act Sec. 25(3), secondary). Art. 20 (loan payable on demand) not checked. No "cease contact" right is cited for India.',
   },
   {
     id: 'US-CA-CCP337',
@@ -25,10 +25,10 @@ export const RULES: JurisdictionRule[] = [
     restartOnlyBeforeExpiry: false,
     ceaseContactApplies: true,
     illustrative: true,
-    restartWarning: 'A payment or a written acknowledgment may restart the clock in some places. Read before you reply.',
-    restartGloss: 'In plain words: paying can start the clock again.',
+    restartWarning: 'A signed writing may restart the clock. A payment alone does not. Read before you reply.',
+    restartGloss: 'In plain words: a payment alone does not start the clock again. A signed writing can.',
     sourceNote:
-      'Cal. Code Civ. Proc. 337 (4 years, written contract; oral is 2 years under 339). New period needs a signed writing (CCP 360.5). UNVERIFIED: statute text read only via secondary sources. Cease contact: FDCPA 15 U.S.C. 1692c(c) applies to third-party collectors.',
+      'Cal. Code Civ. Proc. 337: 4 years on a written contract (secondary; leginfo blocked, UNVERIFIED). Oral or implied contract is 2 years under 339 (secondary). CCP 360 (read on a mirror): an acknowledgment or promise needs a signed writing, and a payment never revives a claim that is already barred. CCP 360.5 (secondary): a waiver of the limitation defence must be written and signed. Cease contact: FDCPA 15 U.S.C. 1692c(c) (not read, UNVERIFIED). Reg F 12 CFR 1006.26(b) (read on Cornell LII): a debt collector may not sue or threaten to sue on a time-barred debt.',
   },
   {
     id: 'US-TX-CPRC16004',
@@ -39,10 +39,10 @@ export const RULES: JurisdictionRule[] = [
     restartOnlyBeforeExpiry: false,
     ceaseContactApplies: true,
     illustrative: true,
-    restartWarning: 'A payment or a written acknowledgment may restart the clock in some places. Read before you reply.',
-    restartGloss: 'In plain words: paying can start the clock again.',
+    restartWarning: 'A written, signed acknowledgment may restart the clock, but not for a debt buyer. Read before you reply.',
+    restartGloss: 'In plain words: it depends who is collecting. A debt buyer cannot start the clock again by payment or by a promise.',
     sourceNote:
-      'Tex. Civ. Prac. & Rem. Code 16.004 and 16.051 (4 years). Written acknowledgment can revive (16.065). Fin. Code 392.307: a payment does not restart the clock for debt buyers; for others it varies. UNVERIFIED: statute text read only via secondary sources. Cease contact: FDCPA 15 U.S.C. 1692c(c).',
+      'Tex. Civ. Prac. & Rem. Code 16.004(a)(3): suit on a debt within 4 years after the claim accrues (read on texas.public.law). 16.051 not read, UNVERIFIED. 16.065: after the claim is due, an acknowledgment only counts if written and signed. Fin. Code 392.307(c)-(d): a debt buyer cannot sue after the period ends, and payment, oral or written reaffirmation, or other activity does not revive the barred debt (read on texas.public.law). For a collector who is not a debt buyer, the effect of payment is not checked, UNVERIFIED. Cease contact: FDCPA 15 U.S.C. 1692c(c) (not read, UNVERIFIED). Reg F 12 CFR 1006.26(b): no suit or threat of suit on a time-barred debt.',
   },
 ];
 
