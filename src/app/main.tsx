@@ -5,8 +5,9 @@ import '../ui/styles/tokens.css';
 import '../ui/styles/app.css';
 import { App } from './App';
 
+const q = new URLSearchParams(window.location.search);
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <App intro={!new URLSearchParams(window.location.search).has('nointro')} />
+    <App intro={!q.has('nointro')} autoTour={q.get('tour') === '1'} />
   </StrictMode>,
 );

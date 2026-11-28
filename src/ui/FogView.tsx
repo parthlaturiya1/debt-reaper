@@ -6,12 +6,14 @@ import { addYears, diffDays, formatDay, parseDay } from '../engine/dates';
 import { verdictLabel } from '../engine/limitation';
 import { LEGAL_HELP_LINE } from '../engine/rules';
 import { hedgeVerdict } from './wording';
-import { fogWall } from './fogCurve';
+import { CROSS_PAST_DAYS, fogWall } from './fogCurve';
 export { fogWall };
 import { Lantern, lanternRadius } from './Lantern';
 import type { Domain } from './Lantern';
 import { ResponseCard, PAYMENT_WARNING } from './ResponseCard';
 import { Scenery } from './Scenery';
+import { DebtQuickAdd } from './QuickAdd';
+import type { Debt } from '../engine/types';
 import { debtNotes, reaperNote, RevealNotes } from './reveal';
 
 // Geometry (px). Time runs downward. Top of a block = clock start, bottom = limitation expiry.
@@ -21,7 +23,6 @@ const HEADER_H = 156;
 const AREA_H = 400;
 const MAX_OFFSET = 120; // the demo date control reaches 120 days past DEMO_TODAY
 const VIEW_DAYS = 5 * 365; // shortcut: fixed 5-year window; older blocks are clipped and marked, widen when real data needs it
-const CROSS_PAST_DAYS = 10; // Cross the boundary lands this many days past the limitation date (fog strength then follows fogStrength)
 const FOG_RAMP_DAYS = 30; // fog strength grows with days past expiry and is full at this many days
 const FOG_FLOOR = 0.5; // a time-barred block is never fainter than this, so the verdict stays readable
 const REAPER_W = 108;
@@ -77,9 +78,11 @@ export interface FogProps {
   reduced: boolean;
   /** Reveal mode: every effect shows the number it comes from. */
   reveal?: boolean;
+  /** Haunt yourself: a new debt from the quick-add drawer. */
+  onAddDebt?: (d: Debt) => void;
 }
 
-export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, reduced, reveal = false }: FogProps) {
+export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, reduced, reveal = false, onAddDebt }: FogProps) {
   const [offset, setOffset] = useState(0);
   const today = formatDay(parseDay(TODAY) + offset);
   const vms = useMemo(() => debtVMs(state, today), [state, today]);
@@ -191,6 +194,7 @@ export function FogView({ state, lantern, onLantern, onGoto, onMessage, speed, r
           </button>
           <button type="button" className="btn small quiet" disabled={offset === 0} onClick={() => { setOffset(0); setCrossing(false); }}>Reset date</button>
         </div>
+        {onAddDebt && <div className="head-tools"><DebtQuickAdd taken={state.debts.map((d) => d.id)} onAdd={onAddDebt} /></div>}
         <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="debt" onGoto={onGoto} />
       </div>
 

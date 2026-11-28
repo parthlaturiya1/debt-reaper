@@ -586,7 +586,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 @media (max-width: 760px) { .xbanner { left: 8px; right: 8px; transform: none; white-space: normal; flex-wrap: wrap; font-size: 20px; gap: 6px 10px; padding: 8px 12px; } }
 
 /* graveyard poster: stage height and row step come from layout.ts (rows fill the stage; ghosts clear stones and each other) */
-@media (min-width: 761px) { .stage { height: var(--stage-h, max(440px, calc(100vh - 318px))); } }
+@media (min-width: 761px) { .stage { height: var(--stage-h, max(440px, calc(100vh - 372px))); } }
 .ghost-tag { width: 64px; margin-left: -4px; white-space: normal; text-align: center; line-height: 1.15; font-size: 14px; padding: 1px 2px; }
 .ghost-tag .d { display: block; }
 /* Reveal in the graveyard: one stacked column of notes above each stone, in the room the row step reserves */
@@ -653,3 +653,51 @@ tbody tr:last-child > * { border-bottom: 0; }
 /* Reveal in Debt Fog: notes wrap to the column width so they never reach the next column */
 .rv-fogcol .rv-tag, .rv-reaper .rv-tag { white-space: normal; width: auto; max-width: 124px; }
 .rv-reaper .rv-tag { max-width: 150px; }
+
+/* F3 header: views and the three main actions stay in view; the rest sits behind More (a control, not a view) */
+.header-right { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.header-actions .btn.small { min-height: 40px; }
+.more-btn { display: inline-flex; }
+.header-right .toolbar { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: max-content; max-width: min(460px, 92vw); flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; margin: 0; background: var(--bg-1); border: 1px solid var(--gold); border-radius: 8px; }
+.header-right .toolbar.open { display: flex; }
+.header-right .toolbar .today { margin: 0 0 4px; }
+.header-right .toolbar .btn { justify-content: flex-start; text-align: left; }
+.tour-btn { font-weight: 600; }
+@media (max-width: 760px) {
+  .header-right { align-items: stretch; }
+  .header-actions { flex: 1 0 100%; flex-wrap: nowrap; gap: 6px; }
+  .header-actions .btn.small { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; }
+  .header-actions .reveal-btn kbd { display: none; }
+  .header-actions .more-btn { flex: 0 0 auto; }
+  .header-right .toolbar { position: static; width: auto; max-width: none; flex: 1 0 100%; flex-direction: row; flex-wrap: wrap; }
+  .header-right .toolbar .today { flex: 1 0 100%; }
+}
+
+/* Haunt yourself: quick-add drawer inside the view header */
+.head-tools { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qa-body { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; width: min(600px, 92vw); padding: 12px; background: var(--bg-1); border: 1px solid var(--gold); border-radius: 8px; }
+.qa-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.qa-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.qa-field label { font-size: 14px; color: var(--text-dim); }
+.qa-field input, .qa-field select { min-height: 40px; padding: 6px 10px; background: var(--bg-0); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 15px; min-width: 0; }
+.qa-field input[aria-invalid="true"], .qa-field select[aria-invalid="true"] { border-color: var(--blood); }
+.qa-field input:disabled { opacity: 0.5; }
+.qa-err { margin: 0; font-size: 14px; color: var(--blood-text); }
+.qa-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); align-self: end; min-height: 40px; }
+.qa-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.qa-hint { font-size: 14px; color: var(--text-dim); }
+@media (max-width: 760px) {
+  .qa-body { position: static; width: auto; margin-top: 6px; }
+  .qa-form { grid-template-columns: 1fr; }
+  .head-tools { flex: 1 0 100%; }
+}
+
+/* Judge tour */
+.tour-bar { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: 70; width: min(820px, calc(100vw - 24px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; background: rgba(18, 21, 29, 0.96); border: 1px solid var(--gold); border-radius: 10px; }
+.tour-caption { margin: 0; flex: 1 1 360px; font-size: 18px; line-height: 1.4; color: var(--text); }
+.tour-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tour-count, .tour-hint { font-size: 14px; color: var(--text-dim); }
+.tour-end { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; background: rgba(11, 13, 18, 0.86); animation: fade-in 600ms ease-out backwards; }
+.tour-end p { margin: 0; padding: 0 24px; text-align: center; font-family: var(--font-display); font-style: italic; font-size: clamp(30px, 6vw, 64px); color: var(--gold); }
+@media (max-width: 760px) { .tour-bar { bottom: 52px; } .tour-hint { display: none; } }

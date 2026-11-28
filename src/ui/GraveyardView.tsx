@@ -11,6 +11,8 @@ import { copyText } from './ResponseCard';
 import { headlineNote, RevealNotes, stoneNotes } from './reveal';
 import { layoutStage, STONE_W } from './layout';
 import { IMPACT_FACT } from '../app/facts';
+import { SubQuickAdd } from './QuickAdd';
+import type { Subscription } from '../engine/types';
 
 export interface GraveyardProps {
   state: AppState;
@@ -28,6 +30,10 @@ export interface GraveyardProps {
   reduced?: boolean;
   /** Reveal mode: every effect shows the number it comes from. */
   reveal?: boolean;
+  /** Haunt yourself: a new subscription from the quick-add drawer. */
+  onAddSub?: (s: Subscription) => void;
+  /** Save my graveyard: export the PNG. */
+  onSave?: () => void;
 }
 
 const TICKS = [0, 7, 30, 90];
@@ -57,7 +63,7 @@ function useCountTo(target: number, fromZero: boolean, reduced: boolean, format:
   }, [target, fromZero, reduced, ms, format]);
   return ref;
 }
-export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false, reduced = false, reveal = false }: GraveyardProps) {
+export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKeep, onFocusReturned, lantern, onLantern, onGoto, counting = false, reduced = false, reveal = false, onAddSub, onSave }: GraveyardProps) {
   const vms = useMemo(() => subVMs(state), [state]);
   const { placed, maxDays } = useMemo(() => placeStones(vms), [vms]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -118,7 +124,7 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
 
   // Rows spread over the full stage height; a ghost steps up only to clear a stone or another ghost (layout only, see layout.ts).
   const phone = stageW < 800;
-  const lay = useMemo(() => layoutStage(placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 && !p.vm.cancelled })), stageW, viewH - 318, reveal), [placed, stageW, viewH, reveal]);
+  const lay = useMemo(() => layoutStage(placed.map((p) => ({ id: p.vm.sub.id, x: p.x, lane: p.lane, height: p.vm.height, ghost: p.vm.opacity > 0 && !p.vm.cancelled })), stageW, viewH - 372, reveal), [placed, stageW, viewH, reveal]);
   const ghostUp = (p: { vm: { sub: { id: string } } }): number => (phone ? 0 : lay.gup[p.vm.sub.id] ?? 0);
 
   const [copied, setCopied] = useState(false);
@@ -162,6 +168,10 @@ export function GraveyardView({ state, justBuried, returnFocusId, onCancel, onKe
         </p>
         {reveal && totals.length > 0 && <RevealNotes notes={[headlineNote(ghostCount)]} className="rv-inline" />}
         <p className="fact" data-testid="impact-fact">{IMPACT_FACT.text} <span className="fact-src">{IMPACT_FACT.source}.</span> <a href={IMPACT_FACT.url} target="_blank" rel="noopener noreferrer">source<span className="sr-only"> (opens the C+R Research page)</span></a></p>
+        <div className="head-tools">
+          {onAddSub && <SubQuickAdd taken={state.subs.map((s) => s.id)} onAdd={onAddSub} />}
+          {onSave && <button type="button" className="btn small quiet" onClick={onSave}>Save my graveyard (PNG)</button>}
+        </div>
         <Lantern on={lantern} onToggle={onLantern} ranking={ranking} scope="subscription" onGoto={onGoto} />
       </div>
       <div className="gy-layout">

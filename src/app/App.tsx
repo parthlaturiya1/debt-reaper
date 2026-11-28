@@ -4,7 +4,12 @@ import { GraveyardView } from '../ui/GraveyardView';
 import { TableView } from '../ui/TableView';
 import { FogView } from '../ui/FogView';
 import type { Domain } from '../ui/Lantern';
-import { announceCancel, demoState, loadState, saveState, TODAY } from './model';
+import { announceCancel, demoState, loadState, saveState, STORAGE_KEY, subVMs, TODAY } from './model';
+import { buildTour } from './tour';
+import type { TourPlan } from './tour';
+import { Tour } from '../ui/Tour';
+import { saveGraveyardPng } from '../ui/exportPng';
+import type { Debt, Subscription } from '../engine/types';
 import type { AppState, SubVM } from './model';
 
 type View = 'graveyard' | 'fog' | 'table';
@@ -17,7 +22,7 @@ function prefersReduced(): boolean {
 type Phase = 'line' | 'rise' | 'done';
 const INTRO_LINE_MS = 2500;
 
-export function App({ intro = false }: { intro?: boolean } = {}) {
+export function App({ intro = false, autoTour = false }: { intro?: boolean; autoTour?: boolean } = {}) {
   const [state, setState] = useState<AppState>(() => loadState());
   const [view, setView] = useState<View>('graveyard');
   const [message, setMessage] = useState('');
@@ -26,14 +31,17 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
   const [returnFocusId, setReturnFocusId] = useState<string | null>(null);
   const [reduced, setReduced] = useState(prefersReduced);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [phase, setPhase] = useState<Phase>(() => (intro && !prefersReduced() ? 'line' : 'done'));
+  const [phase, setPhase] = useState<Phase>(() => (intro && !autoTour && !prefersReduced() ? 'line' : 'done'));
   const [introRun, setIntroRun] = useState(0);
 
   const [more, setMore] = useState(false); // phone only: secondary actions sit behind one More control (a control, not a view)
   const [reveal, setReveal] = useState(false);
   const toggleReveal = useCallback(() => setReveal((v) => !v), []);
 
-  useEffect(() => saveState(state), [state]);
+  // The tour shows demo data in memory only; the user's own data stays in storage until the tour restores it.
+  const [tour, setTour] = useState<TourPlan | null>(null);
+  const snap = useRef<{ state: AppState; view: View; lantern: boolean; reveal: boolean } | null>(null);
+  useEffect(() => { if (!tour) saveState(state); }, [state, tour]);
 
   // Key R toggles Reveal mode (not while typing, not with a modifier key).
   useEffect(() => {
@@ -112,6 +120,60 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
     setMessage('Demo data loaded.');
   };
 
+  const clearMine = () => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* private mode */ }
+    setState((s) => ({ ...demoState(), speed: s.speed }));
+    setJustBuried(null);
+    setMessage('Your data was cleared from this device. The demo is back.');
+  };
+
+  const addSub = (sub: Subscription) => {
+    setState((s) => ({ ...s, subs: [...s.subs, sub] }));
+    const vm = subVMs({ ...state, subs: [...state.subs, sub] }).find((v) => v.sub.id === sub.id);
+    setMessage(`${sub.name} added. It renews in ${vm?.daysUntil} days.${vm && vm.opacity > 0 ? ` Unused ${vm.daysUnused} days, so it is a ghost.` : ''} Saved on this device.`);
+    setReturnFocusId(sub.id);
+  };
+  const addDebt = (debt: Debt) => {
+    setState((s) => ({ ...s, debts: [...s.debts, debt] }));
+    setMessage(`${debt.label} added to Debt Fog. Saved on this device.`);
+  };
+  const savePng = () => {
+    try { setMessage(`Saved ${saveGraveyardPng(state)}. Made on this device, nothing was uploaded.`); } catch (e) { setMessage(`Could not save the picture: ${(e as Error).message}`); }
+  };
+
+  // Judge tour: swap in the demo data, play, then put the user's own state back.
+  const startTour = useCallback(() => {
+    if (snap.current) return;
+    snap.current = { state, view, lantern, reveal };
+    setState(demoState());
+    setPhase('done');
+    setTour(buildTour());
+    setMore(false);
+  }, [state, view, lantern, reveal]);
+  const endTour = useCallback(() => {
+    const s = snap.current;
+    snap.current = null;
+    setTour(null);
+    if (!s) return;
+    setState(s.state); setView(s.view); setLantern(s.lantern); setReveal(s.reveal);
+    setJustBuried(null);
+    setMessage('Tour finished. Your own data is back.');
+  }, []);
+  const started = useRef(false);
+  useEffect(() => { if (autoTour && !started.current) { started.current = true; startTour(); } }, [autoTour, startTour]);
+  const tourApi = {
+    view: setView,
+    lantern: setLantern,
+    reveal: setReveal,
+    cancel: (id: string) => {
+      const vm = subVMs(demoState()).find((v) => v.sub.id === id);
+      if (!vm) return;
+      setState((s) => (s.cancelled[id] ? s : { ...s, cancelled: { ...s.cancelled, [id]: { at: TODAY, saved: vm.annual } } }));
+      setMessage(announceCancel(vm));
+      setJustBuried(id);
+    },
+  };
+
   const clearFocus = useCallback(() => setReturnFocusId(null), []);
   const toggleLantern = useCallback(() => setLantern((v) => !v), []);
   const goto = useCallback((d: Domain) => setView(d === 'debt' ? 'fog' : 'graveyard'), []);
@@ -131,20 +193,25 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
           <button type="button" aria-pressed={view === 'fog'} onClick={() => setView('fog')}>Debt Fog</button>
           <button type="button" className="table-toggle" aria-pressed={view === 'table'} onClick={() => setView('table')}>Table view</button>
         </nav>
-      <button type="button" className="btn small more-btn" aria-expanded={more} aria-controls="demo-tools" onClick={() => setMore((v) => !v)}>{more ? 'Less' : 'More'}</button>
-      <section id="demo-tools" className={`toolbar${more ? ' open' : ''}`} aria-label="Demo tools">
-        <span className="today">{view === 'fog' ? 'Move the demo date below to watch the fog form.' : `Demo date: ${TODAY}`}</span>
-        <label className="btn small file">
-          Import CSV
-          <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={onFile} />
-        </label>
-        <button type="button" className="btn small reveal-btn" aria-pressed={reveal} aria-keyshortcuts="R" onClick={toggleReveal}>Reveal the data <kbd>R</kbd></button>
-        <button type="button" className="btn small" onClick={reset}>Load demo data</button>
-        {!reduced && <button type="button" className="btn small" onClick={replay}>Replay intro</button>}
-        <button type="button" className="btn small" aria-label={`Speed ${state.speed}x. Switch speed`} onClick={() => setState((s) => ({ ...s, speed: s.speed === 2 ? 1 : 2 }))}>
-          Speed {state.speed}x
-        </button>
-      </section>
+        <div className="header-actions">
+          <button type="button" className="btn small reveal-btn" aria-pressed={reveal} aria-keyshortcuts="R" onClick={toggleReveal}>Reveal the data <kbd>R</kbd></button>
+          <button type="button" className="btn small hero tour-btn" disabled={!!tour} onClick={startTour}>Take the 30-second tour</button>
+          <button type="button" className="btn small more-btn" aria-expanded={more} aria-controls="demo-tools" onClick={() => setMore((v) => !v)}>{more ? 'Less' : 'More'}</button>
+        </div>
+        <section id="demo-tools" className={`toolbar${more ? ' open' : ''}`} aria-label="Demo tools">
+          <span className="today">{view === 'fog' ? 'Move the demo date below to watch the fog form.' : `Demo date: ${TODAY}`}</span>
+          <label className="btn small file">
+            Import CSV
+            <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={onFile} />
+          </label>
+          <button type="button" className="btn small" onClick={reset}>Load demo data</button>
+          <button type="button" className="btn small" onClick={clearMine}>Clear my data (back to demo)</button>
+          <button type="button" className="btn small" onClick={savePng}>Save graveyard as PNG</button>
+          {!reduced && <button type="button" className="btn small" onClick={replay}>Replay intro</button>}
+          <button type="button" className="btn small" aria-label={`Speed ${state.speed}x. Switch speed`} onClick={() => setState((s) => ({ ...s, speed: s.speed === 2 ? 1 : 2 }))}>
+            Speed {state.speed}x
+          </button>
+        </section>
         </div>
       </header>
 
@@ -152,13 +219,15 @@ export function App({ intro = false }: { intro?: boolean } = {}) {
 
       <main id="main" tabIndex={-1}>
         {phase === 'line' ? null : view === 'graveyard' && (
-          <GraveyardView key={introRun} reveal={reveal} counting={phase === 'rise'} reduced={reduced} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} />
+          <GraveyardView key={introRun} reveal={reveal} counting={phase === 'rise'} reduced={reduced} state={state} justBuried={justBuried} returnFocusId={returnFocusId} onCancel={cancel} onKeep={keep} onFocusReturned={clearFocus} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onAddSub={addSub} onSave={savePng} />
         )}
         {phase !== 'line' && view === 'table' && <TableView state={state} onCancel={cancel} onKeep={keep} />}
         {phase !== 'line' && view === 'fog' && (
-          <FogView state={state} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onMessage={setMessage} speed={state.speed} reduced={reduced} reveal={reveal} />
+          <FogView state={state} lantern={lantern} onLantern={toggleLantern} onGoto={goto} onAddDebt={addDebt} onMessage={setMessage} speed={state.speed} reduced={reduced} reveal={reveal} />
         )}
       </main>
+
+      {tour && <Tour plan={tour} api={tourApi} reduced={reduced} onDone={endTour} />}
 
       {phase !== 'done' && (
         <div className={`intro${phase === 'rise' ? ' out' : ''}`} data-testid="intro" onClick={() => setPhase('done')}>
