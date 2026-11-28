@@ -1,0 +1,13 @@
+{
+  "facts": [
+    "267 unit tests and 28 browser tests pass",
+    "0 requests to other sites (e2e CSP test)",
+    "59.6 fps over the whole tour (software rendering)"
+  ],
+  "sources": {
+    "unit": "f5-report.md",
+    "e2e": "f5-report.md",
+    "foreign": "f5-report.md",
+    "fps": "f5-fps.json"
+  }
+}

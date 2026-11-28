@@ -1,7 +1,4 @@
-// Proof facts on the tour end card. Each number is copied from a measured report in docs/verification (f4-report.md), never typed from memory.
-// Update this file only from a newer report.
-export const PROOF: readonly string[] = [
-  '264 unit tests and 21 browser tests pass',
-  '0 requests to other sites (e2e CSP test)',
-  '59.8 fps over the whole tour (software rendering)',
-];
+// Proof facts on the tour end card. They come from src/app/proof.generated.json, written by scripts/gen-proof.mjs from the latest docs/verification reports (runs before every build).
+import generated from './proof.generated.json';
+
+export const PROOF: readonly string[] = generated.facts;

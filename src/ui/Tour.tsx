@@ -29,7 +29,7 @@ export function Tour({ plan, api, reduced, onDone }: { plan: TourPlan; api: Tour
       case 'fog': api.reveal(false); api.view('fog'); break;
       case 'cross': click('.fog-view .btn.hero'); break;
       case 'card': t = window.setTimeout(() => { if (!document.getElementById('response-card')) (document.querySelector('.reaper-btn') as HTMLElement | null)?.click(); }, 300); break;
-      case 'end': api.view('graveyard'); api.lantern(false); t = window.setTimeout(() => { const b = document.querySelector('.legend-row .quick-add > button') as HTMLElement | null; if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, reduced ? 80 : 700); break;
+      case 'end': api.view('graveyard'); api.lantern(false); break; // the Add-yours drawer stays closed behind the end card; it opens on Done
       default: break;
     }
     return () => window.clearTimeout(t);
@@ -37,10 +37,17 @@ export function Tour({ plan, api, reduced, onDone }: { plan: TourPlan; api: Tour
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i]);
 
+  // Done (button or timer) ends the tour, then opens the Add-yours drawer so the viewer can try their own.
+  const finish = () => {
+    onDone();
+    window.setTimeout(() => { const b = document.querySelector('.legend-row .quick-add > button') as HTMLElement | null; if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, 80);
+  };
+
   useEffect(() => {
     if (!playing || reduced) return;
-    const t = window.setTimeout(() => (last ? onDone() : setI((n) => n + 1)), step.ms);
+    const t = window.setTimeout(() => (last ? finish() : setI((n) => n + 1)), step.ms);
     return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, playing, reduced, last, step.ms, onDone]);
 
   useEffect(() => {
@@ -52,7 +59,7 @@ export function Tour({ plan, api, reduced, onDone }: { plan: TourPlan; api: Tour
   return (
     <>
       {step.id === 'end' && (
-        <div className="tour-end" data-testid="tour-end" aria-hidden="true"><p>{END_LINE}</p><ul className="tour-proof">{PROOF.map((p) => <li key={p}>{p}</li>)}</ul></div>
+        <div className="tour-end" data-testid="tour-end" aria-hidden="true"><div className="tour-end-panel"><p>{END_LINE}</p><ul className="tour-proof">{PROOF.map((p) => <li key={p}>{p}</li>)}</ul></div></div>
       )}
       <section className="tour-bar" role="region" aria-label="Judge tour" data-testid="tour">
         <p className="tour-caption" role="status" aria-live="polite" data-testid="tour-caption">{step.caption}</p>
@@ -60,7 +67,7 @@ export function Tour({ plan, api, reduced, onDone }: { plan: TourPlan; api: Tour
           <span className="tour-count" aria-label={`Step ${i + 1} of ${plan.steps.length}`}>{i + 1}/{plan.steps.length}</span>
           {!reduced && <button type="button" className="btn small" aria-pressed={!playing} onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Play'}</button>}
           {!last && <button type="button" className="btn small" onClick={() => setI((n) => n + 1)}>Next</button>}
-          <button type="button" className="btn small hero" autoFocus onClick={onDone}>{last ? 'Done' : 'Stop tour'}</button>
+          <button type="button" className="btn small hero" autoFocus onClick={last ? finish : onDone}>{last ? 'Done' : 'Stop tour'}</button>
           <span className="tour-hint">Esc stops</span>
         </div>
       </section>
