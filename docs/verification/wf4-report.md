@@ -32,3 +32,18 @@ Source: `docs/verification/proof.json` and `f6-report.md`: 272 unit (19 files), 
 
 ## Not checked
 Numbers were copied from proof.json and f6-report.md, not re-measured. Lighthouse range holds for headless software rendering only.
+## Update 2: MCP switch applied, then reverted
+
+The owner first confirmed the MCP clip, then corrected it: the clip does NOT show `evaluate_debt` answering. I applied the switch in 6 files (uncommitted), then reverted all of it with `git checkout` to commit 5e7539a. Nothing from the switch was committed.
+
+| File:line | State now |
+|---|---|
+| README.md:62, README.md:104 | Reverted: "Not seen running inside Kiro IDE" and the limits line, with both `MCP-CLIP` comments back |
+| docs/kiro-story.md:54 | Reverted: "not seen running in Kiro IDE" and comment back |
+| docs/submission/blog-devto.md:44 | Reverted: "I have not seen it answer inside Kiro IDE" and comment back |
+| docs/submission/devpost.md:118, :136 | Reverted: both honest lines and both comments back |
+| crew-app/README.md:67 | Reverted: "tested by spawn tests, not seen answering inside Kiro IDE" and comment back |
+| docs/submission/video-script.md:32 | Original line and comment back. The MCP table row (44-47 s) and the shortened clip 1 and 2 rows are removed |
+| docs/submission/video-script.md:33 | New optional note: add the MCP row only if a re-recorded clip shows `evaluate_debt` answering |
+
+All 8 `MCP-CLIP` comments are in place, so the switch can be redone. The number sync from the first part is kept. The Crew app is still not run in a live Kiro Crew.
