@@ -2,7 +2,7 @@
 
 People guess they spend $86 a month on subscriptions. Itemized, it is $219. Debt Reaper draws that hidden money, and your old debts, as a haunted graveyard. Every ghost, crack and fog bank is a real number from your data.
 
-Try it (30 seconds, no login): https://parthlaturiya1.github.io/debt-reaper/?tour=1 (works after the push). Video: [VIDEO-LINK] (YouTube link after upload).
+Try it (30 seconds, no login): https://parthlaturiya1.github.io/debt-reaper/?tour=1 . Video: [VIDEO-LINK] (YouTube link after upload).
 
 Category: Costume Contest (a polished haunted UI that is honest about its data). Also entering: Best Student Project, Best Demo, Best Kiro Crew App, Bonus Blog, Social Blitz.
 
