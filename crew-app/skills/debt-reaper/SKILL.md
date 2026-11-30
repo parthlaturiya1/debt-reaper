@@ -1,4 +1,4 @@
-﻿---
+---
 name: debt-reaper
 description: "Rank the user's debts and subscriptions from their local CSV, warn about limitation dates and renewals, and keep the Debt Reaper dashboard page current. Local only. Not legal advice."
 triggers: debt reaper, which debt first, limitation date, time-barred, renewal warning, weekly watch, haunted dashboard, subscriptions I forgot

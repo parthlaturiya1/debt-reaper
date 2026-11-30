@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "debt-reaper-crew",
   "description": "A haunted money watcher. Reads your local CSV through two read-only tools, ranks what to deal with first, warns about limitation dates and renewals. Cannot reach the network. Not legal advice.",
   "model": "auto",
