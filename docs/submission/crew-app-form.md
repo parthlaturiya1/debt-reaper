@@ -20,7 +20,7 @@ Why it is useful: people forget the date that matters. A limitation date or a re
 
 Technical novelty: one set of tested engines serves a web app, an MCP server and a Crew app. Alerts are pure functions tested at the exact 30-day and 3-day edges. Data stays local.
 
-Status: I checked the manifest with Kiro Crew's own parser and agent validator, and 19 tests pass. I have not yet run it inside a live Kiro Crew. Not legal advice. Rules are illustrative and some are unverified.
+Status: I checked the manifest with Kiro Crew's own parser and agent validator, and 19 tests pass. It ran live in Kiro Crew on 30 November 2026, on demo data. Not legal advice. Rules are illustrative and some are unverified.
 
 ## Notes
 

@@ -27,7 +27,7 @@ GitWarren clip: only if it works on camera and you can say what it did. Put it a
 
 ## Notes
 
-- Record only what really runs. If the Crew app does not run in a live Kiro Crew, cut the 58-74 s row and the video is about 74 s.
+- Record only what really runs. The Crew app ran live in Kiro Crew on 30 November 2026; its clip is a labelled replay of that real answer.
 - If the hook clip fails on camera, change the 1:16-1:24 voice-over to "Hooks are written. I did not film one running."
 - The hook row says only what the clip shows: 2 hooks triggered (hook clip); 148 tests passing (separate terminal run). Do not name the second hook unless the clip shows its name.
 - MCP is recorded and confirmed (clip 4: `evaluate_debt` answering for the Friend loan). It is the 54-58 s row; clip 2 is cut to 3 s to keep time.

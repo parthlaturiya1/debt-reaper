@@ -23,7 +23,7 @@ A limitation date or a renewal passes quietly. In some places a payment or a sig
 **What stays local.** Your CSV (`my-data.csv`, git-ignored) and the answers stay on your computer. The two MCP servers only read the file.
 
 **Limits.**
-- The app has not been run inside a live Kiro Crew (see Limits at the bottom).
+- It ran live in Kiro Crew on 30 November 2026: `kirocrew chat --agent debt-reaper-crew -m "run the weekly watch"` returned the weekly watch for the demo data (see Limits at the bottom).
 - It needs you to keep the CSV up to date. Most people will not.
 - The rules for India, California and Texas are illustrative and some are UNVERIFIED. Check with a lawyer before you reply to a collector.
 
@@ -61,10 +61,10 @@ Undo: `kirocrew app disable debt-reaper-crew`, then `kirocrew app uninstall debt
 
 ## Limits
 
-- Not run inside a live Kiro Crew by the builder. Parsed with Kiro Crew's own manifest parser and its agent validator only. Details: `docs/verification/k2-report.md`.
+- Run live in Kiro Crew once by the builder (30 November 2026, demo data only). Two fixes were needed first: a UTF-8 BOM in the agent file, and an empty tool list. Earlier parser and validator checks: `docs/verification/k2-report.md`.
 - The Bot Dashboard page (`dashboard/`) is not part of `app.json`: Kiro Crew has no manifest key for it. Page and field declaration were never loaded by Kiro Crew.
 - Time-limit rules are illustrative, some UNVERIFIED (`list_rules`).
-- The MCP servers pass spawn tests. I recorded `evaluate_debt` from the main `reaper` server answering inside Kiro IDE. The bundled Crew copies have not been run in a live Kiro Crew.
+- The MCP servers pass spawn tests. I recorded `evaluate_debt` from the main `reaper` server answering inside Kiro IDE. The bundled Crew copies answered in the live Crew run above.
 
 ## Tests
 
