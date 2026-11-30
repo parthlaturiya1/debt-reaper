@@ -2,7 +2,7 @@
 
 People guess they spend $86 a month on subscriptions. Itemized, it is $219. Debt Reaper draws that hidden money, and your old debts, as a haunted graveyard. Every ghost, crack and fog bank is a real number from your data.
 
-Try it (30 seconds, no login): https://parthlaturiya1.github.io/debt-reaper/?tour=1 . Video: [VIDEO-LINK] (YouTube link after upload).
+Try it (30 seconds, no login): https://parthlaturiya1.github.io/debt-reaper/?tour=1 . Video: [VIDEO-LINK]
 
 Category: Costume Contest (a polished haunted UI that is honest about its data). Also entering: Best Student Project, Best Demo, Best Kiro Crew App, Bonus Blog, Social Blitz.
 
@@ -44,7 +44,7 @@ Kiro Crew ran the build. Kiro IDE holds the specs, steering and hooks. I am Part
 **Kiro IDE**
 - **Specs.** 4 specs, 60 tasks, 54 ticked: `renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui`. Requirements came before code. Design and task files were added after the engines.
 - **Steering.** 7 files: product (the mapping table), design, architecture, legal-safety, accessibility, mcp, scope-guard.
-- **Hooks.** 4 files. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (see the video, 47 to 54 s). The others are written, not seen firing.
+- **Hooks.** 4 files. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (see the video, about 1:16 to 1:24). The others are written, not seen firing.
 - **MCP.** A server with `evaluate_debt`, `subscription_costs`, `rank_priorities` and `list_rules`. It calls the same engines as the app.
 
 **Kiro Crew**
@@ -92,7 +92,8 @@ Kiro, Kiro Crew, Kiro IDE, React, TypeScript, Vite, Vitest, fast-check, Playwrig
 - 30-second guided tour: https://parthlaturiya1.github.io/debt-reaper/?tour=1
 - Repo (public, MIT license): https://github.com/parthlaturiya1/debt-reaper
 - Crew app folder: https://github.com/parthlaturiya1/debt-reaper/tree/main/crew-app
-- Demo video: [VIDEO-LINK] (YouTube link after upload)
+- Demo video: [VIDEO-LINK]
+- Credits: Music: "Ethereal Haunted Soundscape", made by Parth with Google Flow Music (AI). Fonts Cormorant Garamond and Inter (SIL OFL). Motion graphics: HyperFrames (Apache-2.0).
 - No login is needed.
 
 ## Kiro use (one answer per question)
@@ -104,7 +105,7 @@ Kiro IDE for specs, steering and hooks. Kiro Crew for the workers, the review bo
 Yes, in Kiro Crew. Each task was a worker with a task card. The Crew app has its own agent, `debt-reaper-crew`, with no network tool. The weekly cron runs on the default Kiro Crew agent, not on that one. The agent has only been checked by Kiro Crew's agent validator, not run in a live Kiro Crew.
 
 **Hooks?**
-4 hooks in `.kiro/hooks/`: `pre-save-engine`, `pre-save-ui`, `decoration-audit`, `pre-commit-warn`. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video, 47 to 54 s). The others are written and committed, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does the real commit block.
+4 hooks in `.kiro/hooks/`: `pre-save-engine`, `pre-save-ui`, `decoration-audit`, `pre-commit-warn`. Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video, about 1:16 to 1:24). The others are written and committed, not seen firing. In my tests a hook only warned; it did not block a commit, so a git script does the real commit block.
 
 **Spec-driven or vibe coding?**
 Spec-driven for the engines: requirements first, then 148 failing tests, then code. Design and task files were written afterwards. The UI spec came after the first UI, so the UI is less strict than the engines.
@@ -113,7 +114,7 @@ Spec-driven for the engines: requirements first, then 148 failing tests, then co
 7 files. `product.md` holds the mapping table every effect must follow. `scope-guard.md` stopped new views and new engines late in the build. `legal-safety.md` bans "pay" and "ignore" wording.
 
 **MCP?**
-A server over the engines, set up in `.kiro/settings/mcp.json`. It has a spawn test, and I recorded `evaluate_debt` answering inside Kiro IDE (see the video). The Crew app bundles two MCP servers (`reaper-mcp`, `reaper-watch`).
+A server over the engines, set up in `.kiro/settings/mcp.json`. It has a spawn test, and I recorded `evaluate_debt` answering inside Kiro IDE (see the video, about 1:25 to 1:31). The Crew app bundles two MCP servers (`reaper-mcp`, `reaper-watch`).
 
 **Property-based tests?**
 Yes, fast-check, in `src/engine/properties.test.ts`. One example: later activity never makes a debt more time-barred.

@@ -68,6 +68,8 @@ No real user has tried Debt Reaper yet. Next, I will ask 5 people to try the 30-
 
 ## Links
 
+- Demo video: [VIDEO-LINK]
 - Live app: https://parthlaturiya1.github.io/debt-reaper/
 - 30-second tour: https://parthlaturiya1.github.io/debt-reaper/?tour=1
 - Code (MIT): https://github.com/parthlaturiya1/debt-reaper
+- Music: "Ethereal Haunted Soundscape", made by Parth with Google Flow Music (AI).
