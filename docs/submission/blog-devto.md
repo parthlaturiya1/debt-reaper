@@ -11,7 +11,7 @@ People guess they spend $86 a month on subscriptions. In a 2022 survey of 1,000 
 
 Old debts are harder. In the US, Regulation F says a debt collector must not sue, or threaten to sue, to collect a time-barred debt ([CFPB, 12 CFR 1006.26](https://www.consumerfinance.gov/rules-policy/regulations/1006/26/)). A time-barred debt is one where the legal time limit has passed. It is not a debt that is gone. In some places a payment or a signed letter can restart that clock.
 
-[OWNER-WORDS: 2 true sentences in your own English about why this matters to you, for example what you saw in your own or a family member's bills. Do not copy a made-up story.] I am a student. I wanted to show these hidden things on a screen. So I built **Debt Reaper**.
+In the video I say it this way: "Every ghost is a real number." And I end it with "Don't fear the Reaper." I am a student. I wanted to show these hidden things on a screen. So I built **Debt Reaper**.
 
 ![The graveyard of subscriptions](https://raw.githubusercontent.com/parthlaturiya1/debt-reaper/main/docs/screenshots/desktop-graveyard.png)
 
@@ -68,6 +68,8 @@ No real user has tried Debt Reaper yet. Next, I will ask 5 people to try the 30-
 
 ## Links
 
+- Demo video: [VIDEO-LINK]
 - Live app: https://parthlaturiya1.github.io/debt-reaper/
 - 30-second tour: https://parthlaturiya1.github.io/debt-reaper/?tour=1
 - Code (MIT): https://github.com/parthlaturiya1/debt-reaper
+- Music: "Ethereal Haunted Soundscape", made by Parth with Google Flow Music (AI).

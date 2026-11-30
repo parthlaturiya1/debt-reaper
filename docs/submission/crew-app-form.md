@@ -20,10 +20,9 @@ Why it is useful: people forget the date that matters. A limitation date or a re
 
 Technical novelty: one set of tested engines serves a web app, an MCP server and a Crew app. Alerts are pure functions tested at the exact 30-day and 3-day edges. Data stays local.
 
-Status: I checked the manifest with Kiro Crew's own parser and agent validator, and 19 tests pass. I have not yet run it inside a live Kiro Crew. <!-- CREW-CLIP: after the clip, replace the sentence before this comment with: I installed it in Kiro Crew and asked it to "run the weekly watch". It returned 2 alerts from the demo file with today set to 2026-12-01 (see the 30-second clip). Write it only if the clip shows it. --> Not legal advice. Rules are illustrative and some are unverified.
+Status: I checked the manifest with Kiro Crew's own parser and agent validator, and 19 tests pass. I have not yet run it inside a live Kiro Crew. Not legal advice. Rules are illustrative and some are unverified.
 
-## Notes for the owner (not part of the form)
+## Notes
 
-- Install it and record the 30-second clip (steps in `docs/submission/CHECKLIST.md` and `crew-app/README.md`). Then replace "I have not yet run it inside a live Kiro Crew" with what you saw (suggested text is in the CREW-CLIP comment above).
 - The weekly cron runs on the default Kiro Crew agent, not on `debt-reaper-crew` (the cron has no `agent` key in `crew-app/app.json`). The form says only that the app's agent has no network tool.
 - The MCP servers are bundled (`mcp/dist/*.mjs`) and started by `mcp/launch.py`. The Bot Dashboard page is optional and not in `app.json`, because Kiro Crew has no manifest key for it.

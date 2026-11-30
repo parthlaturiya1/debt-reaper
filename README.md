@@ -1,8 +1,12 @@
 # Debt Reaper
 
+[![Test and deploy to GitHub Pages](https://github.com/parthlaturiya1/debt-reaper/actions/workflows/pages.yml/badge.svg)](https://github.com/parthlaturiya1/debt-reaper/actions/runs/46177814676)
+
+[Latest green Pages run](https://github.com/parthlaturiya1/debt-reaper/actions/runs/46177814676) (tests, build, deploy: success).
+
 **People guess they spend $86 a month on subscriptions. Itemized, it is $219** ([C+R Research, 2022, 1,000 US consumers](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)). Debt Reaper draws that hidden money as a graveyard.
 
-**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1). No login, nothing leaves your browser. <!-- [VIDEO-LINK] -->
+**Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1). No login, nothing leaves your browser.
 
 ## What it is
 
@@ -58,7 +62,7 @@ Kiro Crew ran the build: 18 small tasks, one worker each. Kiro IDE is where the 
 |---|---|---|
 | Specs (4, 60 tasks, 54 ticked) | `.kiro/specs/renewal-engine`, `limitation-engine`, `priority-engine`, `haunted-ui` | Requirements came first, then 148 failing tests, then the engine code. The design and task files were added later (task S1, 28 November). The UI spec came after the first UI. |
 | Steering (7 files) | `.kiro/steering/` (`product`, `design`, `architecture`, `legal-safety`, `accessibility`, `mcp`, `scope-guard`) | Rules every task had to follow: the mapping table, no legal advice, no network, no new views. |
-| Hooks (4 files) | `.kiro/hooks/` | Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video clip). The others are written, not seen firing. |
+| Hooks (4 files) | `.kiro/hooks/` | Kiro IDE reported 2 hooks triggered when the agent edited an engine file, and the 148 engine tests pass when run in the IDE terminal (video clip, about 1:16). The others are written, not seen firing. |
 | MCP server | `.kiro/settings/mcp.json`, `scripts/mcp/reaper-mcp.ts` | Tools `evaluate_debt`, `subscription_costs`, `rank_priorities`, `list_rules` call the same engines as the app. I recorded `evaluate_debt` answering inside Kiro IDE. |
 | Kiro Crew workers | git history (`R1` to `R5` with `R4b`, `G1`, `G2`, `F1` to `F7`, `K1`, `K2`, `S1`) | One worker per task. Each wrote a report and made local commits. |
 | Review boards | `docs/verification/review-*.md`, `boards-r4.md` | Simulated judges scored the app after each round. Their gaps became the next task list. |
@@ -105,6 +109,10 @@ Frame rate and Lighthouse were measured in headless Chromium with software rende
 - The page allows inline scripts and styles (GitHub Pages cannot set security headers). It still blocks every other website.
 - The Crew app has not been run inside a live Kiro Crew.
 - The $86 and $219 figures are one US survey. They are not a world figure.
+
+## Credits
+
+Music: "Ethereal Haunted Soundscape", made by Parth with Google Flow Music (AI). Fonts Cormorant Garamond and Inter (SIL OFL). Motion graphics: HyperFrames (Apache-2.0). Sound effects: made locally.
 
 ## License
 
