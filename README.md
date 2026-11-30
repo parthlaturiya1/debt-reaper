@@ -1,5 +1,9 @@
 # Debt Reaper
 
+[![Test and deploy to GitHub Pages](https://github.com/parthlaturiya1/debt-reaper/actions/workflows/pages.yml/badge.svg)](https://github.com/parthlaturiya1/debt-reaper/actions/runs/46177814676)
+
+[Latest green Pages run](https://github.com/parthlaturiya1/debt-reaper/actions/runs/46177814676) (tests, build, deploy: success).
+
 **People guess they spend $86 a month on subscriptions. Itemized, it is $219** ([C+R Research, 2022, 1,000 US consumers](https://www.crresearch.com/blog/subscription-service-statistics-and-costs/)). Debt Reaper draws that hidden money as a graveyard.
 
 **Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1). No login, nothing leaves your browser.

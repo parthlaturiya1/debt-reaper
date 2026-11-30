@@ -5,7 +5,7 @@ X counts any link as 23 characters. Counts below are for the text with a 23-char
 
 ## Variant 1 (X, 255 chars)
 
-#KiroweenHackathon26 People guess $86 a month on subscriptions. Itemized it is $219 (C+R, US survey). I drew mine as a graveyard. [OWNER-WORDS: replace "What I like most about Kiro: specs and steering." with a sentence you mean.] What I like most about Kiro: specs and steering. I write the rules, Kiro Crew workers write the code. https://parthlaturiya1.github.io/debt-reaper/
+#KiroweenHackathon26 People guess $86 a month on subscriptions. Itemized it is $219 (C+R, US survey). I drew mine as a graveyard. My hooks did not fire at first. My path was wrong, not Kiro. I fixed it. Don't fear the Reaper. https://parthlaturiya1.github.io/debt-reaper/
 
 ## Variant 2 (X, 228 chars)
 
