@@ -8,6 +8,8 @@
 
 **Try it in 30 seconds:** [open the guided tour](https://parthlaturiya1.github.io/debt-reaper/?tour=1). No login, nothing leaves your browser.
 
+**Watch the 2-minute demo:** [YouTube](https://youtu.be/5FKBLimUdTY)
+
 ## What it is
 
 Debt Reaper draws your subscriptions and old debts as a graveyard, so you can see what is haunting you. Every picture is a real number from your data.
@@ -66,7 +68,7 @@ Kiro Crew ran the build: 18 small tasks, one worker each. Kiro IDE is where the 
 | MCP server | `.kiro/settings/mcp.json`, `scripts/mcp/reaper-mcp.ts` | Tools `evaluate_debt`, `subscription_costs`, `rank_priorities`, `list_rules` call the same engines as the app. I recorded `evaluate_debt` answering inside Kiro IDE. |
 | Kiro Crew workers | git history (`R1` to `R5` with `R4b`, `G1`, `G2`, `F1` to `F7`, `K1`, `K2`, `S1`) | One worker per task. Each wrote a report and made local commits. |
 | Review boards | `docs/verification/review-*.md`, `boards-r4.md` | Simulated judges scored the app after each round. Their gaps became the next task list. |
-| Crew app | [`crew-app/`](crew-app/README.md) | An agent, a skill, two bundled MCP servers and a weekly cron (off by default) that warns about limitation dates and renewals. Not yet run inside a live Kiro Crew. |
+| Crew app | [`crew-app/`](crew-app/README.md) | An agent, a skill, two bundled MCP servers and a weekly cron (off by default) that warns about limitation dates and renewals. Ran live in Kiro Crew on 30 November 2026 (demo data). |
 
 `docs/verification/` is the log: one report per task, with the commands run and what was not checked.
 
@@ -107,7 +109,7 @@ Frame rate and Lighthouse were measured in headless Chromium with software rende
 - Fps and Lighthouse use software rendering. No real phone, real GPU or screen reader was tested.
 - No real user has tried it. All scores come from simulated reviewers.
 - The page allows inline scripts and styles (GitHub Pages cannot set security headers). It still blocks every other website.
-- The Crew app has not been run inside a live Kiro Crew.
+- The Crew app has run live in Kiro Crew once, on demo data (30 November 2026).
 - The $86 and $219 figures are one US survey. They are not a world figure.
 
 ## Credits

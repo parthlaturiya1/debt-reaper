@@ -64,11 +64,11 @@ I also made a small **Kiro Crew app**. Once a week it reads your own CSV and sen
 
 ## Limits
 
-No real user has tried Debt Reaper yet. Next, I will ask 5 people to try the 30-second tour and note where they stop. All scores come from simulated reviewers. The Crew app passed Kiro Crew's own manifest parser, but I have not run it in a live Kiro Crew. This is not legal advice.
+No real user has tried Debt Reaper yet. Next, I will ask 5 people to try the 30-second tour and note where they stop. All scores come from simulated reviewers. The Crew app ran live in Kiro Crew once, on demo data. This is not legal advice.
 
 ## Links
 
-- Demo video: [VIDEO-LINK]
+- Demo video: https://youtu.be/5FKBLimUdTY
 - Live app: https://parthlaturiya1.github.io/debt-reaper/
 - 30-second tour: https://parthlaturiya1.github.io/debt-reaper/?tour=1
 - Code (MIT): https://github.com/parthlaturiya1/debt-reaper
